@@ -517,58 +517,18 @@
 
   <!-- 시험 계획 (이 브라우저에 저장) -->
   <script src="./js/api.js"></script>
+  <script src="./js/exams.js"></script>
   <script>
     (function () {
-      var KEY = 'stamp-exams', FKEY = 'stamp-focus';
-      var DAY = 864e5, WD = ['일', '월', '화', '수', '목', '금', '토'];
+      var E = window.EX;
+      var DAY = E.DAY, WD = E.WD, today = E.today, addDays = E.addDays, ymd = E.ymd, parse = E.parse, left = E.left,
+          num = E.num, fmt = E.fmt, monday = E.monday, goal = E.goal, stampSvg = E.stampSvg;
       var $ = function (id) { return document.getElementById(id); };
-
-      function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
-      function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
-      function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-      function parse(v) { var p = v.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
-      function left(ex) { return Math.round((parse(ex.date) - today()) / DAY); }
-      function num(v) { return parseInt(String(v).replace(/[^0-9]/g, ''), 10) || 0; }
-      function fmt(n) { return Number(n).toLocaleString('ko-KR'); }
-      function monday(d) { return addDays(d, -((d.getDay() + 6) % 7)); }
-
-      /* 처음 열면 보여 줄 예시 시험 */
-      function sample() {
-        var t = today(), d = monday(t), amounts = [16, 9, 15, 14, 18, 12], i = 0;
-        var a = { id: 'e1', name: '경영학원론 중간고사', date: ymd(addDays(t, 12)), total: 280, unit: '쪽', done: 96, log: {} };
-        while (d < t) { var v = amounts[i % amounts.length]; a.log[ymd(d)] = { a: v, g: 14 }; a.done += v; d = addDays(d, 1); i++; }
-        return [a,
-          { id: 'e2', name: '토익', date: ymd(addDays(t, 30)), total: 20, unit: '회', done: 6, log: {} },
-          { id: 'e3', name: '컴활 1급 필기', date: ymd(addDays(t, 45)), total: 12, unit: '단원', done: 2, log: {} }];
-      }
-
-      var exams = null, focus = null;
-      try { exams = JSON.parse(localStorage.getItem(KEY) || 'null'); focus = localStorage.getItem(FKEY); } catch (e) {}
-      if (!Array.isArray(exams)) exams = sample();
-      function save() {
-        try { localStorage.setItem(KEY, JSON.stringify(exams)); if (focus) localStorage.setItem(FKEY, focus); else localStorage.removeItem(FKEY); } catch (e) {}
-      }
-
-      function upcoming() {
-        return exams.filter(function (e) { return left(e) >= 0; })
-                    .sort(function (x, y) { return parse(x.date) - parse(y.date); });
-      }
-      function cur() {
-        var u = upcoming(); if (!u.length) return null;
-        return u.filter(function (e) { return e.id === focus; })[0] || u[0];
-      }
-      /* 오늘 할 분량 = (범위 - 어제까지 한 양) ÷ 남은 날 */
-      function goal(ex) {
-        var r = ex.log[ymd(today())], before = ex.done - (r ? r.a : 0);
-        return Math.ceil(Math.max(ex.total - before, 0) / Math.max(left(ex), 1));
-      }
-      function stampedOn(k) { return exams.some(function (e) { var r = e.log[k]; return r && r.g > 0 && r.a >= r.g; }); }
-      function stampSvg(rot) {
-        return '<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(' + rot + ' 24 24)" filter="url(#ink)" opacity=".95">' +
-          '<circle cx="24" cy="24" r="20.5" fill="none" stroke="#d2402c" stroke-width="2.6"/>' +
-          '<circle cx="24" cy="24" r="16.8" fill="none" stroke="#d2402c" stroke-width="1"/>' +
-          '<path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d2402c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
-      }
+      var exams = E.load(), focus = E.getFocus();
+      function save() { E.save(exams, focus); }
+      function upcoming() { return E.upcoming(exams); }
+      function cur() { return E.cur(exams, focus); }
+      function stampedOn(k) { return E.stampedOn(exams, k); }
 
       function renderHero() {
         var ex = cur();
@@ -620,8 +580,7 @@
         }
         $('exWeek').innerHTML = h;
         $('exStampCount').textContent = cnt + '개';
-        var streak = 0, c = stampedOn(ymd(t)) ? t : addDays(t, -1);
-        while (stampedOn(ymd(c))) { streak++; c = addDays(c, -1); }
+        var streak = E.streak(exams);
         $('exWeekNote').textContent = streak ? streak + '일 연속으로 도장을 모으고 있어요' : '오늘 분량을 채우면 첫 도장이 찍혀요';
       }
 

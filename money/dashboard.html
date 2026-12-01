@@ -88,7 +88,7 @@
     .pf-menu .pf-out svg { color: #d4574a; }
 
     /* ===== 본문 ===== */
-    body { background: #f5f6f5; }
+    body { background: var(--bg); }
     .wrap { max-width: 1200px; margin: 0 auto; padding: 44px 32px 72px; }
 
     .rise { opacity: 0; transform: translateY(20px);
@@ -325,6 +325,46 @@
     .nav-title .logo svg { width: 20px; height: 20px; }
     .nav-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.6px; color: #d2402c; }
     @media (max-width: 768px) { .nav-en { display: none; } }
+    /* ===== 시험 대시보드 ===== */
+    .sb-done { background: var(--main-dark); width: 0; }
+    .sb-left { background: #e6dfd2; flex: 1; }
+    .lg-done::before { background: var(--main-dark); }
+    .lg-left::before { background: #e6dfd2; }
+    .list .money { text-align: right; }
+    .list .money small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: #9aa09e; }
+    .list .share { max-width: 260px; }
+    .list .share i { background: var(--main-dark); }
+    .list .dd { margin-left: 4px; }
+    .list .dd.soon { background: #d2402c; color: #fff; }
+    .list li.ex-none { color: #999; font-size: 15px; }
+
+    .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 18px; }
+    .cal-wd { padding-bottom: 4px; text-align: center; font-size: 12.5px; color: #a1a09e; }
+    .cal-day { position: relative; display: flex; align-items: flex-start; justify-content: flex-start; aspect-ratio: 1; padding: 6px 7px;
+               border-radius: 12px; background: #faf7f1; overflow: hidden; }
+    .cal-day.blank { background: none; }
+    .cal-day.later { background: #fcfaf6; }
+    .cal-day b { position: relative; z-index: 1; font-size: 12.5px; font-weight: 600; color: #6b6559; }
+    .cal-day.later b { color: #b5ad9f; }
+    .cal-day.today { box-shadow: inset 0 0 0 2px var(--main-dark); }
+    .cal-day.today b { color: var(--main-dark); font-weight: 800; }
+    .cal-day svg { position: absolute; inset: 8% 8% 8% 8%; width: 84%; height: 84%; }
+    .cal-day.exam { background: #fdf0ed; }
+    .cal-day em { position: absolute; right: 5px; bottom: 5px; padding: 1px 5px; border-radius: 6px; background: #d2402c; color: #fff;
+                  font-size: 10.5px; font-style: normal; font-weight: 700; }
+    .cal-legend { display: flex; gap: 16px; margin-top: 14px; font-size: 12.5px; color: #8a8f8d; }
+    .cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .cal-legend i { width: 10px; height: 10px; border-radius: 50%; }
+    .lg-stamp { border: 2px solid #d2402c; }
+    .lg-today { box-shadow: inset 0 0 0 2px var(--main-dark); border-radius: 3px !important; }
+    .lg-exam { background: #d2402c; border-radius: 3px !important; }
+    @media (max-width: 768px) {
+      .cal { gap: 4px; }
+      .cal-day { padding: 4px 5px; border-radius: 9px; }
+      .cal-day em { display: none; }
+      .cal-day.exam { box-shadow: inset 0 0 0 2px #d2402c; }
+      .list .dd { display: none; }
+    }
   </style>
 </head>
 
@@ -444,43 +484,43 @@
     <div class="page-head rise">
       <div>
         <h1>대시보드</h1>
-        <p>이번 달 돈의 흐름을 한눈에 확인해요</p>
+        <p>시험 준비 현황을 한눈에 확인해요</p>
       </div>
-      <span class="month"><button type="button" aria-label="지난달">‹</button><span id="monthLabel">2026년 10월</span><button type="button" aria-label="다음 달">›</button></span>
+      <span class="month"><button type="button" id="calPrev" aria-label="지난달">‹</button><span id="monthLabel">2026년 12월</span><button type="button" id="calNext" aria-label="다음 달">›</button></span>
     </div>
 
     <section class="hero rise">
       <div class="hero-main">
-        <p class="label">이번 달 자유롭게 쓸 수 있는 돈</p>
-        <p class="total" data-count="1520000">1,520,000원</p>
+        <p class="label">전체 진도</p>
+        <p class="total" id="dTotal">0%</p>
         <div class="hero-meta">
-          <span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>월급날까지 <b id="pillPay">D-18</b></span>
-          <span class="pill"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>다음 결제 <b id="pillNext">월세 · 3일 뒤</b></span>
+          <span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>다음 시험 <b id="pillNext">-</b></span>
+          <span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>이번 달 도장 <b id="pillMonth">0개</b></span>
         </div>
         <div class="split">
-          <div class="split-bar"><i class="sb-fixed" id="sbFixed"></i><i class="sb-free"></i></div>
+          <div class="split-bar"><i class="sb-done" id="sbDone"></i><i class="sb-left"></i></div>
           <div class="split-legend">
-            <span class="lg-fixed">정기지출 <b id="sbFixedPct">34%</b></span>
-            <span class="lg-free">자유롭게 쓸 돈 <b id="sbFreePct">66%</b></span>
+            <span class="lg-done">끝낸 범위 <b id="sbDonePct">0%</b></span>
+            <span class="lg-left">남은 범위 <b id="sbLeftPct">100%</b></span>
           </div>
         </div>
       </div>
 
       <div class="stats">
         <div class="stat">
-          <div class="stat-top"><span class="stat-ic"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M16 12.5h2M2 10h20"/></svg></span><p class="stat-label">이번 달 수입</p></div>
-          <div class="stat-body"><p class="stat-value" data-count="2300000">2,300,000원</p></div>
-          <span class="stat-diff" id="diff0" data-prev="2000000"></span>
+          <div class="stat-top"><span class="stat-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span><p class="stat-label">이번 주 도장</p></div>
+          <div class="stat-body"><p class="stat-value" id="sWeek">0개</p></div>
+          <span class="stat-diff" id="sWeekDiff"></span>
         </div>
         <div class="stat">
-          <div class="stat-top"><span class="stat-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><p class="stat-label">정기지출 예정액</p></div>
-          <div class="stat-body"><p class="stat-value" data-count="780000">780,000원</p></div>
-          <span class="stat-diff" id="diff1" data-prev="730000"></span>
+          <div class="stat-top"><span class="stat-ic"><svg viewBox="0 0 24 24"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-7.5z"/></svg></span><p class="stat-label">연속 기록</p></div>
+          <div class="stat-body"><p class="stat-value" id="sStreak">0일</p></div>
+          <span class="stat-diff flat" id="sStreakDiff"></span>
         </div>
         <div class="stat">
-          <div class="stat-top"><span class="stat-ic"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></span><p class="stat-label">정기지출 항목 수</p></div>
-          <div class="stat-body"><p class="stat-value" data-count="5" data-suffix="개">5개</p></div>
-          <span class="stat-diff" id="diff2" data-prev="4"></span>
+          <div class="stat-top"><span class="stat-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><p class="stat-label">준비 중인 시험</p></div>
+          <div class="stat-body"><p class="stat-value" id="sExams">0개</p></div>
+          <span class="stat-diff flat" id="sExamsDiff"></span>
         </div>
       </div>
     </section>
@@ -489,34 +529,22 @@
 
       <div class="panel rise">
         <div class="panel-head">
-          <h2>정기지출 <span class="cnt" id="fixedCnt">5개</span></h2>
-          <a href="#" id="fixedAllBtn" role="button" aria-haspopup="dialog">전체 보기 <span aria-hidden="true">→</span></a>
+          <h2>시험별 진도 <span class="cnt" id="examCnt">0개</span></h2>
+          <a href="./home.html">홈에서 관리 <span aria-hidden="true">→</span></a>
         </div>
-        <p class="panel-sub">매달 정해진 날 빠져나가는 돈이에요</p>
-        <ul class="list" id="fixedList">
-          <li data-day="10"><span class="dot d1"></span><span class="name">월세<small>매달 10일</small></span><span class="money" data-count="500000">500,000원</span></li>
-          <li data-day="1"><span class="dot d2"></span><span class="name">교통비<small>매달 1일</small></span><span class="money" data-count="100000">100,000원</span></li>
-          <li data-day="21"><span class="dot d3"></span><span class="name">구독료<small>매달 21일</small></span><span class="money" data-count="40000">40,000원</span></li>
-        </ul>
-        <!-- 대시보드에는 안 보이고 '전체 보기'에서만 보이는 정기지출 -->
-        <ul id="fixedMore" hidden>
-          <li data-day="15"><span class="name">통신비</span><span class="money" data-count="55000">55,000원</span></li>
-          <li data-day="27"><span class="name">보험료</span><span class="money" data-count="85000">85,000원</span></li>
-        </ul>
-        <button type="button" class="add-btn" data-open="fixed">+ 정기지출 추가</button>
+        <p class="panel-sub">남은 범위와 하루에 할 분량이에요</p>
+        <ul class="list" id="examList"></ul>
       </div>
 
       <div class="panel rise">
         <div class="panel-head">
-          <h2>이번 달 사용 계획 <span class="cnt" id="planCnt">79% 계획됨</span></h2>
+          <h2>도장 달력 <span class="cnt" id="calCnt">0개</span></h2>
         </div>
-        <p class="panel-sub">자유롭게 쓸 돈을 어디에 쓸지 나눠 봐요</p>
-        <ul class="list" id="planList">
-          <li><span class="dot d1"></span><span class="name">식비</span><span class="money" data-count="450000">450,000원</span></li>
-          <li><span class="dot d2"></span><span class="name">약속 · 취미</span><span class="money" data-count="380000">380,000원</span></li>
-          <li><span class="dot d3"></span><span class="name">쇼핑 · 자기관리</span><span class="money" data-count="370000">370,000원</span></li>
-        </ul>
-        <button type="button" class="add-btn" data-open="plan">+ 목적 직접 추가</button>
+        <p class="panel-sub">하루 분량을 채운 날마다 도장이 찍혀요</p>
+        <div class="cal" id="cal" aria-label="도장 달력"></div>
+        <div class="cal-legend">
+          <span><i class="lg-stamp"></i>도장</span><span><i class="lg-today"></i>오늘</span><span><i class="lg-exam"></i>시험 날</span>
+        </div>
       </div>
 
     </section>
@@ -647,469 +675,96 @@
   </script>
 
 
-  <!-- ===== 추가하기 창 (정기지출 · 사용 계획 같이 씀) ===== -->
-  <div class="modal" id="addModal" hidden>
-    <form class="sheet" id="addForm" role="dialog" aria-modal="true" aria-labelledby="addTitle" novalidate>
-      <button type="button" class="x" aria-label="닫기">×</button>
-      <h3 id="addTitle">정기지출 추가</h3>
-      <p class="desc" id="addDesc"></p>
-
-      <div class="chips" id="addChips"></div>
-
-      <div class="f" id="f-name">
-        <label for="addName">이름</label>
-        <input id="addName" type="text" maxlength="20" autocomplete="off">
-        <p class="msg">이름을 입력해 주세요.</p>
-      </div>
-
-      <div class="row2">
-        <div class="f money" id="f-amount">
-          <label for="addAmount">금액</label>
-          <div class="box"><input id="addAmount" type="text" inputmode="numeric" placeholder="0" autocomplete="off"><span class="unit">원</span></div>
-          <p class="msg">금액을 입력해 주세요.</p>
-        </div>
-        <div class="f money only-fixed" id="f-day">
-          <label for="addDay">매달 결제일</label>
-          <div class="box"><input id="addDay" type="text" inputmode="numeric" maxlength="2" placeholder="25"><span class="unit">일</span></div>
-          <p class="msg">1~31 사이로 입력해 주세요.</p>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button type="button" class="btn-cancel">취소</button>
-        <button type="submit" class="btn-ok">추가하기</button>
-      </div>
-    </form>
-  </div>
-
-  <!-- ===== 정기지출 전체 보기 창 ===== -->
-  <div class="modal" id="allModal" hidden>
-    <div class="sheet all-sheet" role="dialog" aria-modal="true" aria-labelledby="allTitle">
-      <button type="button" class="x" aria-label="닫기">×</button>
-      <h3 id="allTitle">정기지출 전체</h3>
-      <p class="desc" id="allDesc"></p>
-
-      <div class="all-sum"><span>매달 나가는 돈</span><b id="allTotal">0원</b></div>
-
-      <div class="all-tabs" id="allTabs">
-        <button type="button" class="on" data-sort="date">결제일 빠른 순</button>
-        <button type="button" data-sort="amount">금액 큰 순</button>
-      </div>
-
-      <ul class="all-list" id="allList"></ul>
-
-      <div class="actions">
-        <button type="button" class="btn-cancel">닫기</button>
-        <button type="button" class="btn-ok" id="allAdd">+ 정기지출 추가</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast" role="status"></div>
-
-  <script>
-    (function () {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      var els = document.querySelectorAll('[data-count]');
-      var duration = 1400;
-      els.forEach(function (el) {
-        if (el.closest('[hidden]')) return;
-        var target = parseFloat(el.dataset.count);
-        var suffix = el.dataset.suffix || '원';
-        var delay = 300;
-        if (el.classList.contains('total')) delay = 400;
-        else if (el.closest('.stats')) delay = 600;
-        else if (el.closest('.panels')) delay = 1100;
-        el.textContent = '0' + suffix;
-        setTimeout(function () {
-          var start = performance.now();
-          function tick(now) {
-            var t = Math.min((now - start) / duration, 1);
-            var eased = 1 - Math.pow(1 - t, 3);
-            el.textContent = Math.round(target * eased).toLocaleString('ko-KR') + suffix;
-            if (t < 1) requestAnimationFrame(tick);
-          }
-          requestAnimationFrame(tick);
-        }, delay);
-      });
-    })();
-  </script>
-
   <script src="./js/api.js"></script>
+  <script src="./js/exams.js"></script>
   <script>
-    /* ===== 정기지출 추가 · 목적 직접 추가 · 전체 보기 ===== */
+    /* ===== 시험 대시보드 (홈과 같은 데이터) ===== */
     (function () {
-      var MODE = {
-        fixed: {
-          title: '정기지출 추가',
-          name: '예) 통신비, 헬스장',
-          chips: ['통신비', '보험료', '관리비', '헬스장', '적금'],
-          list: 'fixedList',
-          ok: '정기지출에 추가했어요'
-        },
-        plan: {
-          title: '목적 직접 추가',
-          name: '예) 여행, 부모님 선물',
-          chips: ['여행', '경조사', '선물', '운동', '비상금'],
-          list: 'planList',
-          ok: '사용 계획에 추가했어요'
-        }
-      };
+      var E = window.EX, exams = E.load(), focus = E.getFocus();
+      var $ = function (id) { return document.getElementById(id); };
+      var t = E.today(), fmt = E.fmt, ymd = E.ymd, addDays = E.addDays;
+      var view = new Date(t.getFullYear(), t.getMonth(), 1);
+      var u = E.upcoming(exams);
 
-      var modal = document.getElementById('addModal');
-      var form = document.getElementById('addForm');
-      var title = document.getElementById('addTitle');
-      var desc = document.getElementById('addDesc');
-      var chips = document.getElementById('addChips');
-      var nameIn = document.getElementById('addName');
-      var amtIn = document.getElementById('addAmount');
-      var dayIn = document.getElementById('addDay');
-      var toast = document.getElementById('toast');
-      var mode = 'fixed';
-      var lastBtn = null;
-
-      function won(n) { return n.toLocaleString('ko-KR') + '원'; }
-      function num(s) { return parseInt(String(s).replace(/[^0-9]/g, ''), 10) || 0; }
-      function moneyOf(li) { var m = li.querySelector('.money'); return m ? num(m.dataset.count || m.textContent) : 0; }
-      function sum(id) {
-        var t = 0;
-        document.querySelectorAll('#' + id + ' li').forEach(function (li) { t += moneyOf(li); });
-        return t;
+      function weekStamps(start) {
+        var n = 0; for (var i = 0; i < 7; i++) if (E.stampedOn(exams, ymd(addDays(start, i)))) n++; return n;
       }
-      function free() { return num(document.querySelector('.total').dataset.count); }
-
-      /* 위쪽 숫자 같이 바꾸기: 정기지출 예정액 · 항목 수 · 자유롭게 쓸 수 있는 돈 */
-      function setVal(el, v, suffix) { el.dataset.count = v; el.textContent = v.toLocaleString('ko-KR') + (suffix || '원'); }
-      function bump(amount, count) {
-        var vals = document.querySelectorAll('.stats .stat-value');
-        setVal(vals[1], num(vals[1].dataset.count) + amount);
-        setVal(vals[2], num(vals[2].dataset.count) + count, '개');
-        setVal(document.querySelector('.total'), free() - amount);
+      function monthStamps(y, m) {
+        var n = 0, d = new Date(y, m, 1);
+        while (d.getMonth() === m) { if (E.stampedOn(exams, ymd(d))) n++; d = addDays(d, 1); }
+        return n;
       }
 
-      function open(m, btn) {
-        mode = m; lastBtn = btn;
-        var c = MODE[m];
-        form.dataset.mode = m;
-        title.textContent = c.title;
-        nameIn.placeholder = c.name;
-        if (m === 'fixed') {
-          desc.innerHTML = '매달 빠져나가는 돈을 추가하면 <b>자유롭게 쓸 수 있는 돈</b>에서 빼고 계산해요.';
-        } else {
-          var left = free() - sum('planList');
-          desc.innerHTML = '아직 계획하지 않은 돈 <b>' + won(Math.max(left, 0)) + '</b>';
-        }
-        chips.innerHTML = c.chips.map(function (t) { return '<button type="button">' + t + '</button>'; }).join('');
-        form.reset();
-        form.querySelectorAll('.f').forEach(function (f) { f.classList.remove('err'); });
-        modal.hidden = false;
-        setTimeout(function () { nameIn.focus(); }, 50);
+      /* 위쪽 큰 카드 */
+      var pct = 0;
+      if (u.length) {
+        pct = u.reduce(function (s, e) { return s + (e.total ? Math.min(e.done / e.total, 1) : 0); }, 0) / u.length * 100;
       }
-      function close() {
-        modal.hidden = true;
-        if (lastBtn) lastBtn.focus();
+      pct = Math.round(pct);
+      $('dTotal').textContent = pct + '%';
+      $('pillNext').textContent = u.length ? (E.left(u[0]) === 0 ? '오늘' : 'D-' + E.left(u[0])) : '없음';
+      $('pillMonth').textContent = monthStamps(t.getFullYear(), t.getMonth()) + '개';
+      $('sbDone').style.width = pct + '%';
+      $('sbDonePct').textContent = pct + '%';
+      $('sbLeftPct').textContent = (100 - pct) + '%';
+
+      var mon = E.monday(t), thisW = weekStamps(mon), lastW = weekStamps(addDays(mon, -7)), dW = thisW - lastW;
+      $('sWeek').textContent = thisW + '개';
+      var wd = $('sWeekDiff');
+      wd.className = 'stat-diff ' + (dW > 0 ? 'up' : dW < 0 ? 'down' : 'flat');
+      wd.textContent = dW === 0 ? '지난주와 같아요' : '지난주보다 ' + Math.abs(dW) + '개 ' + (dW > 0 ? '더' : '덜');
+
+      $('sStreak').textContent = E.streak(exams) + '일';
+      $('sStreakDiff').textContent = '최고 기록 ' + E.bestStreak(exams) + '일';
+
+      var soon = u.filter(function (e) { return E.left(e) <= 7; }).length;
+      $('sExams').textContent = u.length + '개';
+      $('sExamsDiff').textContent = soon ? '7일 안에 ' + soon + '개' : '7일 안에는 없어요';
+
+      /* 시험별 진도 */
+      $('examCnt').textContent = u.length + '개';
+      var list = $('examList');
+      if (!u.length) {
+        list.innerHTML = '<li class="ex-none">준비 중인 시험이 없어요. 홈에서 시험을 추가해 보세요</li>';
       }
-
-      document.querySelectorAll('[data-open]').forEach(function (b) {
-        b.addEventListener('click', function () { open(b.dataset.open, b); });
-      });
-      modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
-      form.querySelector('.x').addEventListener('click', close);
-      form.querySelector('.btn-cancel').addEventListener('click', close);
-
-      /* 추천 칩 누르면 이름 채우기 */
-      chips.addEventListener('click', function (e) {
-        var b = e.target.closest('button'); if (!b) return;
-        chips.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
-        nameIn.value = b.textContent;
-        document.getElementById('f-name').classList.remove('err');
-        amtIn.focus();
-      });
-
-      /* 금액에 쉼표 자동으로 */
-      amtIn.addEventListener('input', function () {
-        var v = num(amtIn.value);
-        amtIn.value = v ? v.toLocaleString('ko-KR') : '';
-        document.getElementById('f-amount').classList.remove('err');
-      });
-      dayIn.addEventListener('input', function () {
-        dayIn.value = dayIn.value.replace(/[^0-9]/g, '');
-        document.getElementById('f-day').classList.remove('err');
-      });
-      nameIn.addEventListener('input', function () {
-        document.getElementById('f-name').classList.remove('err');
-        chips.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.textContent === nameIn.value); });
-      });
-
-      function makeItem(name, amount, day) {
-        var list = document.getElementById(MODE[mode].list);
-        var n = list.children.length % 3 + 1;
+      u.forEach(function (e, i) {
+        var d = E.parse(e.date), L = E.left(e), p = e.total ? Math.min(e.done / e.total * 100, 100) : 0, g = E.goal(e);
         var li = document.createElement('li');
-        li.className = 'added';
-        if (day) li.dataset.day = day;
         li.innerHTML =
-          '<span class="dot d' + n + '"></span>' +
-          '<span class="name"></span>' +
-          '<span class="money" data-count="' + amount + '">' + won(amount) + '</span>' +
-          '<button type="button" class="del" aria-label="삭제">×</button>';
-        var nm = li.querySelector('.name');
-        nm.textContent = name;
-        if (mode === 'fixed' && day) { var s = document.createElement('small'); s.textContent = '매달 ' + day + '일'; nm.appendChild(s); }
+          '<span class="dot d' + (i % 3 + 1) + '"></span>' +
+          '<span class="name"><span class="nm"></span>' +
+            '<small>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + E.WD[d.getDay()] + ') · ' +
+              (p >= 100 ? '범위 끝!' : '하루 ' + fmt(g) + e.unit) + '</small>' +
+            '<span class="share"><i style="width:' + p + '%"></i></span></span>' +
+          '<span class="money">' + Math.round(p) + '%<small>' + fmt(e.done) + '/' + fmt(e.total) + e.unit + '</small></span>' +
+          '<span class="dd' + (L <= 7 ? ' soon' : '') + '">' + (L === 0 ? 'D-DAY' : 'D-' + L) + '</span>';
+        li.querySelector('.nm').textContent = e.name;
         list.appendChild(li);
-        return li;
-      }
-
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var name = nameIn.value.trim();
-        var amount = num(amtIn.value);
-        var day = num(dayIn.value);
-        var ok = true;
-        document.getElementById('f-name').classList.toggle('err', !name);
-        document.getElementById('f-amount').classList.toggle('err', !amount);
-        if (!name || !amount) ok = false;
-        if (mode === 'fixed') {
-          var badDay = dayIn.value !== '' && (day < 1 || day > 31);
-          document.getElementById('f-day').classList.toggle('err', badDay);
-          if (badDay) ok = false;
-        }
-        if (!ok) { (form.querySelector('.f.err input') || nameIn).focus(); return; }
-
-        var added = makeItem(name, amount, mode === 'fixed' ? day : 0);
-        if (mode === 'fixed') bump(amount, 1);
-        close();
-        showToast(MODE[mode].ok);
-
-        /* 서버에 저장 */
-        if (window.WY && WY.token()) {
-          var req = mode === 'fixed'
-            ? WY.post('/fixed-expenses', { name: name, amount: amount, payDay: day || (WY_PROFILE && WY_PROFILE.payday) || 15 })
-            : WY.post('/plans', { month: monthKey(), name: name, amount: amount });
-          req.then(function (row) {
-            if (row && row.id) added.dataset.id = row.id;
-          }).catch(function (err) { showToast('저장하지 못했어요 · ' + err.message); });
-        }
       });
 
-      /* × 누르면 삭제 */
-      document.querySelector('.panels').addEventListener('click', function (e) {
-        var del = e.target.closest('.del'); if (!del) return;
-        var li = del.closest('li');
-        var isFixed = li.parentNode.id === 'fixedList' || li.parentNode.id === 'fixedMore';
-        var amount = moneyOf(li);
-        li.remove();
-        if (isFixed) bump(-amount, -1);
-        showToast('삭제했어요');
-
-        /* 서버에서도 삭제 */
-        if (window.WY && WY.token() && li.dataset.id) {
-          var path = isFixed ? '/fixed-expenses/' + li.dataset.id : '/plans/' + li.dataset.id;
-          WY.del(path).catch(function (err) { showToast('삭제하지 못했어요 · ' + err.message); });
+      /* 도장 달력 */
+      var examDays = {};
+      exams.forEach(function (e) { (examDays[e.date] = examDays[e.date] || []).push(e.name); });
+      function drawCal() {
+        var y = view.getFullYear(), m = view.getMonth();
+        $('monthLabel').textContent = y + '년 ' + (m + 1) + '월';
+        $('calCnt').textContent = monthStamps(y, m) + '개';
+        var h = E.WD.map(function (w) { return '<span class="cal-wd">' + w + '</span>'; }).join('');
+        var first = new Date(y, m, 1), last = new Date(y, m + 1, 0).getDate();
+        for (var i = 0; i < first.getDay(); i++) h += '<span class="cal-day blank"></span>';
+        for (var dd = 1; dd <= last; dd++) {
+          var d = new Date(y, m, dd), k = ymd(d), st = E.stampedOn(exams, k), ex = examDays[k];
+          var cls = 'cal-day' + (+d === +t ? ' today' : '') + (st ? ' stamped' : '') + (ex ? ' exam' : '') + (d > t ? ' later' : '');
+          var title = ex ? ' title="' + ex.join(', ').replace(/"/g, '&quot;') + '"' : '';
+          h += '<span class="' + cls + '"' + title + '><b>' + dd + '</b>' +
+               (st ? E.stampSvg(((dd * 37) % 21) - 10) : '') +
+               (ex ? '<em>시험</em>' : '') + '</span>';
         }
-      });
-
-      /* ===== 서버에서 정기지출 · 사용 계획 불러오기 ===== */
-      var WY_PROFILE = null;
-      var FIXED_TOTAL = 0;
-
-      function monthKey() {
-        var d = new Date();
-        return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+        $('cal').innerHTML = h;
       }
-
-      function freeBudget(fixedTotal) {
-        if (!WY_PROFILE) return null;
-        return Math.max((WY_PROFILE.salary || 0) - (fixedTotal || 0) - (WY_PROFILE.saving_goal || 0), 0);
-      }
-
-      function renderFixed(rows) {
-        var a = document.getElementById('fixedList');
-        var b = document.getElementById('fixedMore');
-        a.innerHTML = ''; b.innerHTML = '';
-
-        rows.forEach(function (x, i) {
-          var li = document.createElement('li');
-          li.dataset.day = x.pay_day;
-          li.dataset.id = x.id;
-          var dot = i < 3 ? '<span class="dot d' + (i % 3 + 1) + '"></span>' : '';
-          li.innerHTML = dot +
-            '<span class="name"></span>' +
-            '<span class="money" data-count="' + x.amount + '">' + won(x.amount) + '</span>' +
-            '<button type="button" class="del" aria-label="삭제">×</button>';
-          var nm = li.querySelector('.name');
-          nm.textContent = x.name;
-          var s = document.createElement('small');
-          s.textContent = '매달 ' + x.pay_day + '일';
-          nm.appendChild(s);
-          (i < 3 ? a : b).appendChild(li);
-        });
-
-        FIXED_TOTAL = rows.reduce(function (t, x) { return t + x.amount; }, 0);
-        document.getElementById('fixedCnt').textContent = rows.length + '개';
-
-        var vals = document.querySelectorAll('.stats .stat-value');
-        if (vals[1]) setVal(vals[1], FIXED_TOTAL);
-        if (vals[2]) setVal(vals[2], rows.length, '개');
-
-        var free = freeBudget(FIXED_TOTAL);
-        if (free !== null) {
-          setVal(document.querySelector('.total'), free);
-          var pct = FIXED_TOTAL + free > 0 ? Math.round(FIXED_TOTAL / (FIXED_TOTAL + free) * 100) : 0;
-          document.getElementById('sbFixedPct').textContent = pct + '%';
-          document.getElementById('sbFreePct').textContent = (100 - pct) + '%';
-          document.getElementById('sbFixed').style.width = pct + '%';
-        }
-      }
-
-      function renderPlans(rows) {
-        window.WY_PLANS = rows;
-        var list = document.getElementById('planList');
-        list.innerHTML = '';
-        rows.forEach(function (x, i) {
-          var li = document.createElement('li');
-          li.dataset.id = x.id;
-          li.innerHTML = '<span class="dot d' + (i % 3 + 1) + '"></span>' +
-            '<span class="name"></span>' +
-            '<span class="money" data-count="' + x.amount + '">' + won(x.amount) + '</span>' +
-            '<button type="button" class="del" aria-label="삭제">×</button>';
-          li.querySelector('.name').textContent = x.name;
-          list.appendChild(li);
-        });
-
-        var free = freeBudget(FIXED_TOTAL);
-        var total = rows.reduce(function (t, x) { return t + x.amount; }, 0);
-        var pct = free ? Math.min(Math.round(total / free * 100), 100) : 0;
-        document.getElementById('planCnt').textContent = pct + '% 계획됨';
-      }
-
-      function loadDashboard() {
-        if (!window.WY || !WY.token()) return;
-        var now = new Date();
-        document.getElementById('monthLabel').textContent = now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월';
-
-        WY.get('/profile')
-          .then(function (p) {
-            WY_PROFILE = p;
-            return Promise.all([
-              WY.get('/fixed-expenses?month=' + monthKey() + '-01'),
-              WY.get('/plans?month=' + monthKey())
-            ]);
-          })
-          .then(function (both) {
-            renderFixed(both[0] || []);
-            renderPlans(both[1] || []);
-          })
-          .catch(function (err) { console.warn('대시보드 데이터를 불러오지 못했어요:', err.message); });
-      }
-
-      loadDashboard();
-
-      /* ---------- 정기지출 전체 보기 ---------- */
-      var allModal = document.getElementById('allModal');
-      var allBtn = document.getElementById('fixedAllBtn');
-      var allList = document.getElementById('allList');
-      var allDesc = document.getElementById('allDesc');
-      var allTotal = document.getElementById('allTotal');
-      var allTabs = document.getElementById('allTabs');
-      var sortBy = 'date';
-
-      function nameOf(li) {
-        var nm = li.querySelector('.name');
-        return nm ? nm.firstChild.textContent.trim() : '';
-      }
-      /* 다음 결제일까지 남은 날 (그 달에 없는 날짜면 말일로) */
-      function daysLeft(day) {
-        var now = new Date();
-        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        function at(y, m) { return new Date(y, m, Math.min(day, new Date(y, m + 1, 0).getDate())); }
-        var t = at(today.getFullYear(), today.getMonth());
-        if (t < today) t = at(today.getFullYear(), today.getMonth() + 1);
-        return Math.round((t - today) / 864e5);
-      }
-      function allItems() {
-        return Array.prototype.map.call(document.querySelectorAll('#fixedList li, #fixedMore li'), function (li) {
-          var day = num(li.dataset.day);
-          return { li: li, name: nameOf(li), amount: moneyOf(li), day: day, left: day ? daysLeft(day) : Infinity };
-        });
-      }
-
-      function renderAll() {
-        var items = allItems();
-        var total = items.reduce(function (t, x) { return t + x.amount; }, 0);
-        items.sort(sortBy === 'amount'
-          ? function (a, b) { return b.amount - a.amount; }
-          : function (a, b) { return a.left - b.left || b.amount - a.amount; });
-
-        allTotal.textContent = won(total);
-        var next = items.filter(function (x) { return x.day; }).sort(function (a, b) { return a.left - b.left; })[0];
-        allDesc.innerHTML = '총 <b>' + items.length + '개</b>' +
-          (next ? ' · 다음 결제는 ' + (next.left === 0 ? '오늘' : next.left + '일 뒤') + ' <b></b>' : '');
-        if (next) allDesc.querySelector('b:last-child').textContent = next.name;
-
-        if (!items.length) {
-          allList.innerHTML = '<li class="all-empty">아직 등록된 정기지출이 없어요</li>';
-          return;
-        }
-        allList.innerHTML = '';
-        items.forEach(function (x, idx) {
-          var row = document.createElement('li');
-          row.style.animationDelay = (idx * 0.04) + 's';
-          var dd = !x.day ? '<span class="dd none">미정</span>'
-                 : '<span class="dd' + (x.left <= 3 ? ' soon' : '') + '">' + (x.left === 0 ? '오늘' : 'D-' + x.left) + '</span>';
-          var share = total ? Math.round(x.amount / total * 100) : 0;
-          row.innerHTML = dd +
-            '<span class="nm"><span></span><small>' + (x.day ? '매달 ' + x.day + '일' : '결제일 미정') + '</small></span>' +
-            '<span class="amt">' + won(x.amount) + '<span class="share">' + share + '%</span></span>' +
-            '<button type="button" class="rm" aria-label="삭제">×</button>';
-          row.querySelector('.nm span').textContent = x.name;
-          row.querySelector('.rm').addEventListener('click', function () {
-            x.li.remove();
-            bump(-x.amount, -1);
-            renderAll();
-            showToast('삭제했어요');
-          });
-          allList.appendChild(row);
-        });
-      }
-
-      function openAll() {
-        renderAll();
-        allModal.hidden = false;
-        setTimeout(function () { allModal.querySelector('.x').focus(); }, 50);
-      }
-      function closeAll() {
-        allModal.hidden = true;
-        allBtn.focus();
-      }
-
-      allBtn.addEventListener('click', function (e) { e.preventDefault(); openAll(); });
-      allModal.addEventListener('click', function (e) { if (e.target === allModal) closeAll(); });
-      allModal.querySelector('.x').addEventListener('click', closeAll);
-      allModal.querySelector('.btn-cancel').addEventListener('click', closeAll);
-      allTabs.addEventListener('click', function (e) {
-        var b = e.target.closest('button'); if (!b) return;
-        sortBy = b.dataset.sort;
-        allTabs.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
-        renderAll();
-      });
-      document.getElementById('allAdd').addEventListener('click', function () {
-        allModal.hidden = true;
-        open('fixed', allBtn);
-      });
-
-      document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') return;
-        if (!modal.hidden) close();
-        else if (!allModal.hidden) closeAll();
-      });
-
-      var tId;
-      function showToast(msg) {
-        toast.textContent = msg;
-        toast.classList.add('show');
-        clearTimeout(tId);
-        tId = setTimeout(function () { toast.classList.remove('show'); }, 1800);
-      }
+      $('calPrev').addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); drawCal(); });
+      $('calNext').addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); drawCal(); });
+      drawCal();
     })();
   </script>
 
@@ -1211,16 +866,14 @@
 
       /* ---------- 알림 ---------- */
       var NOTI = [
-        { i: 'cal',    k: '결제 예정',   t: '월세 <b>500,000원</b>이 3일 뒤 빠져나가요' },
-        { i: 'coin',   k: '오늘 예산',   t: '오늘 쓸 수 있는 돈은 <b>60,800원</b>이에요' },
-        { i: 'alert',  k: '예산 초과',   t: '화요일에 하루 예산을 <b>10,300원</b> 넘었어요', warn: true },
-        { i: 'target', k: '저축',       t: '이번 달 저축 목표의 <b>39.5%</b>를 달성했어요' },
-        { i: 'cal',    k: '결제 예정',   t: '통신비 <b>55,000원</b>이 10월 15일에 결제돼요' },
-        { i: 'card',   k: '결제 완료',   t: '스타벅스에서 <b>4,800원</b>이 결제됐어요' },
-        { i: 'trend',  k: '지출 리포트', t: '이번 주 지출이 지난주보다 <b>12%</b> 줄었어요' },
-        { i: 'coin',   k: '월급',       t: '월급날까지 <b>18일</b> 남았어요' },
-        { i: 'cal',    k: '결제 예정',   t: '구독 서비스 <b>17,900원</b>이 21일에 결제돼요' },
-        { i: 'card',   k: '결제 완료',   t: '무신사에서 <b>51,000원</b>이 결제됐어요' }
+        { i: 'cal',    k: '시험 D-day', t: '경영학원론 중간고사가 <b>12일</b> 남았어요' },
+        { i: 'target', k: '오늘 분량',  t: '오늘은 <b>14쪽</b>만 하면 도장을 받아요' },
+        { i: 'alert',  k: '밀린 분량',  t: '어제 <b>5쪽</b>이 밀려서 오늘 분량을 다시 잡았어요', warn: true },
+        { i: 'trend',  k: '주간 리포트', t: '이번 주 도장을 <b>4개</b> 모았어요' },
+        { i: 'cal',    k: '시험 D-day', t: '토익이 <b>30일</b> 남았어요' },
+        { i: 'target', k: '도장',      t: '<b>3일 연속</b>으로 도장을 모으고 있어요' },
+        { i: 'info',   k: '팁',        t: '시험 전날에는 새 범위보다 <b>복습</b>에 집중해 보세요' },
+        { i: 'cal',    k: '시험 추가',  t: '컴활 1급 필기 시험을 <b>추가</b>했어요' }
       ];
       var TIMES = ['방금 전', '12분 전', '1시간 전', '3시간 전', '어제'];
 
@@ -1260,21 +913,15 @@
 
       /* ---------- 검색 (돋보기) ---------- */
       var PAGES = [
-        { t: '오늘 쓸 수 있는 돈', d: '홈',        u: './home.html',      i: 'coin',   k: '하루 예산 오늘' },
-        { t: '이번 주 지출',       d: '홈',        u: './home.html',      i: 'trend',  k: '주간 지출 그래프' },
-        { t: '최근 거래',          d: '홈',        u: './home.html',      i: 'card',   k: '버스 스타벅스 무신사 결제' },
-        { t: '정기지출',           d: '대시보드',   u: './dashboard.html', i: 'cal',    k: '월세 교통비 구독료 고정지출' },
-        { t: '이번 달 사용 계획',   d: '대시보드',   u: './dashboard.html', i: 'target', k: '식비 약속 취미 쇼핑' },
-        { t: '이번 달 수입',       d: '대시보드',   u: './dashboard.html', i: 'coin',   k: '월급 수입' },
-        { t: '지출 현황',          d: '월급 관리',  u: './salary.html',    i: 'trend',  k: '월세 교통비 기타 총 지출' },
-        { t: '저축 목표',          d: '월급 관리',  u: './salary.html',    i: 'target', k: '저축 목표 관리' },
-        { t: '자산 현황',          d: '월급 관리',  u: './salary.html',    i: 'trend',  k: '총 자산' },
-        { t: '채팅 상담',          d: '고객센터',   u: './support.html',   i: 'chat',   k: '상담 문의 전화' },
-        { t: '자주 묻는 질문',      d: '고객센터',   u: './support.html',   i: 'info',   k: 'FAQ 도움말' },
-        { t: '월급일 변경',        d: '설정',       u: '#',                i: 'gear',   k: '월급 정보 설정' },
-        { t: '알림 설정',          d: '설정',       u: '#',                i: 'gear',   k: '알림 푸시' }
+        { t: '오늘 할 분량',     d: '홈',       u: './home.html',      i: 'target', k: '오늘 분량 하루 공부' },
+        { t: '다가오는 시험',    d: '홈',       u: './home.html',      i: 'cal',    k: '시험 목록 D-day 일정 추가' },
+        { t: '시험별 진도',      d: '대시보드',  u: './dashboard.html', i: 'trend',  k: '진도 범위 퍼센트' },
+        { t: '도장 달력',        d: '대시보드',  u: './dashboard.html', i: 'cal',    k: '도장 달력 연속 기록' },
+        { t: '채팅 상담',        d: '고객센터',  u: './support.html',   i: 'chat',   k: '상담 문의 전화' },
+        { t: '자주 묻는 질문',    d: '고객센터',  u: './support.html',   i: 'info',   k: 'FAQ 도움말' },
+        { t: '알림 설정',        d: '설정',      u: '#',                i: 'gear',   k: '알림 푸시' }
       ];
-      var HOT = ['월세', '저축 목표', '월급일 변경', '구독료', '교통비', '이번 주 지출', '채팅 상담', '자산', '식비', '최근 거래'];
+      var HOT = ['오늘 할 분량', '도장 달력', '시험별 진도', '다가오는 시험', '알림 설정', '채팅 상담'];
 
       var sch = document.createElement('div');
       sch.className = 'sch';
@@ -1283,7 +930,7 @@
         '<div class="sch-box" role="dialog" aria-label="검색">' +
           '<label class="sch-input">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
-            '<input type="text" placeholder="메뉴, 기능, 지출 항목을 검색해 보세요">' +
+            '<input type="text" placeholder="메뉴, 기능, 시험 이름을 검색해 보세요">' +
             '<kbd>ESC</kbd>' +
           '</label>' +
           '<div class="sch-body"></div>' +
@@ -1338,81 +985,6 @@
     })();
   </script>
 
-  <script>
-    /* ===== 위쪽 큰 카드 · 목록 보조 정보 (숫자가 바뀌면 같이 바뀌어요) ===== */
-    (function () {
-      var PAYDAY = 25;
-      function num(s) { return parseInt(String(s).replace(/[^0-9]/g, ''), 10) || 0; }
-      function won(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
-      function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
-      function nextDate(day) {
-        var t = today();
-        function at(y, m) { return new Date(y, m, Math.min(day, new Date(y, m + 1, 0).getDate())); }
-        var d = at(t.getFullYear(), t.getMonth());
-        if (d < t) d = at(t.getFullYear(), t.getMonth() + 1);
-        return Math.round((d - t) / 864e5);
-      }
-      var t0 = today();
-      document.getElementById('monthLabel').textContent = t0.getFullYear() + '년 ' + (t0.getMonth() + 1) + '월';
-
-      var vals = document.querySelectorAll('.stats .stat-value');
-      var total = document.querySelector('.total');
-
-      function refresh() {
-        var income = num(vals[0].dataset.count), fixed = num(vals[1].dataset.count), free = num(total.dataset.count);
-        var fp = income ? Math.round(fixed / income * 100) : 0;
-        document.getElementById('sbFixed').style.width = fp + '%';
-        document.getElementById('sbFixedPct').textContent = fp + '%';
-        document.getElementById('sbFreePct').textContent = (100 - fp) + '%';
-        document.getElementById('fixedCnt').textContent = num(vals[2].dataset.count) + '개';
-
-        /* 월급날 · 다음 결제 */
-        var pd = nextDate(PAYDAY);
-        document.getElementById('pillPay').textContent = pd === 0 ? '오늘!' : 'D-' + pd;
-        var best = null;
-        document.querySelectorAll('#fixedList li, #fixedMore li').forEach(function (li) {
-          var d = num(li.dataset.day); if (!d) return;
-          var left = nextDate(d), nm = li.querySelector('.name').firstChild.textContent.trim();
-          if (!best || left < best.left) best = { left: left, nm: nm };
-        });
-        document.getElementById('pillNext').textContent = best ? best.nm + ' · ' + (best.left === 0 ? '오늘' : best.left + '일 뒤') : '없음';
-
-        /* 숫자 3칸: 지난달과 비교 (말로 풀어서) */
-        [0, 1, 2].forEach(function (i) {
-          var el = document.getElementById('diff' + i);
-          var cur = num(vals[i].dataset.count), prev = num(el.dataset.prev), d = cur - prev;
-          var unit = i === 2 ? '개' : '원';
-          var ad = Math.abs(d);
-          var amt = i === 2 ? ad + '개' : (ad >= 10000 && ad % 10000 === 0 ? (ad / 10000).toLocaleString('ko-KR') + '만 원' : ad.toLocaleString('ko-KR') + '원');
-          el.textContent = d === 0 ? '지난달과 같아요' : (d > 0 ? '▲ ' + amt + ' 늘었어요' : '▼ ' + amt + ' 줄었어요');
-          el.title = '지난달보다 ' + (d >= 0 ? '+' : '−') + ad.toLocaleString('ko-KR') + unit;
-          var good = i === 0 ? d >= 0 : (i === 1 ? d <= 0 : null);
-          el.className = 'stat-diff ' + (d === 0 || good === null ? 'flat' : (good ? 'up' : 'down'));
-        });
-
-        /* 사용 계획: 자유 돈에서 차지하는 비율 */
-        var planned = 0;
-        document.querySelectorAll('#planList li').forEach(function (li) {
-          var m = li.querySelector('.money'); var v = m ? num(m.dataset.count) : 0; planned += v;
-          var p = free ? Math.round(v / free * 100) : 0;
-          var nm = li.querySelector('.name');
-          var sm = nm.querySelector('small.pl');
-          if (!sm) { sm = document.createElement('small'); sm.className = 'pl'; nm.appendChild(sm);
-                     var bar = document.createElement('span'); bar.className = 'share'; bar.innerHTML = '<i></i>'; nm.appendChild(bar); }
-          sm.textContent = '자유 돈의 ' + p + '%';
-          nm.querySelector('.share i').style.width = Math.min(p, 100) + '%';
-        });
-        var pp = free ? Math.round(planned / free * 100) : 0;
-        document.getElementById('planCnt').textContent = pp + '% 계획됨';
-      }
-
-      var mo = new MutationObserver(refresh);
-      mo.observe(document.querySelector('.hero'), { subtree: true, attributes: true, attributeFilter: ['data-count'] });
-      mo.observe(document.getElementById('planList'), { childList: true });
-      mo.observe(document.getElementById('fixedList'), { childList: true });
-      refresh();
-    })();
-  </script>
 
   <!-- ===== 내 정보 창 (프로필 메뉴의 '내 정보' · '월급 설정' · '알림 설정'을 누르면 그 칸만 떠요) ===== -->
   <script>
