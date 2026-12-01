@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Mooney REST API 서버",
+  "description": "도장깨기 REST API 서버",
   "scripts": {
     "dev": "node --watch app.js",
     "start": "node app.js"

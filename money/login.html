@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>로그인 | Mooney</title>
+  <title>로그인 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
     :root {
-      --main: #56628d;
-      --main-dark: #2c3860;
-      --main-deep: #384672;
-      --main-light: #e2e5f0;
-      --main-tint: #f3f4f9;
+      --main: #5a544c;
+      --main-dark: #3a3631;
+      --main-deep: #24211d;
+      --main-light: #efe8dc;
+      --main-tint: #f7f2e9;
       --red: #d4574a;
     }
 
@@ -24,9 +24,9 @@
     .page { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100vh; }
 
     /* ===== 왼쪽: 소개 (따뜻한 크림) ===== */
-    .intro { position: relative; display: flex; flex-direction: column; padding: 44px 56px; overflow: hidden; color: #2c2f39;
+    .intro { position: relative; display: flex; flex-direction: column; padding: 44px 56px; overflow: hidden; color: #353330;
              background: #f8f4ec; border-right: 1px solid #efe9de; }
-    .brand { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -.5px; color: #20222a; }
+    .brand { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -.5px; color: #272523; }
     .brand svg { width: 26px; height: 26px; }
     .intro-main { position: relative; z-index: 1; margin: auto 0; text-align: left; }
     /* 매달 쌓이는 막대 + 금빛 동전 */
@@ -34,7 +34,7 @@
     .growth .col { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
     .growth .bar { width: 34px; border-radius: 17px; background: #ebe5d9; transform-origin: bottom;
                    animation: grow .7s cubic-bezier(.2,.7,.2,1) both; }
-    .growth .col:nth-child(4) .bar, .growth .col:nth-child(5) .bar { background: #cbd0e2; }
+    .growth .col:nth-child(4) .bar, .growth .col:nth-child(5) .bar { background: #dbd7d2; }
     .growth .col:nth-child(6) .bar { background: var(--main-deep); }
     .growth .col:nth-child(2) .bar { animation-delay: .06s; }
     .growth .col:nth-child(3) .bar { animation-delay: .12s; }
@@ -45,10 +45,10 @@
     .growth .col small { font-size: 12px; font-weight: 600; color: #a89f8e; }
     .growth .col:nth-child(6) small { color: var(--main-deep); }
     .coin { position: absolute; left: 229px; bottom: calc(76% + 30px); display: flex; align-items: center; justify-content: center;
-            width: 36px; height: 36px; border-radius: 50%; background: #8e9abf; color: #ffffff; font-size: 15px; font-weight: 800;
+            width: 36px; height: 36px; border-radius: 50%; background: #d2402c; color: #ffffff; font-size: 15px; font-weight: 800;
             box-shadow: inset 0 -3px 0 rgba(150,95,30,.25); animation: drop .6s .75s cubic-bezier(.3,1.5,.5,1) both; }
     @keyframes drop { from { opacity: 0; transform: translateY(-30px); } }
-    .intro h1 { font-size: 50px; font-weight: 800; letter-spacing: -2.2px; line-height: 1.2; word-break: keep-all; color: #20222a; }
+    .intro h1 { font-size: 50px; font-weight: 800; letter-spacing: -2.2px; line-height: 1.2; word-break: keep-all; color: #272523; }
     .intro h1 em { font-style: normal; color: var(--main-dark); }
     .intro-main > p { margin-top: 18px; font-size: 17px; line-height: 1.6; color: #6b6559; }
     .intro-foot { position: relative; z-index: 1; font-size: 13px; color: #a89f8e; }
@@ -57,7 +57,7 @@
     .side { display: flex; flex-direction: column; padding: 32px 56px; }
     .side-top { display: flex; justify-content: flex-end; gap: 8px; }
     .side-top a { padding: 8px 12px; border-radius: 10px; font-size: 14px; color: #777; transition: background .2s ease, color .2s ease; }
-    .side-top a:hover { background: #eef0f6; color: var(--main-dark); }
+    .side-top a:hover { background: #f3f2f1; color: var(--main-dark); }
     .form-wrap { width: 100%; max-width: 400px; margin: auto; padding: 40px 0; }
     .form-wrap h2 { font-size: 30px; font-weight: 800; letter-spacing: -1px; color: #141414; }
     .form-wrap > p { margin-top: 8px; font-size: 15px; color: #8a8f8d; }
@@ -66,14 +66,14 @@
     .f + .f { margin-top: 16px; }
     .f label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #444; }
     .box { position: relative; }
-    .in { width: 100%; height: 54px; padding: 0 18px; border: 1.5px solid #e3e4e8; border-radius: 15px; outline: 0; background: #fff;
+    .in { width: 100%; height: 54px; padding: 0 18px; border: 1.5px solid #e6e6e5; border-radius: 15px; outline: 0; background: #fff;
           font: inherit; font-size: 16px; color: #141414; transition: border-color .2s ease, box-shadow .2s ease; }
     .in::placeholder { color: #b5bab8; }
-    .in:focus { border-color: var(--main-dark); box-shadow: 0 0 0 4px rgba(52,70,122,.12); }
+    .in:focus { border-color: var(--main-dark); box-shadow: 0 0 0 4px rgba(99,89,75,.12); }
     .in.pw { padding-right: 56px; }
     .eye { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: flex; align-items: center; justify-content: center;
            width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: #9aa09e; }
-    .eye:hover { background: #eef0f6; color: var(--main-dark); }
+    .eye:hover { background: #f3f2f1; color: var(--main-dark); }
     .eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .f.err .in { border-color: var(--red); box-shadow: 0 0 0 4px rgba(212,87,74,.1); }
     .msg { display: none; margin-top: 7px; font-size: 13px; color: var(--red); }
@@ -90,13 +90,13 @@
     .submit:hover { background: var(--main-dark); }
     .submit:disabled { background: var(--main-dark); cursor: default; }
 
-    .join { margin-top: 26px; padding-top: 22px; border-top: 1px solid #f0f0f2; text-align: center; font-size: 14.5px; color: #8a8f8d; }
+    .join { margin-top: 26px; padding-top: 22px; border-top: 1px solid #f1f1f1; text-align: center; font-size: 14.5px; color: #8a8f8d; }
     .join a { margin-left: 4px; font-weight: 700; color: var(--main-dark); }
     .join a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
     /* 비밀번호 찾기 창 */
     .modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px;
-             background: rgba(20,24,40,.38); backdrop-filter: blur(3px); animation: fade .18s ease; }
+             background: rgba(34,31,26,.38); backdrop-filter: blur(3px); animation: fade .18s ease; }
     .modal[hidden] { display: none; }
     @keyframes fade { from { opacity: 0; } }
     @keyframes up { from { opacity: 0; transform: translateY(14px) scale(.98); } }
@@ -104,8 +104,8 @@
              box-shadow: 0 40px 80px -20px rgba(0,0,0,.35); animation: up .22s cubic-bezier(.2,.7,.2,1); }
     .sheet h3 { padding-right: 40px; font-size: 21px; font-weight: 800; letter-spacing: -.5px; color: #141414; }
     .sheet > p { margin-top: 6px; font-size: 14.5px; line-height: 1.6; color: #8a8f8d; word-break: keep-all; }
-    .x { position: absolute; top: 20px; right: 20px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f2f3f7; color: #777; font-size: 22px; line-height: 1; }
-    .x:hover { background: #e5e8f1; color: var(--main-dark); }
+    .x { position: absolute; top: 20px; right: 20px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f5f5f4; color: #777; font-size: 22px; line-height: 1; }
+    .x:hover { background: #edebe9; color: var(--main-dark); }
     .sheet .submit { height: 50px; margin-top: 18px; border-radius: 14px; font-size: 15.5px; }
 
     .toast { position: fixed; left: 50%; bottom: 36px; z-index: 70; padding: 14px 22px; border-radius: 999px; background: #141414; color: #fff;
@@ -131,19 +131,19 @@
     @media (prefers-reduced-motion: reduce) { .modal, .sheet, .growth .bar, .coin { animation: none; } }
     .brand { gap: 10px; font-weight: 700; letter-spacing: -.6px; }
     .brand svg { width: 22px; height: 22px; }
-    .brand-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.8px; color: #7582ab; }
+    .brand-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.8px; color: #999287; }
   </style>
 </head>
 
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="8" result="n2"/><feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.5" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></defs></svg>
   <div class="page">
 
     <!-- 왼쪽: 소개 -->
     <section class="intro">
       <a class="brand" href="./home.html">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25.19 4.04A20 20 0 1 0 42.89 30.58A16 16 0 1 1 25.19 4.04Z" fill="#384672"/><circle cx="30" cy="30" r="5" fill="#8e9abf"/></svg>
-        Mooney
-        <span class="brand-en" aria-hidden="true">무니</span>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d2402c" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d2402c" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d2402c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        도장깨기
       </a>
       <div class="intro-main">
         <div class="growth" aria-hidden="true">
@@ -158,7 +158,7 @@
         <h1>매달 조금씩,<br><em>여유가 남는</em> 달</h1>
         <p>쓰고 남는 게 아니라,<br>남길 만큼 먼저 정해 두세요.</p>
       </div>
-      <p class="intro-foot">© <span id="year">2026</span> Mooney</p>
+      <p class="intro-foot">© <span id="year">2026</span> 도장깨기</p>
     </section>
 
     <!-- 오른쪽: 로그인 -->
