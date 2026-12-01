@@ -53,6 +53,6 @@ app.use((err, _req, res, _next) => {
 
 const port = Number(process.env.PORT) || 4000;
 app.listen(port, () => {
-  console.log(`월여유 API 서버 실행 중: http://localhost:${port}`);
+  console.log(`Mooney API 서버 실행 중: http://localhost:${port}`);
   console.log(`프론트 미리보기: http://localhost:${port}/home.html`);
 });

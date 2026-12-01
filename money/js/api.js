@@ -1,5 +1,5 @@
 /* =============================================================
-   월여유 API 클라이언트  (모든 페이지에서 window.WY 로 사용해요)
+   Mooney API 클라이언트  (모든 페이지에서 window.WY 로 사용해요)
 
    사용 예)
      WY.post('/auth/login', { email, password })   → /api/auth/login

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "월여유(WOLYEOYU) REST API 서버",
+  "description": "Mooney REST API 서버",
   "scripts": {
     "dev": "node --watch app.js",
     "start": "node app.js"

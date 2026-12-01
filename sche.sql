@@ -1,5 +1,5 @@
 -- =============================================================
---  월여유 (WOLYEOYU) · PostgreSQL (Supabase) 스키마
+--  Mooney · PostgreSQL (Supabase) 스키마
 --  파일: sche.sql
 --  내용: 전체 DROP + CREATE (실행할 때마다 깨끗하게 새로 만듭니다)
 --  실행: Supabase Dashboard → SQL Editor → New query → 그대로 실행
