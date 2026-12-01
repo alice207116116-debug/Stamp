@@ -9,9 +9,10 @@
     :root {
       --main: #ef8172;
       --main-dark: #e5604f;
+      --main-fill: #e4513f;
       --main-deep: #c9483b;
-      --main-light: #fdf0ed;
-      --main-tint: #fff8f6;
+      --main-light: #fde8e4;
+      --main-tint: #fff3f0;
       --red: #d4574a;
     }
 
@@ -44,7 +45,7 @@
     .cal-grid .past { color: #bcbcbc; text-decoration: line-through; text-decoration-color: rgba(0,0,0,.12); }
     .cal-grid .left { background: #eeeeee; }
     .cal-grid .today { background: var(--main-deep); color: #fff; font-weight: 800; }
-    .cal-grid .pay { position: relative; background: #d9584a; color: #ffffff; font-weight: 800;
+    .cal-grid .pay { position: relative; background: #d94d3c; color: #ffffff; font-weight: 800;
                      animation: pop .5s .6s cubic-bezier(.3,1.6,.5,1) both; }
     @keyframes pop { from { transform: scale(.4); opacity: 0; } }
     .cal-foot { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-size: 12px; color: #7e7e7e; }
@@ -70,7 +71,7 @@
     .in { width: 100%; height: 54px; padding: 0 18px; border: 1.5px solid #e6e6e5; border-radius: 15px; outline: 0; background: #fff;
           font: inherit; font-size: 16px; color: #141414; transition: border-color .2s ease, box-shadow .2s ease; }
     .in::placeholder { color: #b5bab8; }
-    .in:focus { border-color: var(--main-dark); box-shadow: 0 0 0 4px rgba(87,87,87,.12); }
+    .in:focus { border-color: var(--main-fill); box-shadow: 0 0 0 4px rgba(87,87,87,.12); }
     .in.pw { padding-right: 56px; }
     .eye { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: flex; align-items: center; justify-content: center;
            width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: #9aa09e; }
@@ -82,14 +83,14 @@
 
     .opts { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; font-size: 14px; }
     .keep { display: inline-flex; align-items: center; gap: 8px; color: #555; cursor: pointer; user-select: none; }
-    .keep input { width: 18px; height: 18px; accent-color: var(--main-dark); cursor: pointer; }
+    .keep input { width: 18px; height: 18px; accent-color: var(--main-fill); cursor: pointer; }
     .find { border: 0; background: none; font: inherit; font-size: 14px; color: #8a8f8d; }
     .find:hover { color: var(--main-dark); text-decoration: underline; text-underline-offset: 3px; }
 
     .submit { width: 100%; height: 56px; margin-top: 24px; border: 0; border-radius: 16px; background: #141414; color: #fff;
               font-size: 16.5px; font-weight: 700; transition: background .2s ease; }
-    .submit:hover { background: var(--main-dark); }
-    .submit:disabled { background: var(--main-dark); cursor: default; }
+    .submit:hover { background: var(--main-fill); }
+    .submit:disabled { background: var(--main-fill); cursor: default; }
 
     .join { margin-top: 26px; padding-top: 22px; border-top: 1px solid #f1f1f1; text-align: center; font-size: 14.5px; color: #8a8f8d; }
     .join a { margin-left: 4px; font-weight: 700; color: var(--main-dark); }
@@ -140,13 +141,13 @@
     .rules li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box;
                         transition: background .2s ease, border-color .2s ease; }
     .rules li.ok { color: var(--main-dark); }
-    .rules li.ok::before { border-color: var(--main-dark); background: var(--main-dark)
+    .rules li.ok::before { border-color: var(--main-fill); background: var(--main-fill)
                            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2l2 2 4-4.2' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; }
     .f.err .rules { display: none; }
 
     .agree { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; padding: 14px 16px; border-radius: 14px; background: #f6f6f5;
              font-size: 14px; line-height: 1.5; color: #555; cursor: pointer; user-select: none; transition: box-shadow .2s ease; }
-    .agree input { flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px; accent-color: var(--main-dark); cursor: pointer; }
+    .agree input { flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px; accent-color: var(--main-fill); cursor: pointer; }
     .agree small { display: block; font-size: 12.5px; color: #9aa09e; }
     .agree.err { box-shadow: 0 0 0 1.5px var(--red); }
 
@@ -171,14 +172,14 @@
     <!-- 왼쪽: 소개 -->
     <section class="intro">
       <a class="brand" href="./home.html">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d9584a" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d9584a" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d9584a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d94d3c" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d94d3c" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d94d3c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
         도장깨기
       </a>
       <div class="intro-main">
         <div class="cal" aria-hidden="true">
           <div class="cal-head"><b>12월</b><span>시험까지 13일</span></div>
           <div class="cal-grid"><span class="wd">일</span><span class="wd">월</span><span class="wd">화</span><span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd">토</span><span></span><span></span><span class="past">1</span><span class="past">2</span><span class="past">3</span><span class="past">4</span><span class="past">5</span><span class="past">6</span><span class="past">7</span><span class="past">8</span><span class="past">9</span><span class="past">10</span><span class="past">11</span><span class="today">12</span><span class="left">13</span><span class="left">14</span><span class="left">15</span><span class="left">16</span><span class="left">17</span><span class="left">18</span><span class="left">19</span><span class="left">20</span><span class="left">21</span><span class="left">22</span><span class="left">23</span><span class="left">24</span><span class="pay">₩</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span></div>
-          <div class="cal-foot"><span><i style="background:var(--main-deep)"></i>오늘</span><span><i style="background:#eeeeee"></i>남은 날</span><span><i style="background:#d9584a"></i>시험 날</span></div>
+          <div class="cal-foot"><span><i style="background:var(--main-deep)"></i>오늘</span><span><i style="background:#eeeeee"></i>남은 날</span><span><i style="background:#d94d3c"></i>시험 날</span></div>
         </div>
         <h1>시험날까지 남은 범위,<br><em>하루씩 나눠</em> 드려요</h1>
         <p>가입은 30초, 시험 등록은 1분이면 끝나요.<br>그다음부턴 오늘 분량만 확인하세요.</p>

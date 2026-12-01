@@ -9,8 +9,9 @@
     :root {
       --main: #ef8172;
       --main-dark: #e5604f;
-      --main-mid: #f6bcb3;
-      --main-light: #fdf0ed;
+      --main-fill: #e4513f;
+      --main-mid: #f4a99c;
+      --main-light: #fde8e4;
       --bg: #fafafa;
     }
 
@@ -35,7 +36,7 @@
     .nav-menu a { position: relative; display: flex; align-items: center; padding: 0 14px; font-size: 14px;
                   color: #666; white-space: nowrap; transition: color .2s ease; }
     .nav-menu a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px;
-                         background: var(--main-dark); transform: scaleX(0); transform-origin: left;
+                         background: var(--main-fill); transform: scaleX(0); transform-origin: left;
                          transition: transform .3s ease; }
     .nav-menu a:hover { color: var(--main-dark); }
     .nav-menu a:hover::after, .nav-menu a.active::after { transform: scaleX(1); }
@@ -52,7 +53,7 @@
     .nav-sep { width: 1px; height: 22px; margin: 0 8px; background: #e6e6e6; }
     .login-btn { display: none; align-items: center; height: 38px; padding: 0 18px; border: 1.5px solid #e2e2e1; border-radius: 999px;
                  font-size: 14px; font-weight: 600; color: #222; white-space: nowrap; transition: border-color .2s ease, color .2s ease; }
-    .login-btn:hover { border-color: var(--main-dark); color: var(--main-dark); }
+    .login-btn:hover { border-color: var(--main-fill); color: var(--main-dark); }
     .nav.is-out .login-btn { display: inline-flex; }
     .nav.is-out .ib[aria-label="알림"], .nav.is-out .profile { display: none; }
 
@@ -63,8 +64,8 @@
                padding: 0; border: 0; border-radius: 12px; background: var(--main-light); color: var(--main-dark);
                overflow: hidden; transition: background .2s ease, box-shadow .2s ease, transform .2s ease; }
     .profile:hover { background: #d8d8d8; transform: translateY(-1px); }
-    .profile[aria-expanded="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--main-dark); }
-    .profile:focus-visible { outline: 0; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--main-dark); }
+    .profile[aria-expanded="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--main-fill); }
+    .profile:focus-visible { outline: 0; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--main-fill); }
     .pf-av { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 100%; height: 100%;
              overflow: hidden; border-radius: 12px; background: var(--main-light); color: var(--main-dark); }
     .pf-av svg { width: 22px; height: 22px; fill: currentColor; }
@@ -122,12 +123,12 @@
     .split-bar { display: flex; gap: 3px; height: 6px; }
     .split-bar i { display: block; height: 100%; border-radius: 99px; transition: width .9s cubic-bezier(.2,.7,.2,1); }
     .sb-fixed { background: #c0c0c0; width: 34%; }
-    .sb-free { background: var(--main-dark); flex: 1; }
+    .sb-free { background: var(--main-fill); flex: 1; }
     .split-legend { display: flex; gap: 16px; margin-top: 10px; font-size: 12.5px; color: #8a8f8d; }
     .split-legend span { display: inline-flex; align-items: center; gap: 6px; }
     .split-legend span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
     .lg-fixed::before { background: #c0c0c0; }
-    .lg-free::before { background: var(--main-dark); }
+    .lg-free::before { background: var(--main-fill); }
     .split-legend b { color: #333; font-weight: 600; }
 
     /* 숫자 3개는 위쪽 카드의 칸이 돼요: 이름 → 금액 → 지난달과 비교 → 한눈에 보는 막대 */
@@ -223,7 +224,7 @@
     .f .box { position: relative; }
     .f input { width: 100%; height: 54px; padding: 0 16px; border: 1.5px solid #e5e5e4; border-radius: 14px; outline: 0;
                font: inherit; font-size: 17px; color: #141414; transition: border-color .2s ease, box-shadow .2s ease; }
-    .f input:focus { border-color: var(--main-dark); box-shadow: 0 0 0 4px rgba(86,86,86,.12); }
+    .f input:focus { border-color: var(--main-fill); box-shadow: 0 0 0 4px rgba(86,86,86,.12); }
     .f .unit { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); font-size: 16px; color: #888; pointer-events: none; }
     .f.money input { padding-right: 40px; text-align: right; font-weight: 700; }
     .f.err input { border-color: #d4574a; box-shadow: 0 0 0 4px rgba(212,87,74,.1); }
@@ -239,7 +240,7 @@
     .btn-cancel { border: 0; background: #f3f3f3; color: #555; }
     .btn-cancel:hover { background: #eaeaea; }
     .btn-ok { flex: 2 !important; border: 0; background: #141414; color: #fff; transition: background .2s ease; }
-    .btn-ok:hover { background: var(--main-dark); }
+    .btn-ok:hover { background: var(--main-fill); }
 
     /* ===== 정기지출 전체 보기 창 ===== */
     .all-sheet { max-width: 540px; }
@@ -326,16 +327,16 @@
     .nav-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.6px; color: #d9584a; }
     @media (max-width: 768px) { .nav-en { display: none; } }
     /* ===== 시험 대시보드 ===== */
-    .sb-done { background: var(--main-dark); width: 0; }
+    .sb-done { background: var(--main-fill); width: 0; }
     .sb-left { background: #dcdcdc; flex: 1; }
-    .lg-done::before { background: var(--main-dark); }
+    .lg-done::before { background: var(--main-fill); }
     .lg-left::before { background: #dcdcdc; }
     .list .money { text-align: right; }
     .list .money small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: #9aa09e; }
     .list .share { max-width: 260px; }
-    .list .share i { background: var(--main-dark); }
+    .list .share i { background: var(--main-fill); }
     .list .dd { margin-left: 4px; }
-    .list .dd.soon { background: #d9584a; color: #fff; }
+    .list .dd.soon { background: #d94d3c; color: #fff; }
     .list li.ex-none { color: #999; font-size: 15px; }
 
     .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 18px; }
@@ -346,37 +347,37 @@
     .cal-day.later { background: #fcfaf6; }
     .cal-day b { position: relative; z-index: 1; font-size: 12.5px; font-weight: 600; color: #626262; }
     .cal-day.later b { color: #aaaaaa; }
-    .cal-day.today { box-shadow: inset 0 0 0 2px var(--main-dark); }
+    .cal-day.today { box-shadow: inset 0 0 0 2px var(--main-fill); }
     .cal-day.today b { color: var(--main-dark); font-weight: 800; }
     .cal-day svg { position: absolute; inset: 8% 8% 8% 8%; width: 84%; height: 84%; }
     .cal-day.exam { background: #fdf0ed; }
-    .cal-day em { position: absolute; right: 5px; bottom: 5px; padding: 1px 5px; border-radius: 6px; background: #d9584a; color: #fff;
+    .cal-day em { position: absolute; right: 5px; bottom: 5px; padding: 1px 5px; border-radius: 6px; background: #d94d3c; color: #fff;
                   font-size: 10.5px; font-style: normal; font-weight: 700; }
     .cal-legend { display: flex; gap: 16px; margin-top: 14px; font-size: 12.5px; color: #8a8f8d; }
     .cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
     .cal-legend i { width: 10px; height: 10px; border-radius: 50%; }
-    .lg-stamp { border: 2px solid #d9584a; }
-    .lg-today { box-shadow: inset 0 0 0 2px var(--main-dark); border-radius: 3px !important; }
-    .lg-exam { background: #d9584a; border-radius: 3px !important; }
+    .lg-stamp { border: 2px solid #d94d3c; }
+    .lg-today { box-shadow: inset 0 0 0 2px var(--main-fill); border-radius: 3px !important; }
+    .lg-exam { background: #d94d3c; border-radius: 3px !important; }
     @media (max-width: 768px) {
       .cal { gap: 4px; }
       .cal-day { padding: 4px 5px; border-radius: 9px; }
       .cal-day em { display: none; }
-      .cal-day.exam { box-shadow: inset 0 0 0 2px #d9584a; }
+      .cal-day.exam { box-shadow: inset 0 0 0 2px #d94d3c; }
       .list .dd { display: none; }
     }
 
     /* ===== 계획표 ===== */
     .pl-print { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border: 1px solid #e6e6e6; border-radius: 99px;
                 background: #fff; font-size: 14px; font-weight: 600; color: #333; }
-    .pl-print:hover { border-color: var(--main-dark); color: var(--main-dark); }
+    .pl-print:hover { border-color: var(--main-fill); color: var(--main-dark); }
     .pl-print svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
     .pl-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; animation-delay: .05s; }
     .pl-tabs button { height: 40px; padding: 0 16px; border: 1.5px solid #e6e6e6; border-radius: 99px; background: #fff;
                       font-size: 14.5px; font-weight: 600; color: #555; }
     .pl-tabs button small { margin-left: 6px; font-size: 12.5px; font-weight: 700; color: #aaa; }
     .pl-tabs button:hover { border-color: var(--main); }
-    .pl-tabs button.on { border-color: var(--main-dark); background: var(--main-dark); color: #fff; }
+    .pl-tabs button.on { border-color: var(--main-fill); background: var(--main-fill); color: #fff; }
     .pl-tabs button.on small { color: rgba(255,255,255,.8); }
 
     .pl-sum { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 30px 34px; background: #fff;
@@ -389,9 +390,9 @@
     .sw { position: relative; width: 44px; height: 26px; border-radius: 99px; background: #ddd; transition: background .2s ease; flex-shrink: 0; }
     .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
                  box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s ease; }
-    input:checked + .sw { background: var(--main-dark); }
+    input:checked + .sw { background: var(--main-fill); }
     input:checked + .sw::after { transform: translateX(18px); }
-    input:focus-visible + .sw { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--main-dark); }
+    input:focus-visible + .sw { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--main-fill); }
 
     .pl-panel { margin-top: 20px; animation-delay: .2s; }
     .pl-list { list-style: none; margin-top: 14px; }
@@ -407,16 +408,16 @@
     .pl-st { justify-self: end; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 99px;
              background: #f1f1f1; font-size: 12.5px; font-weight: 700; color: #888; }
     .pl-st svg { width: 30px; height: 30px; margin: -4px -6px -4px -4px; }
-    .pl-list li.today { background: var(--main-tint); box-shadow: inset 0 0 0 2px var(--main-dark); }
+    .pl-list li.today { background: var(--main-tint); box-shadow: inset 0 0 0 2px var(--main-fill); }
     .pl-list li.today .pl-dn { color: var(--main-dark); }
-    .pl-list li.today .pl-st { background: var(--main-dark); color: #fff; }
+    .pl-list li.today .pl-st { background: var(--main-fill); color: #fff; }
     .pl-list li.done .pl-st { background: none; color: #d9584a; }
     .pl-list li.review .pl-what { color: #6b6f80; }
     .pl-list li.review .pl-st { background: #eef0f6; color: #5a6280; }
     .pl-list li.exam { background: #141414; }
     .pl-list li.exam .pl-date b, .pl-list li.exam .pl-what { color: #fff; }
     .pl-list li.exam .pl-date small, .pl-list li.exam .pl-dn { color: rgba(255,255,255,.6); }
-    .pl-list li.exam .pl-st { background: #d9584a; color: #fff; }
+    .pl-list li.exam .pl-st { background: #d94d3c; color: #fff; }
     .pl-empty { padding: 30px 0 10px; font-size: 15px; color: #888; }
     .pl-empty a { color: var(--main-dark); font-weight: 700; }
     @media (max-width: 768px) {
@@ -442,7 +443,7 @@
   <header class="nav">
     <div class="nav-title">
       <span class="logo">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d9584a" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d9584a" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d9584a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d94d3c" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d94d3c" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d94d3c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
       </span>
       <span class="nav-name">도장깨기</span>
     </div>
@@ -624,7 +625,7 @@
       <div class="ft-top">
         <div>
           <span class="ft-brand">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d9584a" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d9584a" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d9584a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d94d3c" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d94d3c" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d94d3c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
             도장깨기
           </span>
           <p class="ft-desc">시험날까지, 오늘 할 분량만 보면 돼요.<br>범위를 하루치로 나누고, 끝낼 때마다 도장을 찍어요.</p>
@@ -802,7 +803,7 @@
         .noti ul { list-style: none; }
         .noti li { position: relative; display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; }
         .noti li:hover { background: #f7f7f7; }
-        .noti li.new::after { content: ""; position: absolute; top: 18px; right: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--main-dark); }
+        .noti li.new::after { content: ""; position: absolute; top: 18px; right: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--main-fill); }
         .noti-ic { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px;
                    border-radius: 50%; background: #eaeaea; color: var(--main-dark); }
         .noti-ic.warn { background: #fdecea; color: #d4574a; }

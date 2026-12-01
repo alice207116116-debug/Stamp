@@ -9,9 +9,10 @@
     :root {
       --main: #ef8172;
       --main-dark: #e5604f;
+      --main-fill: #e4513f;
       --main-deep: #c9483b;
-      --main-light: #fdf0ed;
-      --main-tint: #fff8f6;
+      --main-light: #fde8e4;
+      --main-tint: #fff3f0;
       --bg: #fafafa;
       --ink: #141414;
       --line: #ececec;
@@ -28,7 +29,7 @@
     .exit { font-size: 14px; color: #999; }
     .exit:hover { color: var(--main-dark); }
     .progress { height: 4px; background: #f0f0f0; }
-    .progress i { display: block; width: 20%; height: 100%; background: var(--main-dark); transition: width .4s cubic-bezier(.2,.7,.2,1); }
+    .progress i { display: block; width: 20%; height: 100%; background: var(--main-fill); transition: width .4s cubic-bezier(.2,.7,.2,1); }
 
     .wrap { display: flex; justify-content: center; padding: 56px 20px 80px; }
     .panel { width: 100%; max-width: 560px; padding: 44px 44px 36px; background: #fff; border: 1px solid var(--line); border-radius: 28px;
@@ -42,7 +43,7 @@
 
     .in { width: 100%; height: 56px; margin-top: 28px; padding: 0 18px; border: 1.5px solid #e6e6e6; border-radius: 16px; outline: 0;
           font: inherit; font-size: 18px; color: var(--ink); transition: border-color .2s ease, box-shadow .2s ease; }
-    .in:focus { border-color: var(--main-dark); box-shadow: 0 0 0 4px rgba(229,96,79,.12); }
+    .in:focus { border-color: var(--main-fill); box-shadow: 0 0 0 4px rgba(229,96,79,.12); }
     .err { min-height: 20px; margin-top: 8px; font-size: 13px; color: var(--main-deep); }
 
     /* 유형 고르기 */
@@ -52,13 +53,13 @@
                     transition: border-color .15s ease, background .15s ease, transform .15s ease; }
     .types button span { font-size: 28px; line-height: 1; }
     .types button:hover { border-color: var(--main); transform: translateY(-2px); }
-    .types button.on { border-color: var(--main-dark); background: var(--main-tint); color: var(--main-dark); }
+    .types button.on { border-color: var(--main-fill); background: var(--main-tint); color: var(--main-dark); }
 
     /* 첫 시험 */
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
     .chips button { height: 38px; padding: 0 16px; border: 1.5px solid #e6e6e6; border-radius: 99px; background: #fff; font-size: 14.5px; color: #444; }
     .chips button:hover { border-color: var(--main); }
-    .chips button.on { border-color: var(--main-dark); background: var(--main-light); color: var(--main-dark); font-weight: 700; }
+    .chips button.on { border-color: var(--main-fill); background: var(--main-light); color: var(--main-dark); font-weight: 700; }
     .row { display: grid; grid-template-columns: 1fr 110px; gap: 10px; }
     .row .in { margin-top: 14px; }
     label.lb { display: block; margin-top: 22px; font-size: 14px; font-weight: 700; color: #555; }
@@ -79,7 +80,7 @@
     .nav button { height: 56px; border-radius: 16px; font-size: 16px; font-weight: 700; }
     .back { flex: 1; border: 0; background: #f3f3f3; color: #555; }
     .back:hover { background: #ebebeb; }
-    .next { flex: 2; border: 0; background: var(--main-dark); color: #fff; transition: background .2s ease; }
+    .next { flex: 2; border: 0; background: var(--main-fill); color: #fff; transition: background .2s ease; }
     .next:hover { background: var(--main-deep); }
 
     @media (max-width: 640px) {
@@ -98,7 +99,7 @@
 
   <header class="top">
     <a class="brand" href="./home.html">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d9584a" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d9584a" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d9584a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d94d3c" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d94d3c" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d94d3c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
       도장깨기
     </a>
     <a href="./home.html" class="exit">나중에 할게요</a>

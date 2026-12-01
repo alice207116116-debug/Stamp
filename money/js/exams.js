@@ -107,9 +107,9 @@
   }
   function stampSvg(rot) {
     return '<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(' + rot + ' 24 24)" filter="url(#ink)" opacity=".95">' +
-      '<circle cx="24" cy="24" r="20.5" fill="none" stroke="#d9584a" stroke-width="2.6"/>' +
-      '<circle cx="24" cy="24" r="16.8" fill="none" stroke="#d9584a" stroke-width="1"/>' +
-      '<path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d9584a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+      '<circle cx="24" cy="24" r="20.5" fill="none" stroke="#d94d3c" stroke-width="2.6"/>' +
+      '<circle cx="24" cy="24" r="16.8" fill="none" stroke="#d94d3c" stroke-width="1"/>' +
+      '<path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d94d3c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
   }
 
   /* ---------- 사용자 유형 · 유형별 자주 보는 시험 ---------- */

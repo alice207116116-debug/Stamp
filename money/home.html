@@ -9,8 +9,9 @@
     :root {
       --main: #ef8172;
       --main-dark: #e5604f;
-      --main-mid: #f6bcb3;
-      --main-light: #fdf0ed;
+      --main-fill: #e4513f;
+      --main-mid: #f4a99c;
+      --main-light: #fde8e4;
       --main-bright: #e5604f;
       --bg: #fafafa;
       --line: #e6e6e6;
@@ -37,7 +38,7 @@
     .nav-menu a { position: relative; display: flex; align-items: center; padding: 0 14px; font-size: 14px;
                   color: #666; white-space: nowrap; transition: color .2s ease; }
     .nav-menu a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px;
-                         background: var(--main-dark); transform: scaleX(0); transform-origin: left;
+                         background: var(--main-fill); transform: scaleX(0); transform-origin: left;
                          transition: transform .3s ease; }
     .nav-menu a:hover { color: var(--main-dark); }
     .nav-menu a:hover::after, .nav-menu a.active::after { transform: scaleX(1); }
@@ -54,7 +55,7 @@
     .nav-sep { width: 1px; height: 22px; margin: 0 8px; background: #e6e6e6; }
     .login-btn { display: none; align-items: center; height: 38px; padding: 0 18px; border: 1.5px solid #e2e2e1; border-radius: 999px;
                  font-size: 14px; font-weight: 600; color: #222; white-space: nowrap; transition: border-color .2s ease, color .2s ease; }
-    .login-btn:hover { border-color: var(--main-dark); color: var(--main-dark); }
+    .login-btn:hover { border-color: var(--main-fill); color: var(--main-dark); }
     .nav.is-out .login-btn { display: inline-flex; }
     .nav.is-out .ib[aria-label="알림"], .nav.is-out .profile { display: none; }
 
@@ -95,7 +96,7 @@
     .day i { display: block; width: 100%; max-width: 34px; border-radius: 8px 8px 4px 4px; background: var(--main-mid);
              transform-origin: bottom; transform: scaleY(0); animation: grow .8s cubic-bezier(.2,.7,.2,1) forwards; }
     .day i.over { background: #e08a7e; }
-    .day i.today { background: var(--main-dark); }
+    .day i.today { background: var(--main-fill); }
     .day i.empty { height: 6px !important; background: #ececec; }
     .day span { position: absolute; bottom: -28px; font-size: 14px; color: #999; }
     .day.on span { color: var(--main-dark); font-weight: 700; }
@@ -156,8 +157,8 @@
                padding: 0; border: 0; border-radius: 12px; background: var(--main-light); color: var(--main-dark);
                overflow: hidden; cursor: pointer; transition: background .2s ease, box-shadow .2s ease, transform .2s ease; }
     .profile:hover { background: #d8d8d8; transform: translateY(-1px); }
-    .profile[aria-expanded="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--main-dark); }
-    .profile:focus-visible { outline: 0; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--main-dark); }
+    .profile[aria-expanded="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--main-fill); }
+    .profile:focus-visible { outline: 0; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--main-fill); }
     .pf-av { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 100%; height: 100%;
              overflow: hidden; border-radius: 12px; background: var(--main-light); color: var(--main-dark); }
     .pf-av svg { width: 22px; height: 22px; fill: currentColor; }
@@ -185,7 +186,7 @@
     /* ===== 오늘 사용 막대 ===== */
     .today { width: 100%; max-width: 520px; margin-top: 30px; }
     .today-bar { height: 12px; border-radius: 99px; background: #e6e6e6; overflow: hidden; }
-    .today-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--main-dark);
+    .today-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--main-fill);
                    transition: width .8s cubic-bezier(.4,0,.2,1), background .3s ease; }
     .today-txt { display: flex; justify-content: space-between; margin-top: 10px; font-size: 16px; color: #666; }
     .today-txt b { color: #222; font-weight: 700; }
@@ -199,8 +200,8 @@
     .q-row { display: flex; gap: 10px; }
     .q-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 12px 0 16px;
                border: 1.5px solid #e2e2e2; border-radius: 14px; cursor: text; transition: border-color .2s ease, box-shadow .2s ease; }
-    .q-field:focus-within { border-color: var(--main-dark); box-shadow: 0 0 0 4px rgba(86,86,86,.1); }
-    .q-field svg { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: var(--main-dark); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .q-field:focus-within { border-color: var(--main-fill); box-shadow: 0 0 0 4px rgba(86,86,86,.1); }
+    .q-field svg { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: var(--main-fill); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .q-field input { min-width: 0; border: 0; outline: 0; background: none; font: inherit; color: #222; }
     #exAmt { flex: 1; min-width: 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
     #qMemo { flex: 1; font-size: 16px; }
@@ -212,7 +213,7 @@
     .q-field:focus-within .q-key { visibility: hidden; }
     .q-btn { height: 56px; padding: 0 28px; border: 0; border-radius: 14px; background: #141414; color: #fff;
              font: 700 17px 'Pretendard', sans-serif; cursor: pointer; transition: background .2s ease, transform .1s ease; }
-    .q-btn:hover { background: var(--main-dark); }
+    .q-btn:hover { background: var(--main-fill); }
     .q-btn:active { transform: scale(.97); }
     .q-cats { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .q-cats button { height: 34px; padding: 0 15px; border: 1px solid #e6e6e5; border-radius: 99px; background: #fff;
@@ -235,7 +236,7 @@
                padding: 18px 24px; background: #f5f5f4; border: 1px solid #e1e1e1; border-radius: 20px; text-align: left;
                transition: background .2s ease; }
     .in-ico { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #fff; }
-    .in-ico svg { width: 22px; height: 22px; fill: none; stroke: var(--main-dark); stroke-width: 1.8; stroke-linejoin: round; }
+    .in-ico svg { width: 22px; height: 22px; fill: none; stroke: var(--main-fill); stroke-width: 1.8; stroke-linejoin: round; }
     .in-txt { flex: 1; min-width: 0; }
     .in-txt b { display: block; font-size: 17px; font-weight: 700; color: #2e2e2e; }
     .in-txt small { display: block; margin-top: 3px; font-size: 14px; color: #6f7775; }
@@ -273,13 +274,13 @@
     .hero .hint { position: relative; margin-top: 14px; font-size: 17px; color: #929292; }
     .hero .today { position: relative; max-width: none; margin-top: 32px; padding-top: 24px; border-top: 1px solid #ebebeb; }
     .today-bar { height: 10px; background: #eaeaea; }
-    .today-bar i { background: linear-gradient(90deg, var(--main-mid), var(--main-dark)); }
+    .today-bar i { background: linear-gradient(90deg, var(--main-mid), var(--main-fill)); }
     .today.over .today-bar i { background: #d0644c; }
     .today-txt { font-size: 15px; }
 
     .quick { max-width: none; margin-top: 20px; padding: 22px 24px; border-color: #e6e6e6; border-radius: 28px; }
     .q-field { border-color: #e2e2e2; }
-    .q-btn { background: var(--main-dark); }
+    .q-btn { background: var(--main-fill); }
     .q-btn:hover { background: #181818; }
     .q-cats button { border-color: #e5e5e5; }
     .q-cats button.on { background: var(--main-light); border-color: transparent; color: var(--main-dark); }
@@ -294,7 +295,7 @@
     .day i.empty { background: #eaeaea; }
     .tx li { border-bottom-color: #eeeeee; }
     .tx .ico { border-radius: 14px; background: var(--main-light); }
-    .tx .ico svg { stroke: var(--main-dark); }
+    .tx .ico svg { stroke: var(--main-fill); }
 
     @media (max-width: 768px) {
       .home { padding: 24px 16px 72px; }
@@ -315,7 +316,7 @@
     .ex-prog-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 15px; color: #666; }
     .ex-prog-head b { color: #222; font-weight: 700; }
     .ex-prog-head .left { color: var(--main-dark); font-weight: 600; }
-    .ex-prog.done .today-bar i { background: #d9584a; }
+    .ex-prog.done .today-bar i { background: #d94d3c; }
     .ex-prog.done .ex-prog-head .left { color: #d9584a; }
     .ex-pick { max-width: 170px; border: 0; outline: 0; background: none; font: inherit; font-size: 15px; color: #555; cursor: pointer; }
     .ex-pick[hidden], .q-sep[hidden] { display: none; }
@@ -327,7 +328,7 @@
     .ex-slot { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 56px; aspect-ratio: 1;
                border: 1.5px dashed #d2d2d2; border-radius: 50%; }
     .ex-slot.later { border-color: #e2e2e2; }
-    .ex-slot.today { border: 2px solid var(--main-dark); }
+    .ex-slot.today { border: 2px solid var(--main-fill); }
     .ex-slot.stamped { border-color: transparent; }
     .ex-slot svg { width: 112%; height: 112%; }
     .ex-slot.thud svg { animation: ex-thud .55s cubic-bezier(.2,1.6,.4,1) both; }
@@ -349,9 +350,9 @@
     .ex-nm { display: block; overflow: hidden; font-size: 16px; white-space: nowrap; text-overflow: ellipsis; }
     .ex-meta { display: block; margin-top: 3px; font-size: 13px; color: #999; }
     .ex-mini { height: 6px; margin-top: 8px; overflow: hidden; border-radius: 3px; background: #eaeaea; }
-    .ex-mini i { display: block; height: 100%; border-radius: 3px; background: var(--main-dark); }
+    .ex-mini i { display: block; height: 100%; border-radius: 3px; background: var(--main-fill); }
     .ex-dd { flex-shrink: 0; padding: 5px 10px; border-radius: 999px; background: var(--main-light); color: var(--main-dark); font-size: 13px; font-weight: 700; }
-    .ex-dd.soon { background: #d9584a; color: #fff; }
+    .ex-dd.soon { background: #d94d3c; color: #fff; }
     .ex-del { flex-shrink: 0; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: #aeaeae; font-size: 18px; line-height: 1; cursor: pointer; }
     .ex-del:hover { background: #eeeeee; color: #555; }
 
@@ -366,17 +367,17 @@
     .ex-chips button { height: 32px; padding: 0 12px; border: 1px solid #e6e6e6; border-radius: 99px; background: #fff;
                        font: inherit; font-size: 13.5px; color: #444; cursor: pointer; }
     .ex-chips button:hover { border-color: var(--main); color: var(--main-dark); }
-    .ex-chips button.on { border-color: var(--main-dark); background: var(--main-light); color: var(--main-dark); font-weight: 700; }
+    .ex-chips button.on { border-color: var(--main-fill); background: var(--main-light); color: var(--main-dark); font-weight: 700; }
     .ex-form input, .ex-form select { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1.5px solid #e2e2e2; border-radius: 12px;
                                       outline: 0; background: #fff; font: inherit; font-size: 15px; font-weight: 400; color: #222; }
-    .ex-form input:focus, .ex-form select:focus { border-color: var(--main-dark); }
+    .ex-form input:focus, .ex-form select:focus { border-color: var(--main-fill); }
     .ex-range { display: flex; gap: 6px; }
     .ex-range select { width: 84px; flex-shrink: 0; }
     .ex-form-btns { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
     .ex-form-btns .err { margin-right: auto; font-size: 13px; color: #c4553f; }
     .ex-form-btns button { height: 40px; padding: 0 18px; border: 0; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
     .ex-cancel { background: #eeeeee; color: #555; }
-    .ex-save { background: var(--main-dark); color: #fff; }
+    .ex-save { background: var(--main-fill); color: #fff; }
 
     @media (max-width: 768px) {
       .ex-big { font-size: 60px; letter-spacing: -2.4px; }
@@ -395,7 +396,7 @@
   <header class="nav">
     <div class="nav-title">
       <span class="logo">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d9584a" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d9584a" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d9584a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d94d3c" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d94d3c" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d94d3c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
       </span>
       <span class="nav-name">도장깨기</span>
     </div>
@@ -453,7 +454,7 @@
   <main class="home ex">
     <!-- 가장 가까운 시험 · 오늘 할 분량 -->
     <section class="hero up" style="animation-delay:.1s" id="exHero">
-      <svg class="hero-moon" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".07"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d9584a" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d9584a" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d9584a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      <svg class="hero-moon" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".07"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d94d3c" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d94d3c" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d94d3c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
       <div class="hero-top">
         <p class="label" id="exName">시험 불러오는 중</p>
         <span class="hero-dday" id="exDday">D-</span>
@@ -789,7 +790,7 @@
       <div class="ft-top">
         <div>
           <span class="ft-brand">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d9584a" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d9584a" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d9584a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d94d3c" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d94d3c" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d94d3c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
             도장깨기
           </span>
           <p class="ft-desc">시험날까지, 오늘 할 분량만 보면 돼요.<br>범위를 하루치로 나누고, 끝낼 때마다 도장을 찍어요.</p>
@@ -890,7 +891,7 @@
         .noti ul { list-style: none; }
         .noti li { position: relative; display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; }
         .noti li:hover { background: #f7f7f7; }
-        .noti li.new::after { content: ""; position: absolute; top: 18px; right: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--main-dark); }
+        .noti li.new::after { content: ""; position: absolute; top: 18px; right: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--main-fill); }
         .noti-ic { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px;
                    border-radius: 50%; background: #eaeaea; color: var(--main-dark); }
         .noti-ic.warn { background: #fdecea; color: #d4574a; }
