@@ -613,6 +613,30 @@
           localStorage.setItem('wolyeoyu-name', state.name);
           localStorage.setItem('wolyeoyu-login', '1');
         } catch (e) {}
+
+        /* 서버에 프로필 + 정기지출 저장 (로그인하지 않았으면 로컬만 유지) */
+        if (window.WY && WY.token()) {
+          WY.put('/profile', {
+            name: state.name,
+            salary: state.salary,
+            payday: state.payday || 1,
+            savingGoal: state.saving,
+            dailyBudget: daily().per,
+            notify: setup.notify,
+            setupDone: true
+          }).catch(function (err) { console.warn('프로필 저장 실패:', err.message); });
+
+          WY.get('/fixed-expenses').then(function (rows) {
+            var exist = {};
+            rows.forEach(function (x) { exist[x.name] = true; });
+            state.fixed.forEach(function (x) {
+              if (exist[x.n]) return;
+              WY.post('/fixed-expenses', { name: x.n, amount: x.a, payDay: state.payday || 1 })
+                .catch(function (err) { console.warn('정기지출 저장 실패:', err.message); });
+            });
+          }).catch(function (err) { console.warn('정기지출 불러오기 실패:', err.message); });
+        }
+
         showToast('설정을 저장했어요');
         setTimeout(function () { location.href = './home.html'; }, 700);
       }

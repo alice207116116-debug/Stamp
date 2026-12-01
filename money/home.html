@@ -481,6 +481,7 @@
   </script>
 
   <!-- 오늘 사용 막대 · 빠른 지출 적기 · 오늘의 한 줄 -->
+  <script src="./js/api.js"></script>
   <script>
     (function () {
       var BUDGET = window.WY_PLAN ? window.WY_PLAN.daily : 60800;   /* 오늘 쓸 수 있는 돈 (내 정보로 계산) */
@@ -502,6 +503,7 @@
       var form = $('quick'), amt = $('qAmt'), memo = $('qMemo'), cats = $('qCats'), msg = $('qMsg');
       var list = $('homeTx');
       var cat = '식비';
+      var CAT_IDS = {};   /* 분류 이름 → 서버 분류 id */
       var DEFAULT_MSG = msg.textContent;
 
       function won(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
@@ -589,6 +591,13 @@
         log.push({ v: v, li: li, removed: removed });
         paint();
 
+        /* 서버에 저장 (로그인한 상태일 때만) */
+        if (WY && WY.token()) {
+          WY.post('/transactions', { name: name, amount: v, categoryId: CAT_IDS[cat] || null, memo: memo.value.trim() || null })
+            .then(function (row) { if (row && row.id) li.dataset.id = row.id; })
+            .catch(function (err) { say('저장하지 못했어요 · ' + err.message, 'err'); });
+        }
+
         amt.value = ''; memo.value = '';
         msg.className = 'q-msg ok';
         msg.innerHTML = '';
@@ -623,6 +632,60 @@
       });
       /* ESC = 입력 그만두기 */
       form.addEventListener('keydown', function (e) { if (e.key === 'Escape') { document.activeElement.blur(); } });
+
+      /* ===== 서버에서 오늘 예산 · 분류 · 최근 거래 불러오기 ===== */
+      function fmtTime(d) {
+        var now = new Date(), t = new Date(d);
+        var hhmm = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+        if (t.toDateString() === now.toDateString()) return '오늘 ' + hhmm;
+        return (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + hhmm;
+      }
+
+      function renderRecent(rows) {
+        list.innerHTML = rows.slice(0, 3).map(function (t) {
+          var icon = ICON[t.category_name] || ICON[t.name] || ICON['기타'];
+          var tag = t.category_name || '기타';
+          return '<li data-id="' + t.id + '">' +
+            '<span class="ico"><svg viewBox="0 0 24 24">' + icon + '</svg></span>' +
+            '<span class="name"><span></span><small>' + fmtTime(t.spent_at) + ' · ' + tag + '</small></span>' +
+            '<span class="money">' + won(t.amount) + '</span></li>';
+        }).join('');
+        Array.prototype.forEach.call(list.children, function (li, i) {
+          if (rows[i]) li.querySelector('.name span').textContent = rows[i].name;
+        });
+      }
+
+      function loadFromServer() {
+        if (!window.WY || !WY.token()) return;
+
+        WY.get('/profile').then(function (p) {
+          if (p && p.daily_budget > 0) { BUDGET = p.daily_budget; paint(); }
+        }).catch(function () {});
+
+        WY.get('/categories').then(function (rows) {
+          rows.forEach(function (c) { CAT_IDS[c.name] = c.id; });
+        }).catch(function () {});
+
+        WY.get('/transactions?limit=500').then(function (rows) {
+          var startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+          var startOfWeek = new Date(startOfToday);
+          startOfWeek.setDate(startOfWeek.getDate() - ((startOfWeek.getDay() + 6) % 7)); /* 월요일 시작 */
+
+          var todaySum = 0, weekSum = 0;
+          rows.forEach(function (t) {
+            if (t.type !== 'expense') return;
+            var at = new Date(t.spent_at);
+            if (at >= startOfToday) todaySum += t.amount;
+            if (at >= startOfWeek) weekSum += t.amount;
+          });
+          if (todaySum) spent = todaySum;
+          if (weekSum) WEEK_BEFORE = Math.max(weekSum - spent, 0);
+          if (rows.length) renderRecent(rows);
+          paint();
+        }).catch(function (err) { console.warn('거래 내역을 불러오지 못했어요:', err.message); });
+      }
+
+      loadFromServer();
 
       window.WY_repaint = function () {
         if (window.WY_PLAN) BUDGET = window.WY_PLAN.daily;

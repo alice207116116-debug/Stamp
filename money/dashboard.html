@@ -737,6 +737,7 @@
     })();
   </script>
 
+  <script src="./js/api.js"></script>
   <script>
     /* ===== 정기지출 추가 · 목적 직접 추가 · 전체 보기 ===== */
     (function () {
@@ -857,6 +858,7 @@
         nm.textContent = name;
         if (mode === 'fixed' && day) { var s = document.createElement('small'); s.textContent = '매달 ' + day + '일'; nm.appendChild(s); }
         list.appendChild(li);
+        return li;
       }
 
       form.addEventListener('submit', function (e) {
@@ -875,22 +877,134 @@
         }
         if (!ok) { (form.querySelector('.f.err input') || nameIn).focus(); return; }
 
-        makeItem(name, amount, mode === 'fixed' ? day : 0);
+        var added = makeItem(name, amount, mode === 'fixed' ? day : 0);
         if (mode === 'fixed') bump(amount, 1);
         close();
         showToast(MODE[mode].ok);
+
+        /* 서버에 저장 */
+        if (window.WY && WY.token()) {
+          var req = mode === 'fixed'
+            ? WY.post('/fixed-expenses', { name: name, amount: amount, payDay: day || (WY_PROFILE && WY_PROFILE.payday) || 15 })
+            : WY.post('/plans', { month: monthKey(), name: name, amount: amount });
+          req.then(function (row) {
+            if (row && row.id) added.dataset.id = row.id;
+          }).catch(function (err) { showToast('저장하지 못했어요 · ' + err.message); });
+        }
       });
 
       /* × 누르면 삭제 */
       document.querySelector('.panels').addEventListener('click', function (e) {
         var del = e.target.closest('.del'); if (!del) return;
         var li = del.closest('li');
-        var isFixed = li.parentNode.id === 'fixedList';
+        var isFixed = li.parentNode.id === 'fixedList' || li.parentNode.id === 'fixedMore';
         var amount = moneyOf(li);
         li.remove();
         if (isFixed) bump(-amount, -1);
         showToast('삭제했어요');
+
+        /* 서버에서도 삭제 */
+        if (window.WY && WY.token() && li.dataset.id) {
+          var path = isFixed ? '/fixed-expenses/' + li.dataset.id : '/plans/' + li.dataset.id;
+          WY.del(path).catch(function (err) { showToast('삭제하지 못했어요 · ' + err.message); });
+        }
       });
+
+      /* ===== 서버에서 정기지출 · 사용 계획 불러오기 ===== */
+      var WY_PROFILE = null;
+      var FIXED_TOTAL = 0;
+
+      function monthKey() {
+        var d = new Date();
+        return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+      }
+
+      function freeBudget(fixedTotal) {
+        if (!WY_PROFILE) return null;
+        return Math.max((WY_PROFILE.salary || 0) - (fixedTotal || 0) - (WY_PROFILE.saving_goal || 0), 0);
+      }
+
+      function renderFixed(rows) {
+        var a = document.getElementById('fixedList');
+        var b = document.getElementById('fixedMore');
+        a.innerHTML = ''; b.innerHTML = '';
+
+        rows.forEach(function (x, i) {
+          var li = document.createElement('li');
+          li.dataset.day = x.pay_day;
+          li.dataset.id = x.id;
+          var dot = i < 3 ? '<span class="dot d' + (i % 3 + 1) + '"></span>' : '';
+          li.innerHTML = dot +
+            '<span class="name"></span>' +
+            '<span class="money" data-count="' + x.amount + '">' + won(x.amount) + '</span>' +
+            '<button type="button" class="del" aria-label="삭제">×</button>';
+          var nm = li.querySelector('.name');
+          nm.textContent = x.name;
+          var s = document.createElement('small');
+          s.textContent = '매달 ' + x.pay_day + '일';
+          nm.appendChild(s);
+          (i < 3 ? a : b).appendChild(li);
+        });
+
+        FIXED_TOTAL = rows.reduce(function (t, x) { return t + x.amount; }, 0);
+        document.getElementById('fixedCnt').textContent = rows.length + '개';
+
+        var vals = document.querySelectorAll('.stats .stat-value');
+        if (vals[1]) setVal(vals[1], FIXED_TOTAL);
+        if (vals[2]) setVal(vals[2], rows.length, '개');
+
+        var free = freeBudget(FIXED_TOTAL);
+        if (free !== null) {
+          setVal(document.querySelector('.total'), free);
+          var pct = FIXED_TOTAL + free > 0 ? Math.round(FIXED_TOTAL / (FIXED_TOTAL + free) * 100) : 0;
+          document.getElementById('sbFixedPct').textContent = pct + '%';
+          document.getElementById('sbFreePct').textContent = (100 - pct) + '%';
+          document.getElementById('sbFixed').style.width = pct + '%';
+        }
+      }
+
+      function renderPlans(rows) {
+        window.WY_PLANS = rows;
+        var list = document.getElementById('planList');
+        list.innerHTML = '';
+        rows.forEach(function (x, i) {
+          var li = document.createElement('li');
+          li.dataset.id = x.id;
+          li.innerHTML = '<span class="dot d' + (i % 3 + 1) + '"></span>' +
+            '<span class="name"></span>' +
+            '<span class="money" data-count="' + x.amount + '">' + won(x.amount) + '</span>' +
+            '<button type="button" class="del" aria-label="삭제">×</button>';
+          li.querySelector('.name').textContent = x.name;
+          list.appendChild(li);
+        });
+
+        var free = freeBudget(FIXED_TOTAL);
+        var total = rows.reduce(function (t, x) { return t + x.amount; }, 0);
+        var pct = free ? Math.min(Math.round(total / free * 100), 100) : 0;
+        document.getElementById('planCnt').textContent = pct + '% 계획됨';
+      }
+
+      function loadDashboard() {
+        if (!window.WY || !WY.token()) return;
+        var now = new Date();
+        document.getElementById('monthLabel').textContent = now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월';
+
+        WY.get('/profile')
+          .then(function (p) {
+            WY_PROFILE = p;
+            return Promise.all([
+              WY.get('/fixed-expenses?month=' + monthKey() + '-01'),
+              WY.get('/plans?month=' + monthKey())
+            ]);
+          })
+          .then(function (both) {
+            renderFixed(both[0] || []);
+            renderPlans(both[1] || []);
+          })
+          .catch(function (err) { console.warn('대시보드 데이터를 불러오지 못했어요:', err.message); });
+      }
+
+      loadDashboard();
 
       /* ---------- 정기지출 전체 보기 ---------- */
       var allModal = document.getElementById('allModal');

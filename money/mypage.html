@@ -564,6 +564,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+  <script src="./js/api.js"></script>
   <script>
     (function () {
       var KEYS = ['wolyeoyu-login', 'wolyeoyu-name', 'wolyeoyu-mail', 'wolyeoyu-setup'];
@@ -598,6 +599,19 @@
         setup.fixed = me.fixed; setup.notify = me.notify; setup.daily = daily();
         if (!setup.createdAt) setup.createdAt = me.createdAt || new Date().toISOString();
         set('wolyeoyu-setup', JSON.stringify(setup));
+      }
+
+      /* 서버에도 같은 값 보관 (로그인한 상태에서만) */
+      function pushProfile(extra) {
+        if (!window.WY || !WY.token()) return;
+        var body = {
+          name: me.name, email: me.mail,
+          salary: me.salary, payday: me.payday || 31,
+          savingGoal: me.saving, dailyBudget: daily(),
+          notify: me.notify
+        };
+        Object.keys(extra || {}).forEach(function (k) { body[k] = extra[k]; });
+        WY.put('/profile', body).catch(function (err) { console.warn('프로필 서버 저장 실패:', err.message); });
       }
 
       var $ = function (id) { return document.getElementById(id); };
@@ -655,7 +669,7 @@
         if (!okN) return inName.focus();
         if (!okM) return inMail.focus();
         me.name = n; me.mail = m;
-        set('wolyeoyu-name', n); set('wolyeoyu-mail', m); saveSetup();
+        set('wolyeoyu-name', n); set('wolyeoyu-mail', m); saveSetup(); pushProfile();
         renderMe(); profileDirty(); showToast('프로필을 저장했어요');
       });
 
@@ -693,7 +707,7 @@
         if (!okS) return inSalary.focus();
         if (!okV) return inSaving.focus();
         me.salary = sal; me.saving = sav; me.payday = +inPayday.value;
-        saveSetup(); renderMe(); salaryPreview(); showToast('월급 정보를 저장했어요');
+        saveSetup(); pushProfile(); renderMe(); salaryPreview(); showToast('월급 정보를 저장했어요');
       });
 
       /* ---------- 정기지출 요약 ---------- */
@@ -714,7 +728,7 @@
       document.querySelectorAll('.switch input').forEach(function (cb) {
         cb.checked = !!me.notify[cb.dataset.k];
         cb.addEventListener('change', function () {
-          me.notify[cb.dataset.k] = cb.checked; saveSetup();
+          me.notify[cb.dataset.k] = cb.checked; saveSetup(); pushProfile();
           var label = cb.closest('.tg-row').querySelector('b').textContent;
           var c = label.charCodeAt(label.length - 1), josa = (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? '을' : '를';
           showToast(label + josa + (cb.checked ? ' 켰어요' : ' 껐어요'));
@@ -728,7 +742,7 @@
         document.body.classList.add('is-guest');
         window.scrollTo(0, 0);
       }
-      $('logoutBtn').addEventListener('click', function () { logout(); showToast('로그아웃했어요'); });
+      $('logoutBtn').addEventListener('click', function () { logout(); if (window.WY) WY.clearToken(); showToast('로그아웃했어요'); });
 
       var modal = $('resetModal');
       function closeModal() { modal.hidden = true; $('resetBtn').focus(); }
@@ -737,6 +751,8 @@
       modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
       $('resetOk').addEventListener('click', function () {
         KEYS.forEach(del);
+        if (window.WY && WY.token()) WY.post('/profile/reset').catch(function () {});
+        if (window.WY) WY.clearToken();
         modal.hidden = true;
         logout(); showToast('내 정보를 모두 지웠어요');
       });
@@ -749,7 +765,7 @@
         if (!menu.hidden && !btn.contains(e.target) && !menu.contains(e.target)) setOpen(false);
       }, true);
       menu.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });
-      menu.querySelector('.pf-out').addEventListener('click', function () { setOpen(false); logout(); showToast('로그아웃했어요'); });
+      menu.querySelector('.pf-out').addEventListener('click', function () { setOpen(false); logout(); if (window.WY) WY.clearToken(); showToast('로그아웃했어요'); });
       document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return;
         if (!modal.hidden) closeModal(); else if (!menu.hidden) { setOpen(false); btn.focus(); }
@@ -773,7 +789,41 @@
         clearTimeout(tId); tId = setTimeout(function () { t.classList.remove('show'); }, 1800);
       }
 
-      renderMe(); salaryPreview(); renderFixed();
+      /* ---------- 서버 값으로 채우고 그린다 ---------- */
+      function applyServer(p, fixedRows) {
+        if (p) {
+          if (p.name) me.name = p.name;
+          if (p.email) me.mail = p.email;
+          if (p.salary) me.salary = p.salary;
+          if (p.payday) me.payday = p.payday;
+          if (typeof p.saving_goal === 'number') me.saving = p.saving_goal;
+          if (p.notify_pay !== undefined && p.notify_pay !== null) {
+            me.notify = { pay: p.notify_pay, daily: p.notify_daily, over: p.notify_over, report: p.notify_report };
+          }
+          if (p.created_at) me.createdAt = p.created_at;
+          inName.value = me.name;
+          inMail.value = me.mail;
+          inSalary.value = me.salary.toLocaleString('ko-KR');
+          inSaving.value = me.saving ? me.saving.toLocaleString('ko-KR') : '';
+          inPayday.value = String(me.payday);
+          document.querySelectorAll('.switch input').forEach(function (cb) { cb.checked = !!me.notify[cb.dataset.k]; });
+        }
+        if (fixedRows && fixedRows.length) {
+          me.fixed = fixedRows.map(function (x) { return { n: x.name, a: x.amount, d: x.pay_day }; });
+        }
+        renderMe(); salaryPreview(); renderFixed();
+      }
+
+      if (window.WY && WY.token()) {
+        Promise.all([WY.get('/profile'), WY.get('/fixed-expenses')]).then(function (r) {
+          applyServer(r[0], r[1]);
+        }).catch(function (err) {
+          console.warn('프로필을 불러오지 못했어요:', err.message);
+          renderMe(); salaryPreview(); renderFixed();
+        });
+      } else {
+        renderMe(); salaryPreview(); renderFixed();
+      }
     })();
   </script>
 

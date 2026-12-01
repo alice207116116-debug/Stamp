@@ -954,5 +954,138 @@
     })();
   </script>
 
+  <script src="./js/api.js"></script>
+  <script>
+    /* ===== 서버 연동: FAQ 불러오기 · 검색 · 1:1 문의 ===== */
+    (function () {
+      var css = document.createElement('style');
+      css.textContent =
+        '#askForm label{display:block;font-size:13px;font-weight:700;color:#555;margin-top:14px}' +
+        '#askForm input,#askForm textarea{width:100%;margin-top:6px;padding:11px 13px;border:1px solid #e3e7e6;border-radius:12px;' +
+        'font:inherit;font-size:14.5px;color:#141414;background:#fafbfb}' +
+        '#askForm textarea{min-height:140px;resize:vertical}' +
+        '#askForm input:focus,#askForm textarea:focus{outline:none;border-color:#4a968c;background:#fff}' +
+        '#askForm .ask-send{display:block;width:100%;margin-top:20px;padding:13px;border:0;border-radius:999px;background:#1f5a52;' +
+        'color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}' +
+        '#askForm .ask-send:disabled{opacity:.6}' +
+        '.faq .q em{font-style:normal;color:#2e7d72}' +
+        '.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:999;padding:12px 20px;border-radius:999px;' +
+        'background:#1f5a52;color:#fff;font-size:14px;font-weight:600;box-shadow:0 12px 30px -10px rgba(0,0,0,.35);' +
+        'opacity:0;pointer-events:none;transition:.25s ease}' +
+        '.toast.show{opacity:1;transform:translate(-50%,0)}';
+      document.head.appendChild(css);
+
+      var $ = function (id) { return document.getElementById(id); };
+      var faqBox = document.querySelector('.faq');
+      var searchInput = document.querySelector('.search input');
+      var faqRows = null;
+
+      function renderFaq(rows) {
+        if (!faqBox || !rows || !rows.length) return;
+        faqRows = rows;
+        faqBox.innerHTML = rows.map(function (f, i) {
+          var no = ('0' + (i + 1)).slice(-2);
+          return '<details' + (i === 0 ? ' open' : '') + ' data-q="' + i + '">' +
+            '<summary><span class="no">' + no + '</span><span class="q"></span><span class="pm"></span></summary><p></p></details>';
+        }).join('');
+        Array.prototype.forEach.call(faqBox.querySelectorAll('details'), function (d, i) {
+          d.querySelector('.q').textContent = rows[i].question;
+          d.querySelector('p').textContent = rows[i].answer;
+        });
+      }
+
+      /* 검색창에 치면 질문/답변에 텍스트가 있는 항목만 남겨요 */
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          if (!faqRows) return;
+          var kw = searchInput.value.trim().toLowerCase();
+          Array.prototype.forEach.call(faqBox.querySelectorAll('details'), function (d, i) {
+            var f = faqRows[i];
+            var hit = !kw || (f.question + ' ' + f.answer).toLowerCase().indexOf(kw) > -1;
+            d.hidden = !hit;
+            if (hit && kw) d.open = true;
+          });
+        });
+      }
+
+      if (window.WY) {
+        WY.get('/support/faqs').then(renderFaq)
+          .catch(function (e) { console.warn('FAQ를 불러오지 못했어요:', e.message); });
+      }
+
+      /* ---------- 1:1 문의 모달 ---------- */
+      var askModal = document.createElement('div');
+      askModal.className = 'ft-modal';
+      askModal.id = 'askModal';
+      askModal.hidden = true;
+      askModal.innerHTML =
+        '<div class="ft-sheet" role="dialog" aria-modal="true" aria-labelledby="askTitle">' +
+        '  <div class="ft-sheet-head"><h3 id="askTitle">1:1 문의</h3><button type="button" aria-label="닫기">×</button></div>' +
+        '  <div class="ft-sheet-body">' +
+        '    <p style="margin-top:0">남겨 주시면 24시간 안에 이메일로 답변드려요.</p>' +
+        '    <form id="askForm" novalidate>' +
+        '      <label for="askMail">이메일</label><input id="askMail" type="email" placeholder="yeoyu@mail.com" autocomplete="email">' +
+        '      <label for="askTitleIn">제목</label><input id="askTitleIn" type="text" maxlength="60" placeholder="예) 월급일을 바꾸고 싶어요">' +
+        '      <label for="askBody">내용</label><textarea id="askBody" maxlength="2000" placeholder="무엇을 도와드릴까요?"></textarea>' +
+        '      <button type="submit" class="ask-send">문의 보내기</button>' +
+        '    </form>' +
+        '  </div>' +
+        '</div>';
+      document.body.appendChild(askModal);
+
+      var askLast = null;
+      function openAsk(btn) {
+        askLast = btn;
+        try { $('askMail').value = localStorage.getItem('wolyeoyu-mail') || ''; } catch (e) {}
+        askModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        setTimeout(function () { $('askMail').focus(); }, 40);
+      }
+      function closeAsk() {
+        askModal.hidden = true;
+        document.body.style.overflow = '';
+        if (askLast) askLast.focus();
+      }
+      var ways = document.querySelectorAll('.ways .way');
+      if (ways[2]) ways[2].addEventListener('click', function (e) { e.preventDefault(); openAsk(this); });
+      askModal.querySelector('.ft-sheet-head button').addEventListener('click', closeAsk);
+      askModal.addEventListener('click', function (e) { if (e.target === askModal) closeAsk(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !askModal.hidden) closeAsk(); });
+
+      $('askForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var mail = $('askMail').value.trim(), title = $('askTitleIn').value.trim(), body = $('askBody').value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { $('askMail').focus(); return; }
+        if (!title || !body) { (title ? $('askBody') : $('askTitleIn')).focus(); return; }
+
+        var btn = this.querySelector('.ask-send');
+        btn.disabled = true; btn.textContent = '보내는 중…';
+        WY.post('/support/tickets', { email: mail, title: title, body: body })
+          .then(function () {
+            btn.disabled = false; btn.textContent = '문의 보내기';
+            $('askTitleIn').value = ''; $('askBody').value = '';
+            closeAsk();
+            showToast('문의를 접수했어요. 이메일로 답변드릴게요');
+          })
+          .catch(function (err) {
+            btn.disabled = false; btn.textContent = '문의 보내기';
+            showToast(err.message);
+          });
+      });
+
+      function showToast(msg) {
+        var t = document.getElementById('toast');
+        if (!t) {
+          t = document.createElement('div');
+          t.className = 'toast'; t.id = 'toast'; t.setAttribute('role', 'status');
+          document.body.appendChild(t);
+        }
+        t.textContent = msg; t.classList.add('show');
+        clearTimeout(showToast._id);
+        showToast._id = setTimeout(function () { t.classList.remove('show'); }, 2200);
+      }
+    })();
+  </script>
+
 </body>
 </html>

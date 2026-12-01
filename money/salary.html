@@ -755,6 +755,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+  <script src="./js/api.js"></script>
   <script>
   (function () {
     /* ================= 공통 도구 ================= */
@@ -833,16 +834,44 @@
 
     /* ================= 지출 현황 + 최근 거래 내역 ================= */
     var legend = $('legend'), donut = document.querySelector('.donut'), txList = $('txList'), more = document.querySelector('.more');
-    legend.innerHTML = CATS.map(function (c) {
-      var p = Math.round(c.a / TOTAL * 100);
-      return '<li><button type="button" class="lg" data-cat="' + c.n + '" aria-pressed="false">' +
-        '<span class="dot" style="background:' + c.c + '"></span><span class="name">' + c.n + '</span>' +
-        '<span class="lg-pct">' + p + '%</span><span class="money" data-count="' + c.a + '">' + won(c.a) + '</span></button></li>';
-    }).join('');
-    txList.innerHTML = TX.map(function (t, i) {
-      return '<li data-cat="' + t[1] + '"' + (i > 3 ? ' class="extra"' : '') + '><span class="ico">' + ico(TX_ICON[t[3]]) + '</span>' +
-        '<span class="name">' + t[0] + (t[4] ? '<small>' + t[4] + '</small>' : '') + '</span><span class="money">' + won(t[2]) + '</span></li>';
-    }).join('');
+
+    function paintLegend() {
+      legend.innerHTML = CATS.map(function (c) {
+        var p = TOTAL ? Math.round(c.a / TOTAL * 100) : 0;
+        return '<li><button type="button" class="lg" data-cat="' + c.n + '" aria-pressed="false">' +
+          '<span class="dot" style="background:' + c.c + '"></span><span class="name">' + esc(c.n) + '</span>' +
+          '<span class="lg-pct">' + p + '%</span><span class="money" data-count="' + c.a + '">' + won(c.a) + '</span></button></li>';
+      }).join('');
+    }
+
+    function paintTx() {
+      txList.innerHTML = TX.map(function (t, i) {
+        return '<li data-cat="' + esc(t[1]) + '"' + (i > 3 ? ' class="extra"' : '') + '><span class="ico">' + ico(TX_ICON[t[3]] || TX_ICON.dots) + '</span>' +
+          '<span class="name">' + esc(t[0]) + (t[4] ? '<small>' + esc(t[4]) + '</small>' : '') + '</span><span class="money">' + won(t[2]) + '</span></li>';
+      }).join('');
+    }
+
+    /* 도넛 고리: 분류별 비율을 다시 계산해 그려요 */
+    function paintDonut() {
+      var g = donut.querySelector('g[mask]');
+      if (g) {
+        var acc = 0, html = '';
+        CATS.forEach(function (c) {
+          var p = TOTAL ? c.a / TOTAL * 100 : 0;
+          html += '<circle data-cat="' + esc(c.n) + '" cx="80" cy="80" r="60" pathLength="100" stroke="' + c.c + '"' +
+            ' stroke-dasharray="' + p.toFixed(2) + ' 100" stroke-dashoffset="' + (-acc).toFixed(2) + '"/>';
+          acc += p;
+        });
+        g.innerHTML = html;
+      }
+      var b = donut.querySelector('.donut-center b');
+      if (b) b.textContent = won(TOTAL);
+      var label = donut.querySelector('.dc-label');
+      if (label) label.textContent = '총 지출';
+    }
+
+    paintLegend();
+    paintTx();
 
     more.addEventListener('click', function () {
       var open = txList.classList.toggle('open');
@@ -899,6 +928,7 @@
     function gIcon(k) { return ico(GOAL_ICONS[k][1]); }
     var main = { n: '저축 목표', t: 1520000, c: 600000 };
     var goals = [{ n: '제주 여행', i: 'plane', t: 500000, c: 360000 }, { n: '비상금', i: 'shield', t: 1000000, c: 150000 }];
+    var mainId = null;   /* 서버 목표 id (로그인했을 때만 채워져요) */
 
     /* 위쪽 큰 목표 (진행 링 · 금액 · 남은 돈) */
     function paintMain(first) {
@@ -939,6 +969,10 @@
     $('goalSave').addEventListener('click', function () {
       main = { n: gName.value.trim() || '저축 목표', t: Math.max(0, +gTarget.value || 0), c: Math.max(0, +gCur.value || 0) };
       paintMain(); closeModal($('goalModal'));
+      if (window.WY && WY.token() && mainId) {
+        WY.patch('/goals/' + mainId, { name: main.n, targetAmount: main.t, currentAmount: main.c, isPrimary: true })
+          .catch(function (err) { toast('저장하지 못했어요 · ' + err.message); });
+      }
     });
 
     /* 지금 모으기 팝업 */
@@ -975,6 +1009,13 @@
       if (sel === 'main') paintMain(); else renderGoals();
       closeModal($('saveNowModal'));
       toast(g.n + '에 ' + won(add) + ' 모았어요' + (g.c >= g.t && g.t ? ' · 목표 달성!' : ''));
+
+      /* 서버에도 저축 기록 남기기 */
+      var gid = sel === 'main' ? mainId : g.id;
+      if (window.WY && WY.token() && gid) {
+        WY.post('/goals/' + gid + '/deposits', { amount: add })
+          .catch(function (err) { toast('기록하지 못했어요 · ' + err.message); });
+      }
     });
 
     /* 목표 추가 팝업 (최대 4개) */
@@ -998,12 +1039,85 @@
       var n = agName.value.trim(), t = num(agTarget.value);
       if (!n || !t) { agErr.textContent = '이름과 목표 금액을 입력해 주세요.'; agErr.classList.add('show'); (n ? agTarget : agName).focus(); return; }
       if (goals.length >= 4) { agErr.textContent = '목표는 4개까지 둘 수 있어요.'; agErr.classList.add('show'); return; }
-      goals.push({ n: n, i: agIcon, t: t, c: num(agCur.value) });
+      goals.push({ n: n, i: agIcon, t: t, c: num(agCur.value), id: null });
       renderGoals(); closeModal($('addGoalModal')); toast(n + ' 목표를 추가했어요');
+
+      if (window.WY && WY.token()) {
+        WY.post('/goals', { name: n, icon: agIcon, targetAmount: t, currentAmount: num(agCur.value) })
+          .then(function (row) {
+            if (row && row.id) goals[goals.length - 1].id = row.id;
+            renderGoals();
+          })
+          .catch(function (err) { toast('저장하지 못했어요 · ' + err.message); });
+      }
     });
 
     paintMain(true);
     renderGoals();
+
+    /* ================= 서버에서 실제 데이터 불러오기 ================= */
+    function txLabel(iso) {
+      var t = new Date(iso), now = new Date();
+      var hhmm = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+      if (t.toDateString() === now.toDateString()) return '오늘 ' + hhmm;
+      return (t.getMonth() + 1) + '월 ' + t.getDate() + '일';
+    }
+
+    function loadSalaryData() {
+      if (!window.WY || !WY.token()) return;
+
+      /* 지출 현황(도넛) + 분류 */
+      WY.get('/transactions/summary').then(function (s) {
+        if (s && s.byCategory && s.byCategory.length) {
+          CATS = s.byCategory.map(function (c) { return { n: c.name, a: Number(c.amount), c: c.color }; });
+          TOTAL = Number(s.expense) || 0;
+          paintDonut();
+          paintLegend();
+        }
+      }).catch(function (e) { console.warn('지출 요약을 불러오지 못했어요:', e.message); });
+
+      /* 최근 거래 내역 */
+      WY.get('/transactions?limit=40').then(function (rows) {
+        if (!rows || !rows.length) return;
+        TX = rows.map(function (t) {
+          var iconKey = TX_ICON[t.category_icon] ? t.category_icon : (TX_ICON[t.icon] ? t.icon : 'dots');
+          return [t.name, t.category_name || '기타', Number(t.amount), iconKey, txLabel(t.spent_at)];
+        });
+        paintTx();
+      }).catch(function (e) { console.warn('거래 내역을 불러오지 못했어요:', e.message); });
+
+      /* 저축 목표 */
+      WY.get('/goals').then(function (rows) {
+        if (!rows || !rows.length) return;
+        var primary = rows.filter(function (g) { return g.is_primary; })[0] || rows[0];
+        mainId = primary.id;
+        main = { n: primary.name, t: Number(primary.target_amount), c: Number(primary.current_amount) };
+        goals = rows.filter(function (g) { return g !== primary; }).map(function (g) {
+          return {
+            n: g.name, i: GOAL_ICONS[g.icon] ? g.icon : 'star',
+            t: Number(g.target_amount), c: Number(g.current_amount), id: g.id
+          };
+        });
+        paintMain(true);
+        renderGoals();
+      }).catch(function (e) { console.warn('목표를 불러오지 못했어요:', e.message); });
+
+      /* 월별 자산 그래프 */
+      WY.get('/assets').then(function (rows) {
+        if (!rows || rows.length < 2) return;
+        ASSET = rows.map(function (r) {
+          var d = new Date(r.month);
+          return [(d.getMonth() + 1) + '월', Number(r.total_amount)];
+        });
+        build(6, false);
+        var last = ASSET[ASSET.length - 1][1], prev = ASSET[ASSET.length - 2][1], diff = last - prev;
+        $('acBadge').className = 'asset-badge ' + (diff >= 0 ? 'up' : 'down');
+        $('acBadgeTxt').textContent = (diff >= 0 ? '▲ ' : '▼ ') + won(Math.abs(diff)) +
+          ' · ' + (prev ? (Math.abs(diff) / prev * 100).toFixed(1) : '0.0') + '%';
+      }).catch(function (e) { console.warn('자산 현황을 불러오지 못했어요:', e.message); });
+    }
+
+    loadSalaryData();
 
     /* ================= 자산 현황: 기간 탭 · 월별 금액 툴팁 ================= */
     var chart = $('assetChart'), svg = $('assetSvg'), line = svg.querySelector('.ac-line'), tip = $('acTip'), guide = $('acGuide'), hit = $('acHit');

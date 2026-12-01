@@ -95,14 +95,14 @@ r.get(
       ),
       q(
         `SELECT COALESCE(c.id, '00000000-0000-0000-0000-000000000000') AS category_id,
-                COALESCE(c.name, t.name) AS name,
+                COALESCE(c.name, '기타') AS name,
                 COALESCE(c.color, '#d9d9d9') AS color,
                 COALESCE(c.icon, 'dots') AS icon,
                 SUM(t.amount)::bigint AS amount
            FROM public.transactions t
            LEFT JOIN public.categories c ON c.id = t.category_id
           WHERE t.user_id = $1 AND t.type = 'expense' AND t.spent_at >= $2::date AND t.spent_at < $3::date
-          GROUP BY c.id, c.name, c.color, c.icon, t.name
+          GROUP BY 1, 2, 3, 4
           ORDER BY amount DESC`,
         [req.userId, month, next]
       ),
