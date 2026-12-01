@@ -7,12 +7,12 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
     :root {
-      --green: #4a968c;
-      --green-dark: #2e7d72;
-      --green-mid: #6fb3aa;
-      --green-light: #dce8e5;
-      --green-tint: #f3f8f7;
-      --bg: #f4f4f4;
+      --main: #56628d;
+      --main-dark: #384672;
+      --main-mid: #7482ae;
+      --main-light: #e2e5f0;
+      --main-tint: #f3f4f9;
+      --bg: #f8f4ec;
       --red: #d4574a;
     }
 
@@ -27,17 +27,17 @@
     .brand { display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 800; letter-spacing: -.5px; color: #141414; }
     .brand svg { width: 24px; height: 24px; }
     .exit { font-size: 14px; color: #888; padding: 8px 10px; border-radius: 8px; transition: background .2s ease, color .2s ease; }
-    .exit:hover { background: #f2f5f4; color: var(--green-dark); }
+    .exit:hover { background: #f2f2f5; color: var(--main-dark); }
 
     /* ===== 진행 바 ===== */
-    .progress { height: 4px; background: #e6ebeb; }
-    .progress i { display: block; height: 100%; width: 0; background: var(--green-dark); transition: width .45s cubic-bezier(.2,.7,.2,1); }
+    .progress { height: 4px; background: #e6e7eb; }
+    .progress i { display: block; height: 100%; width: 0; background: var(--main-dark); transition: width .45s cubic-bezier(.2,.7,.2,1); }
 
     /* ===== 레이아웃 ===== */
     .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; max-width: 1040px; margin: 0 auto; padding: 64px 32px 80px; align-items: start; }
     .panel { min-height: 520px; padding: 44px 44px 36px; background: #fff; border: 1px solid #e3e3e3; border-radius: 28px; }
 
-    .count { font-size: 14px; font-weight: 600; color: var(--green-dark); }
+    .count { font-size: 14px; font-weight: 600; color: var(--main-dark); }
     .step { display: none; }
     .step.on { display: block; animation: step-in .45s cubic-bezier(.2,.7,.2,1); }
     .step.on.back { animation-name: step-back; }
@@ -50,9 +50,9 @@
     .f { margin-top: 28px; }
     .f > label, .f > .lb { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 600; color: #444; }
     .box { position: relative; }
-    .in { width: 100%; height: 58px; padding: 0 18px; border: 1.5px solid #e3e6e5; border-radius: 16px; outline: 0;
+    .in { width: 100%; height: 58px; padding: 0 18px; border: 1.5px solid #e3e3e6; border-radius: 16px; outline: 0;
           font: inherit; font-size: 19px; color: #141414; transition: border-color .2s ease, box-shadow .2s ease; }
-    .in:focus { border-color: var(--green-dark); box-shadow: 0 0 0 4px rgba(46,125,114,.12); }
+    .in:focus { border-color: var(--main-dark); box-shadow: 0 0 0 4px rgba(52,67,119,.12); }
     .in.money { padding-right: 44px; text-align: right; font-weight: 700; }
     .unit { position: absolute; top: 50%; right: 18px; transform: translateY(-50%); font-size: 17px; color: #888; pointer-events: none; }
     .err .in { border-color: var(--red); box-shadow: 0 0 0 4px rgba(212,87,74,.1); }
@@ -61,17 +61,17 @@
     .help { margin-top: 8px; font-size: 13px; color: #999; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .chip { height: 38px; padding: 0 15px; border: 1px solid #e3e6e5; border-radius: 99px; background: #fff;
+    .chip { height: 38px; padding: 0 15px; border: 1px solid #e3e3e6; border-radius: 99px; background: #fff;
             font-size: 14px; color: #444; transition: border-color .2s ease, color .2s ease, background .2s ease; }
-    .chip:hover, .chip.on { border-color: var(--green); color: var(--green-dark); background: var(--green-tint); }
+    .chip:hover, .chip.on { border-color: var(--main); color: var(--main-dark); background: var(--main-tint); }
     .chip small { margin-left: 4px; font-size: 12px; color: #999; }
 
     /* 월급일 달력 */
     .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
     .days button { height: 44px; border: 1px solid #ececec; border-radius: 12px; background: #fff; font-size: 15px; color: #333;
                    transition: border-color .2s ease, background .2s ease, color .2s ease; }
-    .days button:hover { border-color: var(--green-mid); }
-    .days button.on { border-color: var(--green-dark); background: var(--green-dark); color: #fff; font-weight: 700; }
+    .days button:hover { border-color: var(--main-mid); }
+    .days button.on { border-color: var(--main-dark); background: var(--main-dark); color: #fff; font-weight: 700; }
     .days button.last { grid-column: span 4; font-size: 14px; }
 
     /* 고정지출 목록 */
@@ -81,14 +81,14 @@
     .fx-add .unit { right: 14px; font-size: 15px; }
     .fx-add button { height: 50px; padding: 0 18px; border: 0; border-radius: 14px; background: #141414; color: #fff;
                      font-size: 15px; font-weight: 700; transition: background .2s ease; }
-    .fx-add button:hover { background: var(--green-dark); }
+    .fx-add button:hover { background: var(--main-dark); }
     .fx-list { list-style: none; margin-top: 18px; border: 1px solid #eee; border-radius: 18px; padding: 4px 18px; }
     .fx-list:empty { display: none; }
     .fx-list li { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #f2f2f2; font-size: 16px;
                   animation: li-in .3s ease; }
     .fx-list li:last-child { border-bottom: 0; }
     @keyframes li-in { from { opacity: 0; transform: translateY(-6px); } }
-    .fx-list .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green-mid); flex-shrink: 0; }
+    .fx-list .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--main-mid); flex-shrink: 0; }
     .fx-list .nm { flex: 1; min-width: 0; }
     .fx-list .am { font-weight: 700; white-space: nowrap; }
     .fx-list .rm { width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: #bbb; font-size: 18px; line-height: 1; }
@@ -103,7 +103,7 @@
     .tg-row { display: flex; align-items: center; gap: 14px; padding: 18px 0; border-bottom: 1px solid #f2f2f2; cursor: pointer; }
     .tg-row:last-child { border-bottom: 0; }
     .tg-ic { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px;
-             border-radius: 12px; background: #e3f0ed; color: var(--green-dark); }
+             border-radius: 12px; background: #e4e7ef; color: var(--main-dark); }
     .tg-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .tg-txt { flex: 1; min-width: 0; }
     .tg-txt b { display: block; font-size: 16px; font-weight: 600; color: #141414; }
@@ -113,18 +113,18 @@
     .switch span { position: absolute; inset: 0; border-radius: 99px; background: #dcdcdc; transition: background .2s ease; pointer-events: none; }
     .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
                           background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s ease; }
-    .switch input:checked + span { background: var(--green-dark); }
+    .switch input:checked + span { background: var(--main-dark); }
     .switch input:checked + span::after { transform: translateX(18px); }
-    .switch input:focus-visible + span { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--green-dark); }
+    .switch input:focus-visible + span { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--main-dark); }
 
     /* 완료 */
     .done { text-align: center; padding-top: 8px; }
     .done .check { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 20px;
-                   background: var(--green-light); color: var(--green-dark); animation: pop .6s cubic-bezier(.3,1.6,.5,1); }
+                   background: var(--main-light); color: var(--main-dark); animation: pop .6s cubic-bezier(.3,1.6,.5,1); }
     .done .check svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
     @keyframes pop { from { transform: scale(.4); opacity: 0; } }
     .done h1 { margin-top: 20px; }
-    .done .big { margin-top: 26px; font-size: 64px; font-weight: 800; letter-spacing: -2.5px; color: var(--green-dark); line-height: 1; white-space: nowrap; }
+    .done .big { margin-top: 26px; font-size: 64px; font-weight: 800; letter-spacing: -2.5px; color: var(--main-dark); line-height: 1; white-space: nowrap; }
     .done .big-sub { margin-top: 12px; font-size: 15px; color: #888; }
     .calc { margin: 30px auto 0; max-width: 420px; text-align: left; border: 1px solid #eee; border-radius: 18px; padding: 6px 20px; }
     .calc div { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f2f2f2; font-size: 15px; color: #555; }
@@ -137,27 +137,27 @@
     /* 버튼 */
     .actions { display: flex; gap: 10px; margin-top: 40px; }
     .actions button { height: 56px; border-radius: 16px; font-size: 16px; font-weight: 700; }
-    .btn-back { flex: 1; border: 0; background: #f2f4f3; color: #555; }
-    .btn-back:hover { background: #e8ecea; }
+    .btn-back { flex: 1; border: 0; background: #f2f2f4; color: #555; }
+    .btn-back:hover { background: #e8e9ec; }
     .btn-back[hidden] { display: none; }
     .btn-next { flex: 2; border: 0; background: #141414; color: #fff; transition: background .2s ease; }
-    .btn-next:hover { background: var(--green-dark); }
+    .btn-next:hover { background: var(--main-dark); }
     .skip { display: block; margin: 16px auto 0; border: 0; background: none; font-size: 14px; color: #999; text-decoration: underline; text-underline-offset: 3px; }
     .skip[hidden] { display: none; }
-    .skip:hover { color: var(--green-dark); }
+    .skip:hover { color: var(--main-dark); }
 
     /* ===== 오른쪽: 실시간 미리보기 ===== */
     .side { position: sticky; top: 92px; }
     .preview { padding: 30px 28px; background: #fff; border: 1px solid #e3e3e3; border-radius: 28px; }
     .preview small { font-size: 14px; color: #888; }
-    .preview .pv-big { margin-top: 8px; font-size: 40px; font-weight: 800; letter-spacing: -1.5px; color: var(--green-dark); white-space: nowrap; }
+    .preview .pv-big { margin-top: 8px; font-size: 40px; font-weight: 800; letter-spacing: -1.5px; color: var(--main-dark); white-space: nowrap; }
     .preview .pv-sub { margin-top: 6px; font-size: 13px; color: #aaa; }
     .pv-rows { margin-top: 22px; padding-top: 6px; border-top: 1px solid #f0f0f0; }
     .pv-rows div { display: flex; justify-content: space-between; padding: 10px 0; font-size: 14px; color: #666; }
     .pv-rows b { color: #141414; font-weight: 600; }
     .pv-rows .empty b { color: #ccc; font-weight: 400; }
-    .tip { margin-top: 16px; padding: 18px 20px; border-radius: 20px; background: var(--green-tint); font-size: 14px; line-height: 1.6; color: #4b6b66; word-break: keep-all; }
-    .tip b { color: var(--green-dark); }
+    .tip { margin-top: 16px; padding: 18px 20px; border-radius: 20px; background: var(--main-tint); font-size: 14px; line-height: 1.6; color: #4d5469; word-break: keep-all; }
+    .tip b { color: var(--main-dark); }
 
     .toast { position: fixed; left: 50%; bottom: 36px; z-index: 70; padding: 14px 22px; border-radius: 999px; background: #141414;
              color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; transform: translate(-50%, 20px); opacity: 0;
@@ -189,7 +189,7 @@
     }
     .brand { gap: 9px; font-weight: 700; letter-spacing: -.6px; }
     .brand svg { width: 20px; height: 20px; }
-    .brand-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.6px; color: #6cc0b2; }
+    .brand-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.6px; color: #8e9abf; }
   </style>
 </head>
 
@@ -197,7 +197,7 @@
 
   <header class="top">
     <span class="brand">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25.19 4.04A20 20 0 1 0 42.89 30.58A16 16 0 1 1 25.19 4.04Z" fill="#1f5a52"/><circle cx="30" cy="30" r="5" fill="#6cc0b2"/></svg>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25.19 4.04A20 20 0 1 0 42.89 30.58A16 16 0 1 1 25.19 4.04Z" fill="#2a3558"/><circle cx="30" cy="30" r="5" fill="#8e9abf"/></svg>
       Mooney
       <span class="brand-en" aria-hidden="true">무니</span>
     </span>

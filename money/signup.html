@@ -7,11 +7,11 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
     :root {
-      --main: #4f5f8f;
-      --main-dark: #34467a;
-      --main-deep: #22305a;
-      --main-light: #e3e7f2;
-      --main-tint: #f4f5fa;
+      --main: #56628d;
+      --main-dark: #2c3860;
+      --main-deep: #384672;
+      --main-light: #e2e5f0;
+      --main-tint: #f3f4f9;
       --red: #d4574a;
     }
 
@@ -24,32 +24,32 @@
     .page { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100vh; }
 
     /* ===== 왼쪽: 소개 (따뜻한 크림) ===== */
-    .intro { position: relative; display: flex; flex-direction: column; padding: 44px 56px; overflow: hidden; color: #2b3a36;
-             background: #f5efe4; border-right: 1px solid #ebe3d3; }
-    .brand { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -.5px; color: #1f2b28; }
+    .intro { position: relative; display: flex; flex-direction: column; padding: 44px 56px; overflow: hidden; color: #2c2f39;
+             background: #f8f4ec; border-right: 1px solid #efe9de; }
+    .brand { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -.5px; color: #20222a; }
     .brand svg { width: 26px; height: 26px; }
     .intro-main { position: relative; z-index: 1; margin: auto 0; text-align: left; }
     /* 월급날 달력 */
     .cal { width: 100%; max-width: 360px; margin-bottom: 44px; padding: 22px 22px 18px; border-radius: 24px; background: #fffaf1;
-           border: 1px solid #ebe3d3; box-shadow: 0 24px 50px -30px rgba(80,60,20,.35);
+           border: 1px solid #efe9de; box-shadow: 0 24px 50px -30px rgba(80,60,20,.35);
            animation: cal-in .7s cubic-bezier(.2,.7,.2,1) both; }
     @keyframes cal-in { from { opacity: 0; transform: translateY(14px); } }
     .cal-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
-    .cal-head b { font-size: 17px; font-weight: 800; letter-spacing: -.4px; color: #1f2b28; }
-    .cal-head span { font-size: 12.5px; font-weight: 700; color: #b08a4a; }
+    .cal-head b { font-size: 17px; font-weight: 800; letter-spacing: -.4px; color: #20222a; }
+    .cal-head span { font-size: 12.5px; font-weight: 700; color: #7582ab; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .cal-grid > * { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 10px;
                     font-size: 12.5px; font-weight: 600; color: #6b6559; }
     .cal-grid .wd { aspect-ratio: auto; padding-bottom: 2px; font-size: 11.5px; color: #b5ac9b; }
     .cal-grid .past { color: #c9c0ae; text-decoration: line-through; text-decoration-color: rgba(0,0,0,.12); }
-    .cal-grid .left { background: #f2ebdd; }
+    .cal-grid .left { background: #f5f0e6; }
     .cal-grid .today { background: var(--main-deep); color: #fff; font-weight: 800; }
-    .cal-grid .pay { position: relative; background: #e0a95b; color: #fff8ea; font-weight: 800;
+    .cal-grid .pay { position: relative; background: #8e9abf; color: #ffffff; font-weight: 800;
                      animation: pop .5s .6s cubic-bezier(.3,1.6,.5,1) both; }
     @keyframes pop { from { transform: scale(.4); opacity: 0; } }
     .cal-foot { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-size: 12px; color: #8a8273; }
     .cal-foot i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 3px; vertical-align: -1px; }
-    .intro h1 { font-size: 50px; font-weight: 800; letter-spacing: -2.2px; line-height: 1.2; word-break: keep-all; color: #1f2b28; }
+    .intro h1 { font-size: 50px; font-weight: 800; letter-spacing: -2.2px; line-height: 1.2; word-break: keep-all; color: #20222a; }
     .intro h1 em { font-style: normal; color: var(--main-dark); }
     .intro-main > p { margin-top: 18px; font-size: 17px; line-height: 1.6; color: #6b6559; }
     .intro-foot { position: relative; z-index: 1; font-size: 13px; color: #a89f8e; }
@@ -58,7 +58,7 @@
     .side { display: flex; flex-direction: column; padding: 32px 56px; }
     .side-top { display: flex; justify-content: flex-end; gap: 8px; }
     .side-top a { padding: 8px 12px; border-radius: 10px; font-size: 14px; color: #777; transition: background .2s ease, color .2s ease; }
-    .side-top a:hover { background: #f1f2f7; color: var(--main-dark); }
+    .side-top a:hover { background: #eef0f6; color: var(--main-dark); }
     .form-wrap { width: 100%; max-width: 400px; margin: auto; padding: 40px 0; }
     .form-wrap h2 { font-size: 30px; font-weight: 800; letter-spacing: -1px; color: #141414; }
     .form-wrap > p { margin-top: 8px; font-size: 15px; color: #8a8f8d; }
@@ -67,14 +67,14 @@
     .f + .f { margin-top: 16px; }
     .f label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #444; }
     .box { position: relative; }
-    .in { width: 100%; height: 54px; padding: 0 18px; border: 1.5px solid #e3e8e6; border-radius: 15px; outline: 0; background: #fff;
+    .in { width: 100%; height: 54px; padding: 0 18px; border: 1.5px solid #e3e4e8; border-radius: 15px; outline: 0; background: #fff;
           font: inherit; font-size: 16px; color: #141414; transition: border-color .2s ease, box-shadow .2s ease; }
     .in::placeholder { color: #b5bab8; }
     .in:focus { border-color: var(--main-dark); box-shadow: 0 0 0 4px rgba(52,70,122,.12); }
     .in.pw { padding-right: 56px; }
     .eye { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: flex; align-items: center; justify-content: center;
            width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: #9aa09e; }
-    .eye:hover { background: #f1f2f7; color: var(--main-dark); }
+    .eye:hover { background: #eef0f6; color: var(--main-dark); }
     .eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .f.err .in { border-color: var(--red); box-shadow: 0 0 0 4px rgba(212,87,74,.1); }
     .msg { display: none; margin-top: 7px; font-size: 13px; color: var(--red); }
@@ -91,7 +91,7 @@
     .submit:hover { background: var(--main-dark); }
     .submit:disabled { background: var(--main-dark); cursor: default; }
 
-    .join { margin-top: 26px; padding-top: 22px; border-top: 1px solid #f0f2f1; text-align: center; font-size: 14.5px; color: #8a8f8d; }
+    .join { margin-top: 26px; padding-top: 22px; border-top: 1px solid #f0f0f2; text-align: center; font-size: 14.5px; color: #8a8f8d; }
     .join a { margin-left: 4px; font-weight: 700; color: var(--main-dark); }
     .join a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -105,8 +105,8 @@
              box-shadow: 0 40px 80px -20px rgba(0,0,0,.35); animation: up .22s cubic-bezier(.2,.7,.2,1); }
     .sheet h3 { padding-right: 40px; font-size: 21px; font-weight: 800; letter-spacing: -.5px; color: #141414; }
     .sheet > p { margin-top: 6px; font-size: 14.5px; line-height: 1.6; color: #8a8f8d; word-break: keep-all; }
-    .x { position: absolute; top: 20px; right: 20px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f4f5f9; color: #777; font-size: 22px; line-height: 1; }
-    .x:hover { background: #eceef6; color: var(--main-dark); }
+    .x { position: absolute; top: 20px; right: 20px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f2f3f7; color: #777; font-size: 22px; line-height: 1; }
+    .x:hover { background: #e5e8f1; color: var(--main-dark); }
     .sheet .submit { height: 50px; margin-top: 18px; border-radius: 14px; font-size: 15.5px; }
 
     .toast { position: fixed; left: 50%; bottom: 36px; z-index: 70; padding: 14px 22px; border-radius: 999px; background: #141414; color: #fff;
@@ -125,14 +125,14 @@
       .intro-main { margin-top: 36px; }
       .intro h1 { font-size: 32px; letter-spacing: -1.2px; }
       .intro-foot, .cal { display: none; }
-      .intro { border-right: 0; border-bottom: 1px solid #ebe3d3; }
+      .intro { border-right: 0; border-bottom: 1px solid #efe9de; }
       .side { padding: 20px 20px 40px; }
       .form-wrap { padding-top: 16px; }
     }
     @media (prefers-reduced-motion: reduce) { .modal, .sheet, .cal, .cal-grid .pay { animation: none; } }
     .brand { gap: 10px; font-weight: 700; letter-spacing: -.6px; }
     .brand svg { width: 22px; height: 22px; }
-    .brand-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.8px; color: #b08a4a; }
+    .brand-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.8px; color: #7582ab; }
 
     /* ===== 회원가입 전용 ===== */
     .rules { display: flex; gap: 14px; margin-top: 9px; font-size: 13px; color: #a3a8a6; list-style: none; }
@@ -144,7 +144,7 @@
                            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2l2 2 4-4.2' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; }
     .f.err .rules { display: none; }
 
-    .agree { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; padding: 14px 16px; border-radius: 14px; background: #f5f6f9;
+    .agree { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; padding: 14px 16px; border-radius: 14px; background: #f3f4f8;
              font-size: 14px; line-height: 1.5; color: #555; cursor: pointer; user-select: none; transition: box-shadow .2s ease; }
     .agree input { flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px; accent-color: var(--main-dark); cursor: pointer; }
     .agree small { display: block; font-size: 12.5px; color: #9aa09e; }
@@ -170,7 +170,7 @@
     <!-- 왼쪽: 소개 -->
     <section class="intro">
       <a class="brand" href="./about.html">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25.19 4.04A20 20 0 1 0 42.89 30.58A16 16 0 1 1 25.19 4.04Z" fill="#22305a"/><circle cx="30" cy="30" r="5" fill="#e0a95b"/></svg>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25.19 4.04A20 20 0 1 0 42.89 30.58A16 16 0 1 1 25.19 4.04Z" fill="#384672"/><circle cx="30" cy="30" r="5" fill="#8e9abf"/></svg>
         Mooney
         <span class="brand-en" aria-hidden="true">무니</span>
       </a>
@@ -178,7 +178,7 @@
         <div class="cal" aria-hidden="true">
           <div class="cal-head"><b>12월</b><span>월급날까지 13일</span></div>
           <div class="cal-grid"><span class="wd">일</span><span class="wd">월</span><span class="wd">화</span><span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd">토</span><span></span><span></span><span class="past">1</span><span class="past">2</span><span class="past">3</span><span class="past">4</span><span class="past">5</span><span class="past">6</span><span class="past">7</span><span class="past">8</span><span class="past">9</span><span class="past">10</span><span class="past">11</span><span class="today">12</span><span class="left">13</span><span class="left">14</span><span class="left">15</span><span class="left">16</span><span class="left">17</span><span class="left">18</span><span class="left">19</span><span class="left">20</span><span class="left">21</span><span class="left">22</span><span class="left">23</span><span class="left">24</span><span class="pay">₩</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span></div>
-          <div class="cal-foot"><span><i style="background:var(--main-deep)"></i>오늘</span><span><i style="background:#f2ebdd"></i>남은 날</span><span><i style="background:#e0a95b"></i>월급날</span></div>
+          <div class="cal-foot"><span><i style="background:var(--main-deep)"></i>오늘</span><span><i style="background:#f5f0e6"></i>남은 날</span><span><i style="background:#8e9abf"></i>월급날</span></div>
         </div>
         <h1>월급날까지 남은 돈,<br><em>하루씩 나눠</em> 드려요</h1>
         <p>가입은 30초, 월급 설정은 1분이면 끝나요.<br>그다음부턴 매일 숫자 하나만 확인하세요.</p>
