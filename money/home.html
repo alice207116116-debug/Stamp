@@ -259,6 +259,53 @@
     .nav-title .logo svg { width: 20px; height: 20px; }
     .nav-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.6px; color: #8e9abf; }
     @media (max-width: 768px) { .nav-en { display: none; } }
+
+    /* ===== 홈 리디자인: 크림 바탕 위 흰 카드 ===== */
+    .home { max-width: 1040px; padding: 48px 24px 96px; align-items: stretch; text-align: left; }
+    .hero { position: relative; overflow: hidden; padding: 40px 48px 34px; background: #fff; border: 1px solid #efe9de;
+            border-radius: 32px; box-shadow: 0 30px 60px -44px rgba(70,55,25,.35); }
+    .hero-moon { position: absolute; right: -56px; top: -64px; width: 300px; height: 300px; pointer-events: none; }
+    .hero-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .hero .label { font-size: 17px; font-weight: 600; color: #6b6f80; }
+    .hero-dday { flex-shrink: 0; padding: 7px 14px; border-radius: 999px; background: var(--main-light); color: var(--main-dark);
+                 font-size: 14px; font-weight: 700; }
+    .hero .amount { position: relative; margin-top: 14px; font-size: 104px; font-weight: 800; letter-spacing: -4px; }
+    .hero .hint { position: relative; margin-top: 14px; font-size: 17px; color: #8a8f99; }
+    .hero .today { position: relative; max-width: none; margin-top: 32px; padding-top: 24px; border-top: 1px solid #f1ede5; }
+    .today-bar { height: 10px; background: #f0ece4; }
+    .today-bar i { background: linear-gradient(90deg, var(--main-mid), var(--main-dark)); }
+    .today.over .today-bar i { background: #d0644c; }
+    .today-txt { font-size: 15px; }
+
+    .quick { max-width: none; margin-top: 20px; padding: 22px 24px; border-color: #efe9de; border-radius: 28px; }
+    .q-field { border-color: #e9e4da; }
+    .q-btn { background: var(--main-dark); }
+    .q-btn:hover { background: #2a3558; }
+    .q-cats button { border-color: #ece7de; }
+    .q-cats button.on { background: var(--main-light); border-color: transparent; color: var(--main-dark); }
+
+    .insight { max-width: none; margin-top: 16px; background: #fff; border-color: #efe9de; border-radius: 24px; }
+    .in-ico { background: var(--main-light); }
+    .insight.warn .in-ico { background: #fff; }
+
+    .cols { margin-top: 20px; gap: 20px; }
+    .panel { border-color: #efe9de; border-radius: 28px; }
+    .day i { max-width: 30px; border-radius: 10px; }
+    .day i.empty { background: #f0ece4; }
+    .tx li { border-bottom-color: #f3efe8; }
+    .tx .ico { border-radius: 14px; background: var(--main-light); }
+    .tx .ico svg { stroke: var(--main-dark); }
+
+    @media (max-width: 768px) {
+      .home { padding: 24px 16px 72px; }
+      .hero { padding: 26px 22px 22px; border-radius: 24px; }
+      .hero-moon { width: 190px; height: 190px; right: -50px; top: -46px; }
+      .hero .label { font-size: 15px; }
+      .hero-dday { font-size: 12.5px; padding: 6px 11px; }
+      .hero .amount { font-size: 60px; letter-spacing: -2.4px; }
+      .hero .hint { font-size: 15px; }
+      .quick, .panel { border-radius: 22px; }
+    }
   </style>
 </head>
 
@@ -325,21 +372,27 @@
   </script>
 
   <main class="home">
-    <p class="label up" style="animation-delay:.1s">오늘 쓸 수 있는 돈</p>
-    <p class="amount up" style="animation-delay:.2s" data-count="60800">60,800원</p>
-    <p class="hint up" style="animation-delay:.35s" id="homeHint">남은 25일 동안 하루에 이만큼 쓰면 돼요</p>
-
-    <!-- 오늘 얼마 썼는지 -->
-    <div class="today up" style="animation-delay:.45s" id="today">
-      <div class="today-bar" role="progressbar" aria-label="오늘 쓴 돈" aria-valuemin="0" aria-valuemax="60800" aria-valuenow="6050"><i id="todayFill"></i></div>
-      <div class="today-txt">
-        <span>오늘 <b id="todaySpent">6,050원</b> 썼어요</span>
-        <span class="left" id="todayLeft">54,750원 남았어요</span>
+    <section class="hero up" style="animation-delay:.1s">
+      <svg class="hero-moon" viewBox="0 0 48 48" aria-hidden="true"><path d="M25.19 4.04A20 20 0 1 0 42.89 30.58A16 16 0 1 1 25.19 4.04Z" fill="#f1f2f8"/><circle cx="30" cy="30" r="5" fill="#e2e5f0"/></svg>
+      <div class="hero-top">
+        <p class="label">오늘 쓸 수 있는 돈</p>
+        <span class="hero-dday" id="homeDday">월급날 D-25</span>
       </div>
-    </div>
+      <p class="amount" data-count="60800">60,800원</p>
+      <p class="hint" id="homeHint">남은 25일 동안 하루에 이만큼 쓰면 돼요</p>
+
+      <!-- 오늘 얼마 썼는지 -->
+      <div class="today" id="today">
+        <div class="today-bar" role="progressbar" aria-label="오늘 쓴 돈" aria-valuemin="0" aria-valuemax="60800" aria-valuenow="6050"><i id="todayFill"></i></div>
+        <div class="today-txt">
+          <span>오늘 <b id="todaySpent">6,050원</b> 썼어요</span>
+          <span class="left" id="todayLeft">54,750원 남았어요</span>
+        </div>
+      </div>
+    </section>
 
     <!-- 빠른 지출 적기 -->
-    <form class="quick up" style="animation-delay:.55s" id="quick" autocomplete="off" novalidate>
+    <form class="quick up" style="animation-delay:.25s" id="quick" autocomplete="off" novalidate>
       <div class="q-row">
         <label class="q-field" for="qAmt">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
@@ -362,7 +415,7 @@
     </form>
 
     <!-- 오늘의 한 줄 -->
-    <div class="insight up" style="animation-delay:.65s" id="insight">
+    <div class="insight up" style="animation-delay:.35s" id="insight">
       <span class="in-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
       <span class="in-txt">
         <b id="inTitle">어제 12,400원을 아꼈어요</b>
@@ -372,7 +425,7 @@
 
 
 
-    <section class="cols up" style="animation-delay:.85s">
+    <section class="cols up" style="animation-delay:.45s">
 
       <!-- 이번 주 지출 -->
       <div class="panel">
@@ -458,6 +511,8 @@
         document.getElementById('homeHint').textContent =
           left <= 1 ? '오늘은 하루에 이만큼 쓰면 돼요'
                     : '남은 ' + left + '일 동안 하루에 이만큼 쓰면 돼요';
+        var dd = document.getElementById('homeDday');
+        if (dd) dd.textContent = '월급날 D-' + left;
 
         /* 이번 주 그래프의 하루 예산 점선 */
         var lim = document.getElementById('weekLimit');
