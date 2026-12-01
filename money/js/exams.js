@@ -42,6 +42,8 @@
     try { list = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     return Array.isArray(list) ? list : sample();
   }
+  /* 저장된 시험이 있는지 (없으면 load()는 예시를 돌려줘요) */
+  function hasSaved() { try { return Array.isArray(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { return false; } }
   function getFocus() { try { return localStorage.getItem(FKEY); } catch (e) { return null; } }
   function save(exams, focus) {
     try {
@@ -58,9 +60,28 @@
     var u = upcoming(exams); if (!u.length) return null;
     return u.filter(function (e) { return e.id === focus; })[0] || u[0];
   }
+  /* 오늘부터 새 범위를 공부할 날 수 (설정에서 '시험 전날은 복습'을 켜 두면 전날은 빼요) */
+  function studyDays(ex) {
+    var L = left(ex), review = getUser().reviewDay !== false;
+    return (review && L >= 2) ? L - 1 : Math.max(L, 1);
+  }
   function goal(ex) {
     var r = ex.log[ymd(today())], before = ex.done - (r ? r.a : 0);
-    return Math.ceil(Math.max(ex.total - before, 0) / Math.max(left(ex), 1));
+    return Math.ceil(Math.max(ex.total - before, 0) / studyDays(ex));
+  }
+  /* 오늘부터 시험날까지 날짜별 계획: [{ date, kind: 'study'|'review'|'exam', from, to, amount }] */
+  function schedule(ex) {
+    var t = today(), L = left(ex), r = ex.log[ymd(t)];
+    var pos = ex.done - (r ? r.a : 0), rest = Math.max(ex.total - pos, 0), S = studyDays(ex), out = [];
+    for (var i = 0; i < S && i < Math.max(L, 1); i++) {
+      var amt = Math.ceil(rest / (S - i));
+      out.push({ date: addDays(t, i), kind: 'study', from: pos + 1, to: pos + amt, amount: amt });
+      pos += amt; rest -= amt;
+    }
+    if (S < L) out.push({ date: addDays(t, L - 1), kind: 'review' });
+    if (L >= 1) out.push({ date: addDays(t, L), kind: 'exam' });
+    else out[0].kind = out[0].amount ? 'study' : 'exam';
+    return out;
   }
   function stampedOn(exams, k) {
     return exams.some(function (e) { var r = e.log[k]; return r && r.g > 0 && r.a >= r.g; });
@@ -86,14 +107,48 @@
   }
   function stampSvg(rot) {
     return '<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(' + rot + ' 24 24)" filter="url(#ink)" opacity=".95">' +
-      '<circle cx="24" cy="24" r="20.5" fill="none" stroke="#d2402c" stroke-width="2.6"/>' +
-      '<circle cx="24" cy="24" r="16.8" fill="none" stroke="#d2402c" stroke-width="1"/>' +
-      '<path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d2402c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+      '<circle cx="24" cy="24" r="20.5" fill="none" stroke="#d9584a" stroke-width="2.6"/>' +
+      '<circle cx="24" cy="24" r="16.8" fill="none" stroke="#d9584a" stroke-width="1"/>' +
+      '<path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d9584a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+  }
+
+  /* ---------- 사용자 유형 · 유형별 자주 보는 시험 ---------- */
+  var TYPES = [
+    { id: 'elem',  name: '초등학생', icon: '🎒' },
+    { id: 'mid',   name: '중학생',   icon: '📘' },
+    { id: 'high',  name: '고등학생', icon: '📗' },
+    { id: 'univ',  name: '대학생',   icon: '🎓' },
+    { id: 'lang',  name: '어학 시험', icon: '🌏' },
+    { id: 'civil', name: '공무원',   icon: '🏛️' },
+    { id: 'cert',  name: '자격증',   icon: '📜' },
+    { id: 'etc',   name: '그 밖에',   icon: '✏️' }
+  ];
+  /* 이름 · 단위 · 보통 범위 (고르면 칸이 미리 채워져요, 바꿔도 돼요) */
+  var PRESETS = {
+    elem:  [['단원평가', '단원', 5], ['받아쓰기', '회', 10], ['학기말 평가', '단원', 8], ['수학 익힘책', '쪽', 60]],
+    mid:   [['중간고사', '쪽', 150], ['기말고사', '쪽', 180], ['수행평가', '회', 3], ['영어 단어 시험', '회', 10]],
+    high:  [['중간고사', '쪽', 180], ['기말고사', '쪽', 220], ['모의고사', '회', 10], ['수능', '단원', 40], ['수행평가', '회', 3]],
+    univ:  [['중간고사', '쪽', 200], ['기말고사', '쪽', 250], ['퀴즈', '문제', 50], ['편입 시험', '강', 60]],
+    lang:  [['토익', '회', 20], ['토플', '회', 10], ['오픽', '강', 20], ['텝스', '회', 10], ['JLPT', '단원', 20], ['HSK', '단원', 20]],
+    civil: [['9급 국가직', '강', 120], ['9급 지방직', '강', 120], ['경찰 공채', '강', 100], ['소방 공채', '강', 100], ['7급 공무원', '강', 150]],
+    cert:  [['컴활 1급 필기', '단원', 12], ['정보처리기사', '단원', 20], ['한국사능력검정', '강', 40], ['운전면허 필기', '문제', 1000], ['전산회계', '단원', 10]],
+    etc:   [['시험', '쪽', 100], ['자격 시험', '단원', 20], ['면접 준비', '회', 10]]
+  };
+  var UKEY = 'stamp-user';
+  function getUser() { try { return JSON.parse(localStorage.getItem(UKEY) || 'null') || {}; } catch (e) { return {}; } }
+  function setUser(u) { try { localStorage.setItem(UKEY, JSON.stringify(u)); } catch (e) {} }
+  function typeOf(id) { return TYPES.filter(function (t) { return t.id === id; })[0] || null; }
+  function presets(typeId) {
+    if (PRESETS[typeId]) return PRESETS[typeId];
+    /* 유형을 아직 안 골랐으면 많이 보는 시험을 섞어서 */
+    return [PRESETS.high[0], PRESETS.univ[1], PRESETS.lang[0], PRESETS.civil[0], PRESETS.cert[2]];
   }
 
   window.EX = {
     DAY: DAY, WD: WD, today: today, addDays: addDays, ymd: ymd, parse: parse, left: left, num: num, fmt: fmt, monday: monday,
-    load: load, save: save, getFocus: getFocus, upcoming: upcoming, cur: cur, goal: goal,
-    stampedOn: stampedOn, streak: streak, bestStreak: bestStreak, stampSvg: stampSvg
+    load: load, hasSaved: hasSaved, save: save, getFocus: getFocus, upcoming: upcoming, cur: cur, goal: goal,
+    studyDays: studyDays, schedule: schedule,
+    stampedOn: stampedOn, streak: streak, bestStreak: bestStreak, stampSvg: stampSvg,
+    TYPES: TYPES, presets: presets, typeOf: typeOf, getUser: getUser, setUser: setUser
   };
 })();

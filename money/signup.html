@@ -7,11 +7,11 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
     :root {
-      --main: #5a544c;
-      --main-dark: #3a3631;
-      --main-deep: #24211d;
-      --main-light: #efe8dc;
-      --main-tint: #f7f2e9;
+      --main: #ef8172;
+      --main-dark: #e5604f;
+      --main-deep: #c9483b;
+      --main-light: #fdf0ed;
+      --main-tint: #fff8f6;
       --red: #d4574a;
     }
 
@@ -24,41 +24,41 @@
     .page { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100vh; }
 
     /* ===== 왼쪽: 소개 (따뜻한 크림) ===== */
-    .intro { position: relative; display: flex; flex-direction: column; padding: 44px 56px; overflow: hidden; color: #353330;
-             background: #f8f4ec; border-right: 1px solid #efe9de; }
-    .brand { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -.5px; color: #272523; }
+    .intro { position: relative; display: flex; flex-direction: column; padding: 44px 56px; overflow: hidden; color: #333333;
+             background: var(--main-tint); border-right: 1px solid #f8e4e0; }
+    .brand { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -.5px; color: #252525; }
     .brand svg { width: 26px; height: 26px; }
     .intro-main { position: relative; z-index: 1; margin: auto 0; text-align: left; }
-    /* 월급날 달력 */
+    /* 시험날 달력 */
     .cal { width: 100%; max-width: 360px; margin-bottom: 44px; padding: 22px 22px 18px; border-radius: 24px; background: #fffaf1;
-           border: 1px solid #efe9de; box-shadow: 0 24px 50px -30px rgba(80,60,20,.35);
+           border: 1px solid #e6e6e6; box-shadow: 0 24px 50px -30px rgba(80,60,20,.35);
            animation: cal-in .7s cubic-bezier(.2,.7,.2,1) both; }
     @keyframes cal-in { from { opacity: 0; transform: translateY(14px); } }
     .cal-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
-    .cal-head b { font-size: 17px; font-weight: 800; letter-spacing: -.4px; color: #272523; }
-    .cal-head span { font-size: 12.5px; font-weight: 700; color: #999287; }
+    .cal-head b { font-size: 17px; font-weight: 800; letter-spacing: -.4px; color: #252525; }
+    .cal-head span { font-size: 12.5px; font-weight: 700; color: #909090; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .cal-grid > * { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 10px;
-                    font-size: 12.5px; font-weight: 600; color: #6b6559; }
-    .cal-grid .wd { aspect-ratio: auto; padding-bottom: 2px; font-size: 11.5px; color: #b5ac9b; }
-    .cal-grid .past { color: #c9c0ae; text-decoration: line-through; text-decoration-color: rgba(0,0,0,.12); }
-    .cal-grid .left { background: #f5f0e6; }
+                    font-size: 12.5px; font-weight: 600; color: #626262; }
+    .cal-grid .wd { aspect-ratio: auto; padding-bottom: 2px; font-size: 11.5px; color: #a8a8a8; }
+    .cal-grid .past { color: #bcbcbc; text-decoration: line-through; text-decoration-color: rgba(0,0,0,.12); }
+    .cal-grid .left { background: #eeeeee; }
     .cal-grid .today { background: var(--main-deep); color: #fff; font-weight: 800; }
-    .cal-grid .pay { position: relative; background: #d2402c; color: #ffffff; font-weight: 800;
+    .cal-grid .pay { position: relative; background: #d9584a; color: #ffffff; font-weight: 800;
                      animation: pop .5s .6s cubic-bezier(.3,1.6,.5,1) both; }
     @keyframes pop { from { transform: scale(.4); opacity: 0; } }
-    .cal-foot { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-size: 12px; color: #8a8273; }
+    .cal-foot { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-size: 12px; color: #7e7e7e; }
     .cal-foot i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 3px; vertical-align: -1px; }
-    .intro h1 { font-size: 50px; font-weight: 800; letter-spacing: -2.2px; line-height: 1.2; word-break: keep-all; color: #272523; }
+    .intro h1 { font-size: 50px; font-weight: 800; letter-spacing: -2.2px; line-height: 1.2; word-break: keep-all; color: #252525; }
     .intro h1 em { font-style: normal; color: var(--main-dark); }
-    .intro-main > p { margin-top: 18px; font-size: 17px; line-height: 1.6; color: #6b6559; }
-    .intro-foot { position: relative; z-index: 1; font-size: 13px; color: #a89f8e; }
+    .intro-main > p { margin-top: 18px; font-size: 17px; line-height: 1.6; color: #626262; }
+    .intro-foot { position: relative; z-index: 1; font-size: 13px; color: #9b9b9b; }
 
     /* ===== 오른쪽: 로그인 ===== */
     .side { display: flex; flex-direction: column; padding: 32px 56px; }
     .side-top { display: flex; justify-content: flex-end; gap: 8px; }
     .side-top a { padding: 8px 12px; border-radius: 10px; font-size: 14px; color: #777; transition: background .2s ease, color .2s ease; }
-    .side-top a:hover { background: #f3f2f1; color: var(--main-dark); }
+    .side-top a:hover { background: #f2f2f2; color: var(--main-dark); }
     .form-wrap { width: 100%; max-width: 400px; margin: auto; padding: 40px 0; }
     .form-wrap h2 { font-size: 30px; font-weight: 800; letter-spacing: -1px; color: #141414; }
     .form-wrap > p { margin-top: 8px; font-size: 15px; color: #8a8f8d; }
@@ -70,11 +70,11 @@
     .in { width: 100%; height: 54px; padding: 0 18px; border: 1.5px solid #e6e6e5; border-radius: 15px; outline: 0; background: #fff;
           font: inherit; font-size: 16px; color: #141414; transition: border-color .2s ease, box-shadow .2s ease; }
     .in::placeholder { color: #b5bab8; }
-    .in:focus { border-color: var(--main-dark); box-shadow: 0 0 0 4px rgba(99,89,75,.12); }
+    .in:focus { border-color: var(--main-dark); box-shadow: 0 0 0 4px rgba(87,87,87,.12); }
     .in.pw { padding-right: 56px; }
     .eye { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: flex; align-items: center; justify-content: center;
            width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: #9aa09e; }
-    .eye:hover { background: #f3f2f1; color: var(--main-dark); }
+    .eye:hover { background: #f2f2f2; color: var(--main-dark); }
     .eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .f.err .in { border-color: var(--red); box-shadow: 0 0 0 4px rgba(212,87,74,.1); }
     .msg { display: none; margin-top: 7px; font-size: 13px; color: var(--red); }
@@ -97,7 +97,7 @@
 
     /* 비밀번호 찾기 창 */
     .modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px;
-             background: rgba(34,31,26,.38); backdrop-filter: blur(3px); animation: fade .18s ease; }
+             background: rgba(30,30,30,.38); backdrop-filter: blur(3px); animation: fade .18s ease; }
     .modal[hidden] { display: none; }
     @keyframes fade { from { opacity: 0; } }
     @keyframes up { from { opacity: 0; transform: translateY(14px) scale(.98); } }
@@ -106,7 +106,7 @@
     .sheet h3 { padding-right: 40px; font-size: 21px; font-weight: 800; letter-spacing: -.5px; color: #141414; }
     .sheet > p { margin-top: 6px; font-size: 14.5px; line-height: 1.6; color: #8a8f8d; word-break: keep-all; }
     .x { position: absolute; top: 20px; right: 20px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f5f5f4; color: #777; font-size: 22px; line-height: 1; }
-    .x:hover { background: #edebe9; color: var(--main-dark); }
+    .x:hover { background: #ebebeb; color: var(--main-dark); }
     .sheet .submit { height: 50px; margin-top: 18px; border-radius: 14px; font-size: 15.5px; }
 
     .toast { position: fixed; left: 50%; bottom: 36px; z-index: 70; padding: 14px 22px; border-radius: 999px; background: #141414; color: #fff;
@@ -125,14 +125,14 @@
       .intro-main { margin-top: 36px; }
       .intro h1 { font-size: 32px; letter-spacing: -1.2px; }
       .intro-foot, .cal { display: none; }
-      .intro { border-right: 0; border-bottom: 1px solid #efe9de; }
+      .intro { border-right: 0; border-bottom: 1px solid #e6e6e6; }
       .side { padding: 20px 20px 40px; }
       .form-wrap { padding-top: 16px; }
     }
     @media (prefers-reduced-motion: reduce) { .modal, .sheet, .cal, .cal-grid .pay { animation: none; } }
     .brand { gap: 10px; font-weight: 700; letter-spacing: -.6px; }
     .brand svg { width: 22px; height: 22px; }
-    .brand-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.8px; color: #999287; }
+    .brand-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.8px; color: #909090; }
 
     /* ===== 회원가입 전용 ===== */
     .rules { display: flex; gap: 14px; margin-top: 9px; font-size: 13px; color: #a3a8a6; list-style: none; }
@@ -171,17 +171,17 @@
     <!-- 왼쪽: 소개 -->
     <section class="intro">
       <a class="brand" href="./home.html">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d2402c" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d2402c" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d2402c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d9584a" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d9584a" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d9584a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
         도장깨기
       </a>
       <div class="intro-main">
         <div class="cal" aria-hidden="true">
-          <div class="cal-head"><b>12월</b><span>월급날까지 13일</span></div>
+          <div class="cal-head"><b>12월</b><span>시험까지 13일</span></div>
           <div class="cal-grid"><span class="wd">일</span><span class="wd">월</span><span class="wd">화</span><span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd">토</span><span></span><span></span><span class="past">1</span><span class="past">2</span><span class="past">3</span><span class="past">4</span><span class="past">5</span><span class="past">6</span><span class="past">7</span><span class="past">8</span><span class="past">9</span><span class="past">10</span><span class="past">11</span><span class="today">12</span><span class="left">13</span><span class="left">14</span><span class="left">15</span><span class="left">16</span><span class="left">17</span><span class="left">18</span><span class="left">19</span><span class="left">20</span><span class="left">21</span><span class="left">22</span><span class="left">23</span><span class="left">24</span><span class="pay">₩</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span></div>
-          <div class="cal-foot"><span><i style="background:var(--main-deep)"></i>오늘</span><span><i style="background:#f5f0e6"></i>남은 날</span><span><i style="background:#d2402c"></i>월급날</span></div>
+          <div class="cal-foot"><span><i style="background:var(--main-deep)"></i>오늘</span><span><i style="background:#eeeeee"></i>남은 날</span><span><i style="background:#d9584a"></i>시험 날</span></div>
         </div>
-        <h1>월급날까지 남은 돈,<br><em>하루씩 나눠</em> 드려요</h1>
-        <p>가입은 30초, 월급 설정은 1분이면 끝나요.<br>그다음부턴 매일 숫자 하나만 확인하세요.</p>
+        <h1>시험날까지 남은 범위,<br><em>하루씩 나눠</em> 드려요</h1>
+        <p>가입은 30초, 시험 등록은 1분이면 끝나요.<br>그다음부턴 오늘 분량만 확인하세요.</p>
       </div>
       <p class="intro-foot">© <span id="year">2026</span> 도장깨기</p>
     </section>
@@ -189,7 +189,7 @@
     <!-- 오른쪽: 회원가입 -->
     <section class="side">
       <div class="side-top">
-        <a href="./support.html?tour">고객센터</a>
+        <a href="./settings.html#help">고객센터</a>
       </div>
 
       <div class="form-wrap" id="wrap">
@@ -225,7 +225,7 @@
           <label class="agree" id="agreeBox">
             <input type="checkbox" id="agree">
             <span>서비스 이용약관과 개인정보 처리에 동의해요 (필수)
-              <small>입력한 월급, 지출 정보는 오늘 쓸 돈 계산에만 써요.</small></span>
+              <small>입력한 시험과 공부 기록은 하루 분량 계산에만 써요.</small></span>
           </label>
 
           <button type="submit" class="submit" id="submitBtn">회원가입</button>

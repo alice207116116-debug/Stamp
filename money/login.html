@@ -7,11 +7,11 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
     :root {
-      --main: #5a544c;
-      --main-dark: #3a3631;
-      --main-deep: #24211d;
-      --main-light: #efe8dc;
-      --main-tint: #f7f2e9;
+      --main: #ef8172;
+      --main-dark: #e5604f;
+      --main-deep: #c9483b;
+      --main-light: #fdf0ed;
+      --main-tint: #fff8f6;
       --red: #d4574a;
     }
 
@@ -24,17 +24,17 @@
     .page { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100vh; }
 
     /* ===== 왼쪽: 소개 (따뜻한 크림) ===== */
-    .intro { position: relative; display: flex; flex-direction: column; padding: 44px 56px; overflow: hidden; color: #353330;
-             background: #f8f4ec; border-right: 1px solid #efe9de; }
-    .brand { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -.5px; color: #272523; }
+    .intro { position: relative; display: flex; flex-direction: column; padding: 44px 56px; overflow: hidden; color: #333333;
+             background: var(--main-tint); border-right: 1px solid #f8e4e0; }
+    .brand { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -.5px; color: #252525; }
     .brand svg { width: 26px; height: 26px; }
     .intro-main { position: relative; z-index: 1; margin: auto 0; text-align: left; }
     /* 매달 쌓이는 막대 + 금빛 동전 */
     .growth { position: relative; display: flex; align-items: flex-end; gap: 12px; height: 190px; margin-bottom: 44px; }
     .growth .col { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
-    .growth .bar { width: 34px; border-radius: 17px; background: #ebe5d9; transform-origin: bottom;
+    .growth .bar { width: 34px; border-radius: 17px; background: #e2e2e2; transform-origin: bottom;
                    animation: grow .7s cubic-bezier(.2,.7,.2,1) both; }
-    .growth .col:nth-child(4) .bar, .growth .col:nth-child(5) .bar { background: #dbd7d2; }
+    .growth .col:nth-child(4) .bar, .growth .col:nth-child(5) .bar { background: #d6d6d6; }
     .growth .col:nth-child(6) .bar { background: var(--main-deep); }
     .growth .col:nth-child(2) .bar { animation-delay: .06s; }
     .growth .col:nth-child(3) .bar { animation-delay: .12s; }
@@ -42,22 +42,22 @@
     .growth .col:nth-child(5) .bar { animation-delay: .24s; }
     .growth .col:nth-child(6) .bar { animation-delay: .3s; }
     @keyframes grow { from { transform: scaleY(0); } }
-    .growth .col small { font-size: 12px; font-weight: 600; color: #a89f8e; }
+    .growth .col small { font-size: 12px; font-weight: 600; color: #9b9b9b; }
     .growth .col:nth-child(6) small { color: var(--main-deep); }
     .coin { position: absolute; left: 229px; bottom: calc(76% + 30px); display: flex; align-items: center; justify-content: center;
-            width: 36px; height: 36px; border-radius: 50%; background: #d2402c; color: #ffffff; font-size: 15px; font-weight: 800;
+            width: 36px; height: 36px; border-radius: 50%; background: #d9584a; color: #ffffff; font-size: 15px; font-weight: 800;
             box-shadow: inset 0 -3px 0 rgba(150,95,30,.25); animation: drop .6s .75s cubic-bezier(.3,1.5,.5,1) both; }
     @keyframes drop { from { opacity: 0; transform: translateY(-30px); } }
-    .intro h1 { font-size: 50px; font-weight: 800; letter-spacing: -2.2px; line-height: 1.2; word-break: keep-all; color: #272523; }
+    .intro h1 { font-size: 50px; font-weight: 800; letter-spacing: -2.2px; line-height: 1.2; word-break: keep-all; color: #252525; }
     .intro h1 em { font-style: normal; color: var(--main-dark); }
-    .intro-main > p { margin-top: 18px; font-size: 17px; line-height: 1.6; color: #6b6559; }
-    .intro-foot { position: relative; z-index: 1; font-size: 13px; color: #a89f8e; }
+    .intro-main > p { margin-top: 18px; font-size: 17px; line-height: 1.6; color: #626262; }
+    .intro-foot { position: relative; z-index: 1; font-size: 13px; color: #9b9b9b; }
 
     /* ===== 오른쪽: 로그인 ===== */
     .side { display: flex; flex-direction: column; padding: 32px 56px; }
     .side-top { display: flex; justify-content: flex-end; gap: 8px; }
     .side-top a { padding: 8px 12px; border-radius: 10px; font-size: 14px; color: #777; transition: background .2s ease, color .2s ease; }
-    .side-top a:hover { background: #f3f2f1; color: var(--main-dark); }
+    .side-top a:hover { background: #f2f2f2; color: var(--main-dark); }
     .form-wrap { width: 100%; max-width: 400px; margin: auto; padding: 40px 0; }
     .form-wrap h2 { font-size: 30px; font-weight: 800; letter-spacing: -1px; color: #141414; }
     .form-wrap > p { margin-top: 8px; font-size: 15px; color: #8a8f8d; }
@@ -69,11 +69,11 @@
     .in { width: 100%; height: 54px; padding: 0 18px; border: 1.5px solid #e6e6e5; border-radius: 15px; outline: 0; background: #fff;
           font: inherit; font-size: 16px; color: #141414; transition: border-color .2s ease, box-shadow .2s ease; }
     .in::placeholder { color: #b5bab8; }
-    .in:focus { border-color: var(--main-dark); box-shadow: 0 0 0 4px rgba(99,89,75,.12); }
+    .in:focus { border-color: var(--main-dark); box-shadow: 0 0 0 4px rgba(87,87,87,.12); }
     .in.pw { padding-right: 56px; }
     .eye { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: flex; align-items: center; justify-content: center;
            width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: #9aa09e; }
-    .eye:hover { background: #f3f2f1; color: var(--main-dark); }
+    .eye:hover { background: #f2f2f2; color: var(--main-dark); }
     .eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .f.err .in { border-color: var(--red); box-shadow: 0 0 0 4px rgba(212,87,74,.1); }
     .msg { display: none; margin-top: 7px; font-size: 13px; color: var(--red); }
@@ -96,7 +96,7 @@
 
     /* 비밀번호 찾기 창 */
     .modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px;
-             background: rgba(34,31,26,.38); backdrop-filter: blur(3px); animation: fade .18s ease; }
+             background: rgba(30,30,30,.38); backdrop-filter: blur(3px); animation: fade .18s ease; }
     .modal[hidden] { display: none; }
     @keyframes fade { from { opacity: 0; } }
     @keyframes up { from { opacity: 0; transform: translateY(14px) scale(.98); } }
@@ -105,7 +105,7 @@
     .sheet h3 { padding-right: 40px; font-size: 21px; font-weight: 800; letter-spacing: -.5px; color: #141414; }
     .sheet > p { margin-top: 6px; font-size: 14.5px; line-height: 1.6; color: #8a8f8d; word-break: keep-all; }
     .x { position: absolute; top: 20px; right: 20px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f5f5f4; color: #777; font-size: 22px; line-height: 1; }
-    .x:hover { background: #edebe9; color: var(--main-dark); }
+    .x:hover { background: #ebebeb; color: var(--main-dark); }
     .sheet .submit { height: 50px; margin-top: 18px; border-radius: 14px; font-size: 15.5px; }
 
     .toast { position: fixed; left: 50%; bottom: 36px; z-index: 70; padding: 14px 22px; border-radius: 999px; background: #141414; color: #fff;
@@ -124,14 +124,14 @@
       .intro-main { margin-top: 36px; }
       .intro h1 { font-size: 32px; letter-spacing: -1.2px; }
       .intro-foot, .growth { display: none; }
-      .intro { border-right: 0; border-bottom: 1px solid #efe9de; }
+      .intro { border-right: 0; border-bottom: 1px solid #e6e6e6; }
       .side { padding: 20px 20px 40px; }
       .form-wrap { padding-top: 16px; }
     }
     @media (prefers-reduced-motion: reduce) { .modal, .sheet, .growth .bar, .coin { animation: none; } }
     .brand { gap: 10px; font-weight: 700; letter-spacing: -.6px; }
     .brand svg { width: 22px; height: 22px; }
-    .brand-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.8px; color: #999287; }
+    .brand-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.8px; color: #909090; }
   </style>
 </head>
 
@@ -142,21 +142,21 @@
     <!-- 왼쪽: 소개 -->
     <section class="intro">
       <a class="brand" href="./home.html">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d2402c" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d2402c" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d2402c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d9584a" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d9584a" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d9584a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
         도장깨기
       </a>
       <div class="intro-main">
         <div class="growth" aria-hidden="true">
-          <div class="col"><div class="bar" style="height:30%"></div><small>7월</small></div>
-          <div class="col"><div class="bar" style="height:42%"></div><small>8월</small></div>
-          <div class="col"><div class="bar" style="height:36%"></div><small>9월</small></div>
-          <div class="col"><div class="bar" style="height:58%"></div><small>10월</small></div>
-          <div class="col"><div class="bar" style="height:50%"></div><small>11월</small></div>
-          <div class="col"><div class="bar" style="height:76%"></div><small>12월</small></div>
-          <span class="coin">₩</span>
+          <div class="col"><div class="bar" style="height:30%"></div><small>월</small></div>
+          <div class="col"><div class="bar" style="height:42%"></div><small>화</small></div>
+          <div class="col"><div class="bar" style="height:36%"></div><small>수</small></div>
+          <div class="col"><div class="bar" style="height:58%"></div><small>목</small></div>
+          <div class="col"><div class="bar" style="height:50%"></div><small>금</small></div>
+          <div class="col"><div class="bar" style="height:76%"></div><small>토</small></div>
+          <span class="coin">✓</span>
         </div>
-        <h1>매달 조금씩,<br><em>여유가 남는</em> 달</h1>
-        <p>쓰고 남는 게 아니라,<br>남길 만큼 먼저 정해 두세요.</p>
+        <h1>오늘 분량만 깨면<br><em>합격이 가까워져요</em></h1>
+        <p>시험 범위를 하루치로 나누고,<br>끝낼 때마다 도장을 찍어요.</p>
       </div>
       <p class="intro-foot">© <span id="year">2026</span> 도장깨기</p>
     </section>
@@ -164,7 +164,7 @@
     <!-- 오른쪽: 로그인 -->
     <section class="side">
       <div class="side-top">
-        <a href="./support.html?tour">고객센터</a>
+        <a href="./settings.html#help">고객센터</a>
       </div>
 
       <div class="form-wrap">
