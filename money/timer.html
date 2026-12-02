@@ -676,28 +676,24 @@
       .tm-hm .c { height: 46px; padding: 5px 6px; } .tm-hm .c small { display: none; }
       .tm-all-box { max-height: none; }
     }
-    /* 거의 다 왔을 때: 도화선처럼 타들어 가는 링 + 끝에서 튀는 불꽃 */
-    .tm-dial { container-type: size; }
-    .tm-fire { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+    /* 거의 다 왔을 때: 조금만 더 버티기 (응원 한마디 + 결승선 + 심장박동) */
+    .tm-fire { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
     .tm-dial.fire .tm-fire { opacity: 1; }
-    .tm-spark { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--ang, 0deg)) translateY(-44.6cqw); }
-    .tm-spark .core { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; border-radius: 50%; background: #fff7d1;
-                      box-shadow: 0 0 8px 5px #ffd24a, 0 0 22px 12px rgba(255,140,30,.8), 0 0 48px 22px rgba(242,70,49,.4); animation: tm-core .18s ease-in-out infinite alternate; }
-    .tm-spark i { position: absolute; left: -1.5px; top: 0; width: 3px; height: 22px; border-radius: 2px; transform-origin: 50% 0;
-                  background: linear-gradient(#fff3b0, #ffb02e 45%, rgba(242,70,49,0)); transform: rotate(var(--a)) translateY(6px) scaleY(.2); opacity: 0;
-                  animation: tm-shoot .55s ease-out infinite; animation-delay: var(--d); }
-    @keyframes tm-core { to { transform: scale(1.25); } }
-    @keyframes tm-shoot { 0% { opacity: 1; transform: rotate(var(--a)) translateY(6px) scaleY(.2); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(10px + var(--l))) scaleY(1); } }
-    .tm-dial.fire .tm-ring { stroke: #ff7a1a; animation: tm-fuse .5s ease-in-out infinite alternate; }
-    @keyframes tm-fuse { from { stroke: #f24631; filter: drop-shadow(0 0 3px rgba(255,122,26,.5)); } to { stroke: #ff9a2e; filter: drop-shadow(0 0 9px rgba(255,140,30,.85)); } }
-    .tm-dial.fire .tm-time { color: #e5401f; }
-    .tm-dial.hot { animation: tm-shake .14s linear infinite; }
-    @keyframes tm-shake { 25% { transform: translate(.6px, -.4px); } 75% { transform: translate(-.6px, .4px); } }
-    .tm-dial.hot .tm-spark .core { left: -17px; top: -17px; width: 34px; height: 34px; }
-    .tm-dial.hot .tm-spark i { animation-duration: .35s; }
-    .tm-dial.hot .tm-time { animation: tm-heat .5s ease-in-out infinite alternate; }
-    @keyframes tm-heat { to { text-shadow: 0 0 18px rgba(255,106,31,.6); transform: scale(1.03); } }
-    @media (prefers-reduced-motion: reduce) { .tm-spark .core, .tm-spark i, .tm-dial.fire .tm-ring, .tm-dial.hot, .tm-dial.hot .tm-time { animation: none; } .tm-spark i { display: none; } }
+    .tm-goal { position: absolute; left: 50%; top: 0; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -62%); }
+    .tm-goal svg { width: 30px; height: 30px; }
+    .tm-goal small { margin-top: -2px; padding: 2px 8px; border-radius: 99px; background: #24211d; font-size: 11.5px; font-weight: 800; color: #fff; white-space: nowrap; }
+    .tm-cheer { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%); padding: 7px 14px; border-radius: 99px; background: #fff1ee;
+                font-size: 14px; font-weight: 800; color: #d6382a; white-space: nowrap; animation: tm-cheer-in .4s cubic-bezier(.2,1.4,.4,1); }
+    @keyframes tm-cheer-in { from { opacity: 0; transform: translate(-50%, 8px) scale(.9); } }
+    .tm-dial.fire .tm-for { visibility: hidden; }
+    .tm-dial.fire .tm-ring { stroke: #f24631; animation: tm-beat 1.2s ease-in-out infinite; }
+    .tm-done-form[hidden], .tm-done p[hidden] { display: none !important; }
+    @keyframes tm-beat { 0%, 100% { stroke-width: 14; } 15% { stroke-width: 19; } 30% { stroke-width: 14; } 45% { stroke-width: 17; } }
+    .tm-dial.hot .tm-ring { animation-duration: .8s; }
+    .tm-dial.hot .tm-cheer { background: #f24631; color: #fff; }
+    .tm-dial.last .tm-time { animation: tm-tick 1s ease-out infinite; color: #e5401f; }
+    @keyframes tm-tick { 0% { transform: scale(1.12); } 40% { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) { .tm-dial.fire .tm-ring, .tm-dial.last .tm-time, .tm-cheer { animation: none; } }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
 </head>
@@ -743,7 +739,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
-  <script src="./js/sidebar.js?v=20261202b"></script>
+  <script src="./js/sidebar.js?v=20261202c"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -952,11 +948,8 @@
       if (!st.left) st.left = dur(st.mode);
 
       var R = 2 * Math.PI * 116, ring = $('tmRing');
-      (function () {
-        var h = '<div class="tm-spark" id="tmSpark"><span class="core"></span>';
-        for (var i = 0; i < 22; i++) h += '<i style="--a:' + (i * 16.4) + 'deg;--d:' + ((i * 7) % 11 / 20).toFixed(2) + 's;--l:' + (22 + (i * 13) % 30) + 'px"></i>';
-        $('tmFire').innerHTML = h + '</div>';
-      })();
+      $('tmFire').innerHTML = '<span class="tm-goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4" stroke="#24211d" stroke-width="2" stroke-linecap="round"/><path d="M6 4h12l-3 4 3 4H6" fill="#f24631"/></svg><small>도장까지</small></span><span class="tm-cheer" id="tmCheer"></span>';
+      var CHEER = ['거의 다 왔어요, 조금만 더!', '여기서 멈추면 아까워요', '끝까지 버티면 도장 쾅!', '마지막 스퍼트!'];
       ring.style.strokeDasharray = R;
 
       /* ---------- 시험 고르기 ---------- */
@@ -993,7 +986,11 @@
         var burn = st.mode === 'focus' && st.running && left > 0 && left <= Math.min(5 * 60000, total * 0.2);
         $('tmDial').classList.toggle('fire', burn);
         $('tmDial').classList.toggle('hot', burn && left <= 60000);
-        if (burn) $('tmSpark').style.setProperty('--ang', (Math.min(Math.max(1 - left / total, 0), 1) * 360) + 'deg');
+        $('tmDial').classList.toggle('last', burn && left <= 10000);
+        if (burn) {
+          var sec = Math.ceil(left / 1000), msg = sec <= 10 ? sec + '초만 더!' : sec <= 60 ? '1분만 버티면 도장 쾅!' : CHEER[Math.floor(sec / 20) % CHEER.length];
+          if ($('tmCheer').textContent !== msg) { var c = $('tmCheer'); c.textContent = msg; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }
+        }
         ring.style.strokeDashoffset = R * (1 - Math.min(Math.max(1 - left / total, 0), 1));
         document.querySelectorAll('.tm-modes button').forEach(function (b) {
           b.classList.toggle('on', b.dataset.mode === st.mode); b.setAttribute('aria-selected', b.dataset.mode === st.mode ? 'true' : 'false');
@@ -1094,20 +1091,14 @@
         $('tmDoneStamp').innerHTML = E.stampSvg(-8);
         $('tmDoneTitle').textContent = mins + '분 집중, 해냈어요!';
         $('tmErr').textContent = '';
-        if (ex) {
-          $('tmDoneSub').textContent = '‘' + ex.name + '’에 한 칸 더 가까워졌어요. 이번에 얼마나 했는지 적어 볼까요?';
-          $('tmAmtUnit').textContent = ex.unit; $('tmAmt').value = ''; $('tmDoneForm').hidden = false;
-        } else {
-          $('tmDoneSub').textContent = '오늘 공부 시간에 더해 뒀어요. 물 한 잔 마시고 다시 시작해요';
-          $('tmDoneForm').hidden = true;
-          setTimeout(closeDone, 2600);
-        }
+        $('tmDoneSub').hidden = true; $('tmDoneForm').hidden = true; $('tmErr').hidden = true;
         $('tmDone').hidden = false;
-        if (ex) setTimeout(function () { $('tmAmt').focus(); }, 60);
+        clearTimeout(showDone.t); showDone.t = setTimeout(closeDone, 2600);
       }
       function closeDone() { $('tmDone').hidden = true; if (pref.auto && !st.running) start(); }
       $('tmAmt').addEventListener('input', function () { var v = E.num(this.value); this.value = v ? E.fmt(v) : ''; $('tmErr').textContent = ''; });
       $('tmDoneSkip').addEventListener('click', closeDone);
+      $('tmDone').addEventListener('click', function () { clearTimeout(showDone.t); closeDone(); });
       $('tmDoneForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var v = E.num($('tmAmt').value);

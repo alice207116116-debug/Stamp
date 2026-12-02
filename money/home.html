@@ -594,9 +594,7 @@
     .u-dd-list li svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
     .u-dd-list li[aria-selected="true"] svg { visibility: visible; }
     /* 시험 수에 맞춰 카드 크기 (1개면 꽉, 2개면 반씩, 3개 이상이면 3칸) */
-    .bd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
-    .bd-grid.one { grid-template-columns: 1fr; }
-    .bd-grid.odd > .bd-card:last-child { grid-column: 1 / -1; }
+    .bd-grid { grid-template-columns: 1fr; align-items: start; }
     .bd-card { display: flex; flex-direction: column; }
     .bd-card > .bd-stamp, .bd-card > .bd-done { margin-top: auto; }
     .bd-card > .bd-meta { margin-bottom: 12px; }
@@ -648,7 +646,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
-  <script src="./js/sidebar.js?v=20261202b"></script>
+  <script src="./js/sidebar.js?v=20261202c"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -680,7 +678,6 @@
     <section class="panel bd-addp" id="bdAdd" hidden>
       <div class="panel-head"><h2>시험 추가</h2><button type="button" class="ex-cancel" id="fClose" aria-label="닫기">×</button></div>
       <form class="ex-form" id="exForm" novalidate>
-        <div class="full ex-quick"><span class="ex-quick-head">자주 보는 시험 <a href="./settings.html#type" id="fType"></a></span><div class="ex-chips" id="fChips"></div></div>
         <label class="full">시험 이름<input id="fName" type="text" maxlength="30" placeholder="경영학원론 중간고사"></label>
         <label>시험 날짜<input id="fDate" type="date"></label>
         <label>범위<span class="ex-range"><input id="fTotal" type="text" inputmode="numeric" placeholder="280"><select id="fUnit" aria-label="범위 단위" hidden><option>쪽</option><option>단원</option><option>강</option><option>문제</option><option>회</option></select></span></label>
@@ -884,18 +881,6 @@
       document.addEventListener('click', function (e) { if (!uDd.contains(e.target)) uClose(); });
 
       DP.attach($('fDate'), { future: true, dday: true, quick: [['1주 뒤', 7], ['2주 뒤', 14], ['3주 뒤', 21], ['한 달 뒤', 30]] });
-      var user = E.getUser(), ut = E.typeOf(user.type);
-      $('fType').textContent = ut ? ut.name + ' · 바꾸기' : '내 유형 고르기';
-      E.presets(user.type).forEach(function (p) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.textContent = p[0];
-        b.addEventListener('click', function () {
-          $('fChips').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
-          $('fName').value = p[0]; setUnit(p[1]); $('fTotal').value = fmt(p[2]);
-          $('fErr').textContent = ''; $('fDate').focus();
-        });
-        $('fChips').appendChild(b);
-      });
       $('fCancel').addEventListener('click', function () { openForm(false); });
       $('fClose').addEventListener('click', function () { openForm(false); });
       $('fTotal').addEventListener('input', function () { var v = num(this.value); this.value = v ? fmt(v) : ''; });
@@ -908,7 +893,7 @@
         if (!total) { err.textContent = '범위를 숫자로 적어 주세요'; return $('fTotal').focus(); }
         var ex = { id: 'e' + Date.now(), name: name, date: date, total: total, unit: $('fUnit').value, done: 0, log: {} };
         exams.push(ex); focus = ex.id; save();
-        addForm.reset(); setUnit('쪽'); $('fChips').querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
+        addForm.reset(); setUnit('쪽');
         openForm(false); render();
         var card = $('bd-' + ex.id); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
