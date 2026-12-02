@@ -456,6 +456,90 @@
     .ex-more .ex-actions { margin-top: 0; }
     .ex-more .ex-switch { margin-top: 10px; }
     .ex-more .quick.in-hero { margin-top: 14px; }
+
+    /* ===================== 도장판 홈 ===================== */
+    .bd-home { display: flex; flex-direction: column; gap: 18px; }
+    .bd-top { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; }
+    .bd-date { margin: 0; font-size: 14px; font-weight: 600; color: #999; }
+    .bd-hello h1 { margin: 4px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -1px; color: #141414; }
+    .bd-exams { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .bd-ex-label { margin-right: 4px; font-size: 13px; font-weight: 700; color: #aaa; }
+    .bd-ex { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border: 1px solid #ececec; border-radius: 99px;
+             background: #fff; font: 600 13.5px 'Pretendard', sans-serif; color: #444; cursor: pointer; }
+    .bd-ex span { max-width: 140px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .bd-ex b { font-size: 12px; font-weight: 800; color: #24211d; }
+    .bd-ex.soon b { color: #ec3e29; }
+    .bd-ex:hover { border-color: #cfcfcf; }
+    .bd-ex-add { border-style: dashed; color: #ec3e29; font-weight: 700; }
+    .bd-addp[hidden] { display: none; }
+    .bd-addp .panel-head .ex-cancel { width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 18px; }
+
+    .bd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; align-items: start; }
+    .bd-card { position: relative; padding: 24px 24px 22px; background: #fff; border: 1px solid #ececec; border-radius: 26px; }
+    .bd-card.flash { animation: bd-flash 1s ease; }
+    @keyframes bd-flash { 30% { box-shadow: 0 0 0 4px rgba(242,70,49,.25); } }
+    .bd-head { display: flex; align-items: center; gap: 10px; }
+    .bd-head h2 { margin: 0; overflow: hidden; font-size: 19px; font-weight: 800; letter-spacing: -.5px; color: #141414; white-space: nowrap; text-overflow: ellipsis; }
+    .bd-dd { flex-shrink: 0; padding: 3px 9px; border-radius: 99px; background: #ecebe9; font-size: 12.5px; font-weight: 800; color: #24211d; }
+    .bd-card.is-soon .bd-dd { background: #fdecea; color: #d6382a; }
+    .bd-del { margin-left: auto; flex-shrink: 0; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; font-size: 18px; color: #c4c4c4; cursor: pointer; }
+    .bd-del:hover { background: #f5f5f5; color: #777; }
+    .bd-today { margin: 8px 0 0; font-size: 15px; color: #777; }
+    .bd-today b { font-weight: 800; color: #141414; }
+    .bd-today span { margin-left: 4px; font-size: 13.5px; color: #aaa; }
+
+    .bd-board { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 18px; padding: 16px; border-radius: 20px;
+                background: #faf8f5; box-shadow: inset 0 0 0 1px #f0ece6; }
+    .bd-c { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 50%;
+            border: 1.5px dashed #d9d4cc; background: #fff; }
+    .bd-c b { font-size: 13px; font-weight: 700; color: #b5afa6; font-variant-numeric: tabular-nums; }
+    .bd-c.miss { border-style: solid; border-color: #eee9e2; background: #f4f1ec; }
+    .bd-c.miss b { color: #cdc7bd; }
+    .bd-c.rev { border-color: #c6cad8; }
+    .bd-c.rev b { font-size: 11px; color: #6b7290; }
+    .bd-c.exam { border: 0; background: #f24631; }
+    .bd-c.exam b { font-size: 11px; color: #fff; }
+    .bd-c.got { border: 0; background: none; }
+    .bd-c.got svg { position: absolute; inset: -6%; width: 112%; height: 112%; }
+    .bd-c.today { margin: 0 !important; width: auto !important; height: auto !important; }
+    .bd-c.today:not(.got) { border: 2.5px solid #f24631; background: #fff6f4; animation: bd-pulse 2s ease-in-out infinite; }
+    .bd-c.today:not(.got) b { color: #f24631; font-weight: 800; }
+    @keyframes bd-pulse { 50% { box-shadow: 0 0 0 5px rgba(242,70,49,.12); } }
+    .bd-c.thud svg { animation: bd-thud .45s cubic-bezier(.2,1.6,.4,1); }
+    @keyframes bd-thud { from { transform: scale(1.8) rotate(-12deg); opacity: 0; } }
+
+    .bd-meta { display: flex; justify-content: space-between; margin-top: 12px; font-size: 13px; color: #999; }
+    .bd-meta b { color: #ec3e29; font-weight: 800; }
+    .bd-stamp { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 54px; margin-top: 16px; border: 0; border-radius: 16px;
+                background: #f24631; font: 800 16px 'Pretendard', sans-serif; color: #fff; cursor: pointer; box-shadow: 0 8px 20px -8px rgba(242,70,49,.6); }
+    .bd-stamp:hover { background: #e23b26; }
+    .bd-stamp svg { width: 26px; height: 26px; }
+    .bd-stamp svg circle, .bd-stamp svg path { stroke: #fff; }
+    .bd-part { display: flex; gap: 6px; margin-top: 8px; }
+    .bd-part input { flex: 1; min-width: 0; height: 42px; padding: 0 14px; border: 1.5px solid #ececec; border-radius: 12px; font: 500 14.5px 'Pretendard', sans-serif; outline: 0; }
+    .bd-part input:focus { border-color: #24211d; }
+    .bd-part button { height: 42px; padding: 0 16px; border: 0; border-radius: 12px; background: #f2f2f2; font: 700 14px 'Pretendard', sans-serif; color: #444; cursor: pointer; }
+    .bd-part.shake { animation: bd-shake .3s; }
+    @keyframes bd-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .bd-did { margin: 8px 0 0; font-size: 13px; color: #999; }
+    .bd-done { display: flex; align-items: center; gap: 8px; height: 54px; margin-top: 16px; padding: 0 14px; border-radius: 16px; background: #fff3f0; font-size: 15px; font-weight: 800; color: #d6382a; }
+    .bd-done svg { width: 34px; height: 34px; }
+    .bd-undo { margin-left: auto; border: 0; background: none; font: 600 13px 'Pretendard', sans-serif; color: #b08a84; text-decoration: underline; cursor: pointer; }
+
+    .bd-empty { grid-column: 1 / -1; width: 100%; max-width: 560px; margin: 10px auto 0; padding: 36px 32px; text-align: center; background: #fff; border: 1px solid #ececec; border-radius: 26px; }
+    .bd-empty-board { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; max-width: 320px; margin: 0 auto 22px; }
+    .bd-empty-board i { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed #d9d4cc; }
+    .bd-empty-board i.today { margin: 0; border: 2.5px solid #f24631; }
+    .bd-empty h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.6px; }
+    .bd-empty p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.7; color: #888; }
+    .bd-empty .bd-stamp { max-width: 280px; margin: 20px auto 0; }
+    @media (max-width: 640px) {
+      .bd-grid { grid-template-columns: 1fr; }
+      .bd-hello h1 { font-size: 24px; }
+      .bd-card { padding: 20px 16px 18px; border-radius: 22px; }
+      .bd-board { gap: 6px; padding: 12px; }
+      .bd-c b { font-size: 12px; }
+    }
   </style>
   <link rel="stylesheet" href="./css/sidebar.css?v=20261202">
   <link rel="stylesheet" href="./css/layout.css?v=20261202">
@@ -530,87 +614,34 @@
     })();
   </script>
 
-  <main class="home ex">
-    <!-- 가장 가까운 시험 · 오늘 할 분량 -->
-    <section class="hero up" style="animation-delay:.1s" id="exHero">
-      <svg class="hero-moon" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".07"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#ec3e29" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#ec3e29" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#ec3e29" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
-      <div class="hero-top">
-        <p class="label" id="exName">시험 불러오는 중</p>
-        <span class="hero-dday" id="exDday">D-</span>
+  <main class="home ex bd-home">
+    <!-- 다가오는 시험: 위에 작게 -->
+    <div class="bd-top up">
+      <div class="bd-hello">
+        <p class="bd-date" id="bdDate"></p>
+        <h1 id="bdTitle">오늘 도장판</h1>
       </div>
-      <p class="ex-big"><span id="exToday">0</span><small id="exUnit">쪽</small></p>
-      <p class="hint" id="exHint">남은 날 동안 하루에 이만큼 하면 돼요</p>
-      <div class="ex-prog">
-        <div class="ex-prog-head">
-          <span>오늘 <b id="exDoneToday">0쪽</b> 했어요</span>
-          <span class="left" id="exLeftToday"></span>
+      <div class="bd-exams" id="bdExams" aria-label="다가오는 시험"></div>
+    </div>
+
+    <!-- 시험 추가 -->
+    <section class="panel bd-addp" id="bdAdd" hidden>
+      <div class="panel-head"><h2>시험 추가</h2><button type="button" class="ex-cancel" id="fClose" aria-label="닫기">×</button></div>
+      <form class="ex-form" id="exForm" novalidate>
+        <div class="full ex-quick"><span class="ex-quick-head">자주 보는 시험 <a href="./settings.html#type" id="fType"></a></span><div class="ex-chips" id="fChips"></div></div>
+        <label class="full">시험 이름<input id="fName" type="text" maxlength="30" placeholder="경영학원론 중간고사"></label>
+        <label>시험 날짜<input id="fDate" type="date"></label>
+        <label>범위<span class="ex-range"><input id="fTotal" type="text" inputmode="numeric" placeholder="280"><select id="fUnit" aria-label="범위 단위"><option>쪽</option><option>단원</option><option>강</option><option>문제</option><option>회</option></select></span></label>
+        <div class="ex-form-btns">
+          <span class="err" id="fErr" role="alert"></span>
+          <button type="button" class="ex-cancel" id="fCancel">취소</button>
+          <button type="submit" class="ex-save">추가하기</button>
         </div>
-        <div class="today-bar" role="progressbar" aria-label="오늘 공부한 양"><i id="exTodayFill"></i></div>
-      </div>
-        <!-- 버튼 하나만 크게 -->
-      <button type="button" class="ex-finish ex-finish-big" id="exFinish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>오늘 분량 다 했어요</button>
-      <p class="ex-done-note">오늘 분량을 다 했어요. 내일도 이렇게만 해요!</p>
-      <div class="ex-more" id="exMore">
-        <div class="ex-actions">
-          <span class="ex-today-range" id="exRange"></span>
-        </div>
-        <div class="ex-switch" id="exSwitch" aria-label="다른 시험 보기"></div>
-        <!-- 오늘 공부한 양 적기 -->
-        <form class="quick in-hero" id="exLog" autocomplete="off" novalidate>
-          <div class="q-row">
-            <label class="q-field" for="exAmt">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-              <input id="exAmt" type="text" inputmode="numeric" placeholder="몇 쪽 했어요?" aria-label="오늘 공부한 양">
-              <span class="q-unit" id="exAmtUnit">쪽</span>
-              <span class="q-sep" id="exSep" aria-hidden="true"></span>
-              <select id="exPick" class="ex-pick" aria-label="어떤 시험 공부인지 고르기"></select>
-              <kbd class="q-key" title="N 키를 누르면 바로 적을 수 있어요">N</kbd>
-            </label>
-            <button type="submit" class="q-btn">기록하기</button>
-          </div>
-          <div class="q-cats" id="exQuick">
-            <button type="button" data-q="5">+5</button>
-            <button type="button" data-q="10">+10</button>
-            <button type="button" data-q="rest">남은 만큼</button>
-            <span class="q-msg" id="exMsg">조금만 했으면 숫자로 적어 두세요. 다 채우면 도장이 찍혀요</span>
-          </div>
-        </form>
-      </div>
-      <div class="hero-stamp" id="exStamp" aria-hidden="true"></div>
+      </form>
     </section>
 
-
-    <section class="cols up" id="exCols" style="animation-delay:.45s">
-      <!-- 이번 주 도장판 -->
-      <div class="panel">
-        <div class="panel-head">
-          <h2>이번 주 도장</h2>
-          <span>모은 도장 <b id="exStampCount">0개</b></span>
-        </div>
-        <div class="ex-week" id="exWeek"></div>
-        <p class="ex-week-note" id="exWeekNote"></p>
-      </div>
-
-      <!-- 다가오는 시험 -->
-      <div class="panel">
-        <div class="panel-head">
-          <h2>다가오는 시험</h2>
-          <button type="button" class="ex-add" id="exAddBtn" aria-expanded="false">+ 시험 추가</button>
-        </div>
-        <ul class="ex-list" id="exList"></ul>
-        <form class="ex-form" id="exForm" hidden novalidate>
-          <div class="full ex-quick"><span class="ex-quick-head">자주 보는 시험 <a href="./settings.html#type" id="fType"></a></span><div class="ex-chips" id="fChips"></div></div>
-          <label class="full">시험 이름<input id="fName" type="text" maxlength="30" placeholder="경영학원론 중간고사"></label>
-          <label>시험 날짜<input id="fDate" type="date"></label>
-          <label>범위<span class="ex-range"><input id="fTotal" type="text" inputmode="numeric" placeholder="280"><select id="fUnit" aria-label="범위 단위"><option>쪽</option><option>단원</option><option>강</option><option>문제</option><option>회</option></select></span></label>
-          <div class="ex-form-btns">
-            <span class="err" id="fErr" role="alert"></span>
-            <button type="button" class="ex-cancel" id="fCancel">취소</button>
-            <button type="submit" class="ex-save">추가하기</button>
-          </div>
-        </form>
-      </div>
-    </section>
+    <!-- 시험마다 도장판 -->
+    <div class="bd-grid" id="bdGrid"></div>
   </main>
 
   <!-- 시험 계획 (이 브라우저에 저장) -->
@@ -619,234 +650,151 @@
   <script>
     (function () {
       var E = window.EX;
-      var DAY = E.DAY, WD = E.WD, today = E.today, addDays = E.addDays, ymd = E.ymd, parse = E.parse, left = E.left,
-          num = E.num, fmt = E.fmt, monday = E.monday, goal = E.goal, stampSvg = E.stampSvg;
+      var WD = E.WD, today = E.today, addDays = E.addDays, ymd = E.ymd, parse = E.parse, left = E.left,
+          num = E.num, fmt = E.fmt, goal = E.goal, stampSvg = E.stampSvg;
       var $ = function (id) { return document.getElementById(id); };
-      var exams = E.load(), focus = E.getFocus();
+      var exams = E.load(), focus = E.getFocus(), undo = {};
       function save() { E.save(exams, focus); }
-      function upcoming() { return E.upcoming(exams); }
-      function cur() { return E.cur(exams, focus); }
-      function stampedOn(k) { return E.stampedOn(exams, k); }
+      function byId(id) { return exams.filter(function (z) { return z.id === id; })[0]; }
+      function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+      function dd(L) { return L === 0 ? 'D-DAY' : 'D-' + L; }
 
-      function renderHero() {
-        var ex = cur();
-        $('exHero').classList.toggle('done', false);
-        $('exFinish').hidden = !ex;
-        $('exRange').textContent = '';
-        if (!ex) {
-          $('exName').textContent = '다가오는 시험이 없어요';
-          $('exDday').textContent = '시험 추가';
-          $('exToday').textContent = '0'; $('exUnit').textContent = '';
-          $('exHint').textContent = '아래 ‘다가오는 시험’에서 첫 시험을 추가해 보세요';
-          $('exDoneToday').textContent = '0'; $('exLeftToday').textContent = '';
-          $('exTodayFill').style.width = '0';
-          return;
-        }
-        var L = left(ex), g = goal(ex), r = ex.log[ymd(today())], did = r ? r.a : 0, remain = Math.max(ex.total - ex.done, 0);
-        $('exName').textContent = ex.name;
-        $('exDday').textContent = L === 0 ? '오늘 시험' : '시험 D-' + L;
-        $('exToday').textContent = fmt(g);
-        $('exUnit').textContent = ex.unit;
-        $('exHint').textContent = remain === 0 ? '범위를 다 끝냈어요. 복습하면서 시험을 기다려요'
-          : (L <= 1 ? '오늘 이만큼 하면 범위를 다 끝내요'
-          : '시험까지 ' + L + '일' + (E.studyDays(ex) < L ? ' · 전날은 복습일' : '') + ' · 지금까지 ' + fmt(ex.done) + '/' + fmt(ex.total) + ex.unit);
-        $('exDoneToday').textContent = fmt(did) + ex.unit;
-        $('exLeftToday').textContent = (g === 0 || did >= g) ? '오늘 도장 완료!' : fmt(g - did) + ex.unit + ' 남았어요';
-        $('exTodayFill').style.width = (g > 0 ? Math.min(did / g * 100, 100) : 100) + '%';
-        document.querySelector('.ex-prog').classList.toggle('done', g === 0 || did >= g);
-        $('exHero').classList.toggle('done', g > 0 && did >= g);
-        $('exFinish').hidden = g === 0 || did >= g;
-        /* 오늘 범위 (계획표와 같은 계산) */
-        var p = E.schedule(ex)[0], rg = $('exRange');
-        if (p && p.kind === 'study' && p.amount) {
-          rg.innerHTML = '오늘 범위 <b></b>';
-          rg.querySelector('b').textContent = (p.from === p.to ? fmt(p.from) : fmt(p.from) + '~' + fmt(p.to)) + ex.unit;
-        } else if (p && p.kind === 'review') rg.textContent = '오늘은 복습일이에요';
-        $('exAmtUnit').textContent = ex.unit;
-        $('exAmt').placeholder = '몇 ' + ex.unit + ' 했어요?';
-      }
-
-      function renderPick() {
-        var u = upcoming(), ex = cur(), sel = $('exPick'), box = $('exSwitch');
-        sel.innerHTML = ''; sel.hidden = $('exSep').hidden = true;   /* 예전 선택 상자는 숨겨 둬요 */
-        box.innerHTML = '';
-        u.filter(function (e) { return !ex || e.id !== ex.id; }).forEach(function (e) {
-          var b = document.createElement('button'), L = left(e);
-          b.type = 'button'; b.title = e.name + '(으)로 바꾸기';
-          b.innerHTML = '<span></span><small>' + (L === 0 ? 'D-DAY' : 'D-' + L) + '</small>';
-          b.firstChild.textContent = e.name;
-          b.addEventListener('click', function () { focus = e.id; save(); render(); });
-          box.appendChild(b);
-        });
-        if (box.children.length) box.insertAdjacentHTML('afterbegin', '<span class="ex-switch-label">다른 시험</span>');
-      }
-
-      function renderWeek() {
-        var t = today(), mon = monday(t), h = '', cnt = 0;
-        for (var i = 0; i < 7; i++) {
-          var d = addDays(mon, i), k = ymd(d), st = stampedOn(k), isT = +d === +t;
-          if (st) cnt++;
-          h += '<div class="ex-day' + (isT ? ' on' : '') + '">' +
-                 '<div class="ex-slot' + (isT ? ' today' : '') + (st ? ' stamped' : '') + (d > t ? ' later' : '') + '" data-k="' + k + '">' +
-                   (st ? stampSvg(((i * 37) % 21) - 10) : '') + '</div>' +
-                 '<span>' + WD[d.getDay()] + '</span></div>';
-        }
-        $('exWeek').innerHTML = h;
-        $('exStampCount').textContent = cnt + '개';
-        var streak = E.streak(exams);
-        $('exWeekNote').textContent = streak ? streak + '일 연속으로 도장을 모으고 있어요' : '오늘 분량을 채우면 첫 도장이 찍혀요';
-      }
-
-      function renderInsight() {
-        var ex = cur(), box = $('exInsight');
-        if (!box) return;   /* 오늘의 한 줄은 뺐어요 */
-        box.classList.remove('warn');
-        if (!ex) {
-          $('exInTitle').textContent = '시험을 추가하면 하루 분량을 계산해 드려요';
-          $('exInSub').textContent = '시험 날짜와 범위만 있으면 돼요';
-          return;
-        }
-        var t = today(), r = ex.log[ymd(t)], g = goal(ex), y = ex.log[ymd(addDays(t, -1))];
-        var rest = Math.max(ex.total - ex.done, 0);
-        if (g > 0 && r && r.a >= g) {
-          $('exInTitle').textContent = '오늘 도장 쾅! 잘했어요';
-          var nx = E.schedule(ex)[1];
-          $('exInSub').textContent = !rest ? '범위를 다 끝냈어요. 이제 복습만 남았어요' : (nx && nx.kind === 'study' ? '내일은 ' + fmt(nx.amount) + ex.unit + '만 하면 돼요' : '내일은 복습하면서 시험을 준비해요');
-        } else if (y && y.g > 0 && y.a < y.g) {
-          box.classList.add('warn');
-          $('exInTitle').textContent = '어제 ' + fmt(y.g - y.a) + ex.unit + ' 밀렸어요';
-          $('exInSub').textContent = '남은 날에 나눠서 오늘 분량을 ' + fmt(g) + ex.unit + '로 다시 잡았어요';
-        } else {
-          $('exInTitle').textContent = left(ex) <= 3 ? '시험이 코앞이에요. 마지막 스퍼트!' : '오늘 분량만 채우면 계획대로예요';
-          $('exInSub').textContent = '공부한 만큼 위에 적고 ‘도장 찍기’를 눌러 주세요';
-        }
-      }
-
-      function renderList() {
-        var u = upcoming(), ex = cur(), ul = $('exList');
-        ul.innerHTML = '';
-        if (!u.length) { ul.innerHTML = '<li class="ex-empty">아직 시험이 없어요</li>'; return; }
+      /* 위: 날짜 · 다가오는 시험 (작게) */
+      function renderTop() {
+        var t = today(), u = E.upcoming(exams), doneN = 0;
+        u.forEach(function (e) { var g = goal(e), r = e.log[ymd(t)]; if (g === 0 || (r && r.a >= g)) doneN++; });
+        $('bdDate').textContent = (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + WD[t.getDay()] + '요일';
+        $('bdTitle').textContent = !u.length ? '첫 도장판을 만들어 볼까요?'
+          : doneN === u.length ? '오늘 도장 다 모았어요!' : '오늘 도장 ' + doneN + ' / ' + u.length;
+        var h = '<span class="bd-ex-label">다가오는 시험</span>';
         u.forEach(function (e) {
-          var L = left(e), d = parse(e.date), pct = e.total ? Math.min(e.done / e.total * 100, 100) : 0;
-          var li = document.createElement('li');
-          li.dataset.id = e.id;
-          if (ex && e.id === ex.id) li.className = 'on';
-          li.innerHTML =
-            '<div class="ex-info"><span class="ex-nm"></span>' +
-              '<span class="ex-meta">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ') · ' + fmt(e.done) + '/' + fmt(e.total) + e.unit + '</span>' +
-              '<div class="ex-mini"><i style="width:' + pct + '%"></i></div></div>' +
-            '<span class="ex-dd' + (L <= 7 ? ' soon' : '') + '">' + (L === 0 ? 'D-DAY' : 'D-' + L) + '</span>' +
-            '<button type="button" class="ex-del" aria-label="시험 지우기">×</button>';
-          li.querySelector('.ex-nm').textContent = e.name;
-          ul.appendChild(li);
+          var L = left(e), d = parse(e.date);
+          h += '<button type="button" class="bd-ex' + (L <= 7 ? ' soon' : '') + '" data-go="' + e.id + '" title="' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일">' +
+               '<span>' + esc(e.name) + '</span><b>' + dd(L) + '</b></button>';
         });
+        h += '<button type="button" class="bd-ex bd-ex-add" id="exAddBtn" aria-expanded="false">+ 시험 추가</button>';
+        $('bdExams').innerHTML = h;
       }
 
-      function render() { renderHero(); renderPick(); renderWeek(); renderInsight(); renderList(); if (window.SB_refresh) SB_refresh(); }
-
-      var msg = $('exMsg'), DEFAULT_MSG = msg.textContent;
-      function say(text, type) { msg.textContent = text; msg.className = 'q-msg' + (type ? ' ' + type : ''); }
-
-      /* 시험 고르기 (목록 · 선택 상자) / 지우기 */
-      $('exList').addEventListener('click', function (e) {
-        var li = e.target.closest('li[data-id]'); if (!li) return;
-        var id = li.dataset.id;
-        if (e.target.closest('.ex-del')) {
-          var x = exams.filter(function (z) { return z.id === id; })[0];
-          if (!confirm('‘' + x.name + '’ 시험을 지울까요? 공부 기록도 함께 지워져요')) return;
-          exams = exams.filter(function (z) { return z.id !== id; });
-          if (focus === id) focus = null;
-          save(); render(); return;
+      /* 시험 하나의 도장판 */
+      function board(ex) {
+        var t = today(), tk = ymd(t), L = left(ex), g = goal(ex), r = ex.log[tk], did = r ? r.a : 0;
+        var plan = E.schedule(ex), byDay = {};
+        plan.forEach(function (p) { byDay[ymd(p.date)] = p; });
+        /* 시작: 기록이 있는 가장 이른 날 (없으면 오늘) */
+        var start = t;
+        Object.keys(ex.log).forEach(function (k) { var d = parse(k); if (d < start) start = d; });
+        var end = parse(ex.date), n = Math.round((end - start) / E.DAY) + 1, cells = '', got = 0;
+        for (var i = 0; i < n; i++) {
+          var d = addDays(start, i), k = ymd(d), lg = ex.log[k], p = byDay[k], cls = 'bd-c', inner = '', tip = (d.getMonth() + 1) + '/' + d.getDate();
+          var stamped = lg && lg.g > 0 && lg.a >= lg.g;
+          if (stamped) { got++; cls += ' got'; inner = stampSvg(((i * 37) % 25) - 12); tip += ' 도장'; }
+          else if (+d === +end) { cls += ' exam'; inner = '<b>시험</b>'; tip += ' 시험 날'; }
+          else if (d < t) { cls += ' miss'; inner = '<b>' + d.getDate() + '</b>'; tip += ' 지나간 날'; }
+          else if (p && p.kind === 'review') { cls += ' rev'; inner = '<b>복습</b>'; tip += ' 복습일'; }
+          else { inner = '<b>' + d.getDate() + '</b>'; if (p && p.amount) tip += ' · ' + fmt(p.amount) + ex.unit; }
+          if (+d === +t) cls += ' today';
+          cells += '<span class="' + cls + '" title="' + tip + '">' + inner + '</span>';
         }
-        focus = id; save(); render();
-      });
-      $('exPick').addEventListener('change', function () { focus = this.value; save(); render(); });
+        var p0 = plan[0], todayTxt, doneToday = g > 0 && did >= g, rest = Math.max(ex.total - ex.done, 0);
+        if (L === 0) todayTxt = '오늘이 시험 날이에요. 화이팅!';
+        else if (!rest && !doneToday) todayTxt = '범위를 다 끝냈어요. 복습하며 기다려요';
+        else if (p0 && p0.kind === 'review') todayTxt = '오늘은 전체 복습하는 날';
+        else if (p0 && p0.amount) todayTxt = '<b>' + (p0.from === p0.to ? fmt(p0.from) : fmt(p0.from) + '~' + fmt(p0.to)) + ex.unit + '</b> <span>' + fmt(p0.amount) + ex.unit + '</span>';
+        else todayTxt = '오늘은 쉬어 가는 날';
+        var pct = ex.total ? Math.min(Math.round(ex.done / ex.total * 100), 100) : 0;
+        var act = '';
+        if (doneToday) {
+          act = '<div class="bd-done">' + stampSvg(-8) + '<span>오늘 도장 받았어요</span>' + (undo[ex.id] ? '<button type="button" class="bd-undo" data-undo="' + ex.id + '">되돌리기</button>' : '') + '</div>';
+        } else if (g > 0) {
+          act = '<button type="button" class="bd-stamp" data-stamp="' + ex.id + '">' + stampSvg(0) + '오늘 분량 끝, 도장 찍기</button>' +
+                '<form class="bd-part" data-part="' + ex.id + '" novalidate><input type="text" inputmode="numeric" placeholder="조금만 했으면 몇 ' + ex.unit + '?" aria-label="' + esc(ex.name) + ' 오늘 공부한 양"><button type="submit">적기</button></form>' +
+                (did ? '<p class="bd-did">오늘 ' + fmt(did) + ' / ' + fmt(g) + ex.unit + ' 했어요</p>' : '');
+        }
+        return '<section class="bd-card up' + (doneToday ? ' is-done' : '') + (L <= 7 ? ' is-soon' : '') + '" id="bd-' + ex.id + '">' +
+          '<div class="bd-head"><h2>' + esc(ex.name) + '</h2><span class="bd-dd">' + dd(L) + '</span>' +
+          '<button type="button" class="bd-del" data-del="' + ex.id + '" aria-label="' + esc(ex.name) + ' 지우기" title="시험 지우기">×</button></div>' +
+          '<p class="bd-today">오늘 ' + todayTxt + '</p>' +
+          '<div class="bd-board" aria-label="도장판: ' + got + '개 모음">' + cells + '</div>' +
+          '<div class="bd-meta"><span>도장 <b>' + got + '</b>개</span><span>' + fmt(ex.done) + ' / ' + fmt(ex.total) + ex.unit + ' · ' + pct + '%</span></div>' +
+          act + '</section>';
+      }
 
-      /* 오늘 공부한 양 적기 → 분량을 채우면 도장 */
-      var amt = $('exAmt'), form = $('exLog'), last = null;
-      $('exStamp').innerHTML = E.stampSvg(0) + '<span>오늘 완료</span>';
-      amt.addEventListener('input', function () {
-        var v = num(amt.value); amt.value = v ? fmt(v) : '';
-        if (msg.classList.contains('err')) say(DEFAULT_MSG);
-      });
-      /* 공부한 양을 기록하고, 오늘 분량을 막 채웠으면 도장 쾅 */
+      function renderGrid() {
+        var u = E.upcoming(exams), grid = $('bdGrid');
+        if (!u.length) {
+          grid.innerHTML = '<section class="bd-empty up"><div class="bd-empty-board">' + Array(14).join('<i></i>') + '<i class="today"></i></div>' +
+            '<h2>시험을 넣으면 도장판이 생겨요</h2><p>시험 날짜와 범위만 적으면 하루 분량을 나눠 드려요.<br>매일 분량을 끝내고 도장을 찍어 판을 채워 보세요.</p>' +
+            '<button type="button" class="bd-stamp" id="bdFirst">+ 첫 시험 추가하기</button></section>';
+          return;
+        }
+        grid.innerHTML = u.map(board).join('');
+      }
+
+      function render() { renderTop(); renderGrid(); if (window.SB_refresh) SB_refresh(); }
+
+      /* 공부한 양 기록: 오늘 분량을 막 채우면 도장 쾅 */
       function addStudy(ex, v) {
-        var k = ymd(today()), g = goal(ex);
-        var r = ex.log[k] || (ex.log[k] = { a: 0, g: g });
+        var k = ymd(today()), g = goal(ex), r = ex.log[k] || (ex.log[k] = { a: 0, g: g });
         var wasDone = g > 0 && r.a >= g;
-        last = { id: ex.id, k: k, v: v, done: ex.done, a: r.a, g: r.g };
-        r.g = g; r.a += v;
-        ex.done = Math.min(ex.done + v, ex.total);
-        save(); amt.value = ''; render();
-
-        msg.className = 'q-msg ok'; msg.innerHTML = '';
+        undo[ex.id] = { k: k, done: ex.done, a: r.a, g: r.g };
+        r.g = g; r.a += v; ex.done = Math.min(ex.done + v, ex.total);
+        focus = ex.id; save(); render();
         if (!wasDone && g > 0 && r.a >= g) {
-          var slot = document.querySelector('.ex-slot[data-k="' + k + '"]');
-          if (slot) slot.classList.add('thud');
-          var st = $('exStamp'); st.classList.remove('thud'); void st.offsetWidth; st.classList.add('thud');
-          msg.appendChild(document.createTextNode('도장 쾅! 오늘 분량을 다 했어요 · '));
-        } else {
-          msg.appendChild(document.createTextNode(ex.name + '에 ' + fmt(v) + ex.unit + ' 적었어요 · '));
+          var c = document.querySelector('#bd-' + ex.id + ' .bd-c.today');
+          if (c) c.classList.add('thud');
         }
-        var u = document.createElement('button');
-        u.type = 'button'; u.className = 'q-undo'; u.textContent = '되돌리기';
-        msg.appendChild(u);
       }
 
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var ex = cur();
-        if (!ex) { say('먼저 시험을 추가해 주세요', 'err'); return; }
-        var v = num(amt.value);
-        if (!v) {
-          say('얼마나 했는지 숫자로 적거나 아래 버튼을 눌러 주세요', 'err');
-          form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
-          amt.focus(); return;
-        }
-        if (v > 10000) { say('숫자가 너무 커요. 다시 확인해 주세요', 'err'); amt.focus(); return; }
-        addStudy(ex, v);
-        amt.focus();
-      });
-
-      /* 한 번에 끝내기: 오늘 남은 분량만큼 기록 */
-      $('exFinish').addEventListener('click', function () {
-        var ex = cur(); if (!ex) return;
-        var r = ex.log[ymd(today())], rest = goal(ex) - (r ? r.a : 0);
-        if (rest > 0) addStudy(ex, rest);
-      });
-
-      /* 빠른 입력: +5 · +10 · 남은 만큼 */
-      $('exQuick').addEventListener('click', function (e) {
-        var b = e.target.closest('button[data-q]'); if (!b) return;
-        var ex = cur(); if (!ex) return;
-        var r = ex.log[ymd(today())], rest = Math.max(goal(ex) - (r ? r.a : 0), 0);
-        var v = b.dataset.q === 'rest' ? rest : num(amt.value) + num(b.dataset.q);
-        amt.value = v ? fmt(v) : '';
-        if (msg.classList.contains('err')) say(DEFAULT_MSG);
-        amt.focus();
-      });
-
-      /* 되돌리기 */
-      msg.addEventListener('click', function (e) {
-        if (!e.target.closest('.q-undo') || !last) return;
-        var ex = exams.filter(function (z) { return z.id === last.id; })[0];
-        if (ex) {
-          ex.done = last.done;
-          if (last.a) ex.log[last.k] = { a: last.a, g: last.g }; else delete ex.log[last.k];
+      document.addEventListener('click', function (e) {
+        var b;
+        if ((b = e.target.closest('[data-stamp]'))) {
+          var ex = byId(b.dataset.stamp); if (!ex) return;
+          var r = ex.log[ymd(today())], rest = goal(ex) - (r ? r.a : 0);
+          if (rest > 0) addStudy(ex, rest);
+        } else if ((b = e.target.closest('[data-undo]'))) {
+          var x = byId(b.dataset.undo), u = undo[b.dataset.undo]; if (!x || !u) return;
+          x.done = u.done;
+          if (u.a) x.log[u.k] = { a: u.a, g: u.g }; else delete x.log[u.k];
+          delete undo[x.id]; save(); render();
+        } else if ((b = e.target.closest('[data-del]'))) {
+          var y = byId(b.dataset.del); if (!y) return;
+          if (!confirm('‘' + y.name + '’ 시험을 지울까요? 도장판과 공부 기록도 함께 지워져요')) return;
+          exams = exams.filter(function (z) { return z.id !== y.id; });
+          if (focus === y.id) focus = null;
           save(); render();
+        } else if ((b = e.target.closest('[data-go]'))) {
+          var card = $('bd-' + b.dataset.go);
+          if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); }
+        } else if (e.target.closest('#exAddBtn, #bdFirst')) {
+          openForm($('bdAdd').hidden);
         }
-        last = null;
-        say('방금 기록을 지웠어요');
+      });
+      document.addEventListener('submit', function (e) {
+        var f = e.target.closest('[data-part]'); if (!f) return;
+        e.preventDefault();
+        var ex = byId(f.dataset.part), inp = f.querySelector('input'), v = num(inp.value);
+        if (!ex) return;
+        if (!v || v > 10000) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); inp.focus(); return; }
+        addStudy(ex, v);
+      });
+      document.addEventListener('input', function (e) {
+        if (!e.target.closest('[data-part] input')) return;
+        var v = num(e.target.value); e.target.value = v ? fmt(v) : '';
       });
 
       /* 시험 추가 */
-      var addBtn = $('exAddBtn'), addForm = $('exForm');
+      var addForm = $('exForm');
       function openForm(v) {
-        addForm.hidden = !v; addBtn.setAttribute('aria-expanded', v ? 'true' : 'false');
+        $('bdAdd').hidden = !v;
+        var ab = $('exAddBtn'); if (ab) ab.setAttribute('aria-expanded', v ? 'true' : 'false');
         $('fErr').textContent = '';
-        if (v) { if (!$('fDate').value) $('fDate').value = ymd(addDays(today(), 14)); $('fName').focus(); }
+        if (v) {
+          if (!$('fDate').value) $('fDate').value = ymd(addDays(today(), 14));
+          $('bdAdd').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(function () { $('fName').focus(); }, 200);
+        }
       }
-      /* 내 유형에 맞는 시험 바로 고르기 */
       var user = E.getUser(), ut = E.typeOf(user.type);
       $('fType').textContent = ut ? ut.name + ' · 바꾸기' : '내 유형 고르기';
       E.presets(user.type).forEach(function (p) {
@@ -859,20 +807,8 @@
         });
         $('fChips').appendChild(b);
       });
-      addBtn.addEventListener('click', function () { openForm(addForm.hidden); });
-      function setMore() {}   /* 더 보기 없이 항상 보여요 */
-
-      /* 사이드바의 '시험 추가' (home.html#add) */
-      function fromHash() {
-        if (location.hash !== '#add') return;
-        setMore(true);
-        openForm(true);
-        addForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        history.replaceState(null, '', location.pathname);
-      }
-      window.addEventListener('hashchange', fromHash);
-      setTimeout(fromHash, 50);
-      $('fCancel').addEventListener('click', function () { openForm(false); addBtn.focus(); });
+      $('fCancel').addEventListener('click', function () { openForm(false); });
+      $('fClose').addEventListener('click', function () { openForm(false); });
       $('fTotal').addEventListener('input', function () { var v = num(this.value); this.value = v ? fmt(v) : ''; });
       addForm.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -883,24 +819,22 @@
         if (!total) { err.textContent = '범위를 숫자로 적어 주세요'; return $('fTotal').focus(); }
         var ex = { id: 'e' + Date.now(), name: name, date: date, total: total, unit: $('fUnit').value, done: 0, log: {} };
         exams.push(ex); focus = ex.id; save();
-        addForm.reset(); openForm(false); render();
-        say('‘' + name + '’ 시험을 추가했어요', 'ok');
+        addForm.reset(); $('fChips').querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
+        openForm(false); render();
+        var card = $('bd-' + ex.id); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
 
-      /* N 키 = 바로 적기 · ESC = 그만두기 */
-      document.addEventListener('keydown', function (e) {
-        if (e.key !== 'n' && e.key !== 'N' && e.key !== 'ㅜ') return;
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
-        var t = e.target;
-        if (t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
-        if (document.querySelector('.mi-modal:not([hidden]), .ft-modal:not([hidden]), .sch:not([hidden])')) return;
-        e.preventDefault();
-        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        amt.focus();
-      });
-      form.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.activeElement.blur(); });
+      /* 사이드바의 '시험 추가' (home.html#add) */
+      function fromHash() {
+        if (location.hash !== '#add') return;
+        openForm(true);
+        history.replaceState(null, '', location.pathname);
+      }
+      window.addEventListener('hashchange', fromHash);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('bdAdd').hidden) openForm(false); });
 
       render();
+      setTimeout(fromHash, 50);
     })();
   </script>
 
