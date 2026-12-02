@@ -105,8 +105,8 @@
     });
     return best;
   }
-  function stampSvg(rot) {
-    return '<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(' + rot + ' 24 24)" filter="url(#ink)" opacity=".95">' +
+  function stampSvg() {   /* 도장은 어디서나 같은 모양 · 같은 각도 */
+    return '<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95">' +
       '<circle cx="24" cy="24" r="20.5" fill="none" stroke="#ec3e29" stroke-width="2.6"/>' +
       '<circle cx="24" cy="24" r="16.8" fill="none" stroke="#ec3e29" stroke-width="1"/>' +
       '<path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#ec3e29" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';

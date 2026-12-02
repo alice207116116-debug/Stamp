@@ -475,75 +475,155 @@
     .bd-addp .panel-head .ex-cancel { width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 18px; }
 
 
-    /* ===================== 꾹 눌러 찍기 홈 ===================== */
+    /* ===================== 오늘 할 일 (플래너 + 달성률 링) ===================== */
     .bd-ex.on { border-color: #141414; background: #141414; color: #fff; }
     .bd-ex.on b { color: #fff; }
-    .bd-ex .ck { width: 16px; height: 16px; margin-left: -2px; }
-    .ps-card { position: relative; display: flex; flex-direction: column; align-items: center; padding: 34px 28px 30px; background: #fff; border: 1px solid #ececec; border-radius: 30px; text-align: center; }
-    .ps-label { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #777; }
-    .ps-label .bd-dd { font-size: 12.5px; }
-    .ps-task { margin: 10px 0 0; font-size: 34px; font-weight: 800; letter-spacing: -1.2px; color: #141414; line-height: 1.25; }
-    .ps-task small { display: block; margin-top: 4px; font-size: 16px; font-weight: 600; letter-spacing: -.3px; color: #999; }
-    .ps-slot { position: relative; width: 260px; height: 260px; margin-top: 26px; border: 0; border-radius: 50%; background: none; cursor: pointer;
-               -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
-    .ps-slot:focus-visible { outline: 3px solid #24211d; outline-offset: 6px; }
-    .ps-slot .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-    .ps-slot .ring .bg { fill: #fff8f6; stroke: #f5c8bf; stroke-width: 3; stroke-dasharray: 9 8; }
-    .ps-slot .ring .fg { fill: none; stroke: #f24631; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 754; stroke-dashoffset: 754; }
-    .ps-slot.hold .ring .fg { transition: stroke-dashoffset .9s linear; stroke-dashoffset: 0; }
-    .ps-slot .ink { position: absolute; inset: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: 50%; transition: transform .15s ease; }
-    .ps-slot.hold .ink { transform: scale(.94); }
-    .ps-slot .ink svg.hand { width: 54px; height: 54px; fill: none; stroke: #f24631; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .ps-slot .ink b { font-size: 21px; font-weight: 800; color: #e23b26; letter-spacing: -.5px; }
-    .ps-slot .ink span { font-size: 13.5px; color: #b9a8a3; }
-    .ps-slot:hover .ring .bg { stroke: #f24631; }
-    .ps-done { position: relative; width: 260px; height: 260px; margin-top: 26px; }
-    .ps-done svg { width: 100%; height: 100%; }
-    .ps-done.thud svg { animation: ps-thud .5s cubic-bezier(.2,1.5,.4,1); }
-    @keyframes ps-thud { 0% { transform: scale(2.2) rotate(-18deg); opacity: 0; } 60% { opacity: 1; } }
-    .ps-done.thud::after { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: ps-wave .6s ease-out .2s both; box-shadow: 0 0 0 0 rgba(242,70,49,.35); }
-    @keyframes ps-wave { to { box-shadow: 0 0 0 40px rgba(242,70,49,0); } }
-    .ps-msg { margin: 18px 0 0; font-size: 18px; font-weight: 800; color: #141414; }
-    .ps-sub { margin: 6px 0 0; font-size: 14.5px; color: #999; }
-    .ps-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
-    .ps-btn { height: 44px; padding: 0 20px; border: 0; border-radius: 14px; background: #f24631; font: 800 15px 'Pretendard', sans-serif; color: #fff; cursor: pointer; }
-    .ps-btn.ghost { background: #f3f3f3; color: #555; }
-    .ps-part { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; width: 100%; max-width: 360px; margin-top: 22px; }
+    .bd-ex .ck { display: inline-flex; width: 18px; height: 18px; margin-left: -3px; }
+    .bd-ex .ck svg { width: 100%; height: 100%; }
+    .td-wrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .td-ring-card, .td-list-card { background: #fff; border: 1px solid #ececec; border-radius: 28px; }
+    .td-ring-card { position: sticky; top: 24px; display: flex; flex-direction: column; align-items: center; padding: 30px 24px 24px; text-align: center; }
+    .td-ring { position: relative; width: 200px; height: 200px; }
+    .td-ring svg.r { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .td-ring .bg { fill: none; stroke: #f3f0ec; stroke-width: 16; }
+    .td-ring .fg { fill: none; stroke: #f24631; stroke-width: 16; stroke-linecap: round; transition: stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1); }
+    .td-ring .mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .td-ring .mid b { font-size: 44px; font-weight: 800; letter-spacing: -1.5px; color: #141414; line-height: 1; font-variant-numeric: tabular-nums; }
+    .td-ring .mid b small { font-size: 22px; }
+    .td-ring .mid span { margin-top: 6px; font-size: 13.5px; font-weight: 600; color: #999; }
+    .td-ring .big { position: absolute; inset: -6px; }
+    .td-ring .big svg { width: 100%; height: 100%; }
+    .td-ring.thud .big svg { animation: td-thud .5s cubic-bezier(.2,1.5,.4,1); }
+    @keyframes td-thud { 0% { transform: scale(2) rotate(-18deg); opacity: 0; } 60% { opacity: 1; } }
+    .td-ring-msg { margin: 18px 0 0; font-size: 18px; font-weight: 800; letter-spacing: -.4px; color: #141414; }
+    .td-ring-sub { margin: 4px 0 0; font-size: 13.5px; color: #999; }
+    .td-week { display: flex; justify-content: space-between; width: 100%; margin-top: 22px; padding-top: 18px; border-top: 1px solid #f2f2f2; }
+    .td-week div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .td-week i { position: relative; display: block; width: 28px; height: 28px; max-width: none; margin: 0; border-radius: 50%; border: 1.5px dashed #e0dad2; }
+    .td-week i.got { border: 0; }
+    .td-week i.got svg { position: absolute; inset: -4px; width: 36px; height: 36px; }
+    .td-week i.today { border: 2px solid #f24631; }
+    .td-week span { font-size: 11.5px; color: #aaa; }
+    .td-week .t span { color: #f24631; font-weight: 800; }
+
+    .td-list-card { display: flex; flex-direction: column; padding: 22px 22px 18px; }
+    .td-wrap { align-items: stretch !important; }
+    .td-ring-card { position: static !important; }
+    .td-foot { display: flex; align-items: center; gap: 14px; margin-top: auto; padding: 16px 16px 4px; border-top: 1px solid #f2f2f2; }
+    .td-row:last-of-type { margin-bottom: 14px; }
+    .td-foot-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .td-foot-t b { font-size: 15px; font-weight: 800; color: #141414; }
+    .td-foot-t small { margin-top: 2px; font-size: 13px; color: #999; }
+    .td-go { flex-shrink: 0; display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border-radius: 14px; background: #f24631; font-size: 15px; font-weight: 800; color: #fff; text-decoration: none; }
+    .td-go:hover { background: #e23b26; }
+    .td-go.ghost { background: #f2f2f2; color: #444; }
+    .td-list-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px 12px; }
+    .td-list-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.5px; }
+    .td-list-head span { font-size: 13px; color: #aaa; }
+    .td-row { border-radius: 18px; transition: background .15s; }
+    .td-row + .td-row { margin-top: 6px; }
+    .td-row.open { background: #faf9f7; }
+    .td-main { display: flex; align-items: center; gap: 14px; padding: 14px 14px 14px 10px; }
+    .td-bar { flex-shrink: 0; width: 5px; height: 42px; border-radius: 5px; }
+    .td-check { position: relative; flex-shrink: 0; width: 34px; height: 34px; border: 2px solid #d9d5cf; border-radius: 11px; background: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
+    .td-check:hover { border-color: #f24631; }
+    .td-check svg { position: absolute; inset: -9px; width: 48px; height: 48px; }
+    .td-row.done .td-check { border-color: transparent; background: none; }
+    .td-row.done .td-check.thud svg { animation: td-thud .45s cubic-bezier(.2,1.5,.4,1); }
+    .td-row.rest .td-check { border-style: dashed; cursor: default; }
+    .td-txt { flex: 1; min-width: 0; cursor: pointer; }
+    .td-txt b { display: block; overflow: hidden; font-size: 16.5px; font-weight: 800; letter-spacing: -.3px; color: #141414; white-space: nowrap; text-overflow: ellipsis; }
+    .td-txt span { display: block; margin-top: 2px; font-size: 13.5px; color: #888; }
+    .td-txt span em { font-style: normal; font-weight: 700; color: #555; }
+    .td-row.done .td-txt b { color: #aaa; text-decoration: line-through; text-decoration-color: #d0cbc4; }
+    .td-mini { width: 90px; flex-shrink: 0; }
+    .td-mini i { display: block; height: 6px; border-radius: 6px; background: #f0eee9; overflow: hidden; }
+    .td-mini i em { display: block; height: 100%; border-radius: 6px; }
+    .td-mini small { display: block; margin-top: 4px; font-size: 11.5px; color: #aaa; text-align: right; }
+    .td-dd { flex-shrink: 0; min-width: 48px; padding: 4px 8px; border-radius: 99px; background: #ecebe9; font-size: 12px; font-weight: 800; color: #24211d; text-align: center; }
+    .td-dd.soon { background: #fdecea; color: #d6382a; }
+    .td-more { flex-shrink: 0; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: #bbb; cursor: pointer; }
+    .td-more svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+    .td-row.open .td-more svg { transform: rotate(180deg); }
+    .td-more:hover { background: #f3f3f3; color: #555; }
+    .td-panel { display: none; padding: 0 16px 16px 63px; }
+    .td-row.open .td-panel { display: block; }
+    .td-panel .ps-part { max-width: 420px; margin-top: 0; }
+    .td-panel-foot { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+    .td-panel-foot button { border: 0; background: none; padding: 0; font: 600 12.5px 'Pretendard', sans-serif; color: #aaa; cursor: pointer; }
+    .td-panel-foot button:hover { color: #555; text-decoration: underline; }
+    .td-panel-foot .del:hover { color: #c9483b; }
+    .td-panel-foot a { font-size: 12.5px; font-weight: 600; color: #aaa; text-decoration: none; }
+    .td-panel-foot a:hover { color: #555; text-decoration: underline; }
+    .td-done-note { margin: 0; font-size: 14px; color: #888; }
+    .td-done-note b { color: #d6382a; }
+
+    .ps-part { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; width: 100%; }
     .ps-where { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
     .ps-where > span:first-child { font-size: 13.5px; font-weight: 700; color: #555; }
-    .ps-in { display: flex; align-items: center; height: 48px; padding: 0 14px; border: 1.5px solid #ececec; border-radius: 12px; background: #fff; }
+    .ps-in { display: flex; align-items: center; height: 48px; padding: 0 14px; border: 1.5px solid #e6e6e6; border-radius: 12px; background: #fff; }
     .ps-in:focus-within { border-color: #24211d; }
-    .ps-in input { flex: 1; min-width: 0; height: 100%; padding: 0 !important; border: 0 !important; font: 700 18px 'Pretendard', sans-serif !important; text-align: left !important; outline: 0; }
+    .ps-in input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; font: 700 18px 'Pretendard', sans-serif; outline: 0; background: none; }
     .ps-in em { flex-shrink: 0; font-size: 14px; font-style: normal; font-weight: 600; color: #999; }
-    .ps-part > button { height: 48px !important; }
+    .ps-part > button { height: 48px; padding: 0 18px; border: 0; border-radius: 12px; background: #141414; font: 700 14.5px 'Pretendard', sans-serif; color: #fff; cursor: pointer; }
     .ps-hint { width: 100%; margin: 4px 0 0; font-size: 13px; color: #999; text-align: left; }
     .ps-hint b { color: #e23b26; font-weight: 800; }
     .ps-hint.err { color: #c9483b; }
-    .ps-part input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1.5px solid #ececec; border-radius: 12px; font: 500 15px 'Pretendard', sans-serif; outline: 0; text-align: center; }
-    .ps-part input:focus { border-color: #24211d; }
-    .ps-part button { height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #f2f2f2; font: 700 14px 'Pretendard', sans-serif; color: #444; cursor: pointer; }
     .ps-part.shake { animation: bd-shake .3s; }
     @keyframes bd-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-    .ps-prog { width: 100%; max-width: 340px; margin-top: 12px; }
-    .ps-prog .bar { height: 8px; border-radius: 8px; background: #f2f2f2; overflow: hidden; }
-    .ps-prog .bar i { display: block; height: 100%; border-radius: 8px; background: #f24631; }
-    .ps-prog p { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: 12.5px; color: #aaa; }
-    .ps-week { display: flex; justify-content: center; gap: 10px; width: 100%; margin-top: 28px; padding-top: 22px; border-top: 1px solid #f2f2f2; }
-    .ps-week div { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-    .ps-week i { position: relative; display: block; width: 36px; height: 36px; border-radius: 50%; border: 1.5px dashed #e0dad2; }
-    .ps-week i.got { border: 0; }
-    .ps-week i.got svg { position: absolute; inset: -4px; width: 44px; height: 44px; }
-    .ps-week i.today { width: 36px; max-width: none; margin: 0; border: 2px solid #f24631; }
-    .ps-week span { font-size: 12px; color: #aaa; }
-    .ps-week .td span { color: #f24631; font-weight: 800; }
-    .ps-del { margin-top: 18px; border: 0; background: none; font: 600 12.5px 'Pretendard', sans-serif; color: #c4c4c4; cursor: pointer; }
-    .ps-del:hover { color: #c9483b; text-decoration: underline; }
-    .ps-empty .bd-empty-board { margin-bottom: 18px; }
+
+    /* 주간 계획표 */
+    .wp-card { grid-column: 1 / -1; padding: 22px 22px 20px; background: #fff; border: 1px solid #ececec; border-radius: 28px; }
+    .wp-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 0 4px 16px; }
+    .wp-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.5px; }
+    .wp-range { font-size: 13px; color: #aaa; }
+    .wp-nav { display: inline-flex; gap: 4px; }
+    .wp-nav button { min-width: 30px; height: 30px; padding: 0 8px; border: 1px solid #ececec; border-radius: 9px; background: #fff; font: 700 14px 'Pretendard', sans-serif; color: #555; cursor: pointer; }
+    .wp-nav button:disabled { opacity: .35; cursor: default; }
+    .wp-nav .wp-now { font-size: 12.5px; }
+    .wp-all { margin-left: auto; font-size: 13.5px; font-weight: 700; color: #777; text-decoration: none; }
+    .wp-all:hover { color: #141414; }
+    .wp-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+    .wp-day { display: flex; flex-direction: column; min-height: 168px; padding: 10px 8px; border-radius: 16px; background: #f6f5f3; }
+    .wp-day.today { width: auto; max-width: none; margin-top: 0; background: #fff6f4; box-shadow: inset 0 0 0 2px #f24631; }
+    .wp-day.past { opacity: .75; }
+    .wp-dh { display: flex; align-items: baseline; gap: 5px; padding: 0 4px 8px; }
+    .wp-dh span { font-size: 12.5px; font-weight: 700; color: #999; }
+    .wp-dh b { font-size: 17px; font-weight: 800; color: #141414; }
+    .wp-dh em { margin-left: auto; font-size: 11.5px; font-style: normal; font-weight: 800; color: #f24631; }
+    .wp-day ul { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0; list-style: none; }
+    .wp-it { position: relative; display: flex; flex-direction: column; padding: 7px 8px 7px 11px; border-radius: 10px; background: #fff; overflow: hidden; box-shadow: 0 1px 0 rgba(36,33,29,.05); }
+    .wp-it::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
+    .wp-it .nm { overflow: hidden; font-size: 11.5px; color: #999; white-space: nowrap; text-overflow: ellipsis; }
+    .wp-it b { font-size: 14px; font-weight: 800; color: #222; }
+    .wp-it.rev b { color: #8c857b; }
+    .wp-it.exam { background: #f24631; } .wp-it.exam .nm, .wp-it.exam b { color: #fff; } .wp-it.exam::before { background: #fff; opacity: .5; }
+    .wp-it.got b { color: #bbb; text-decoration: line-through; }
+    .wp-it svg { position: absolute; right: 2px; top: 50%; width: 30px; height: 30px; margin-top: -15px; }
+    .wp-none { padding: 8px 4px; font-size: 12px; color: #c4c4c4; }
+    @media (max-width: 900px) {
+      .wp-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 148px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+      .wp-day { scroll-snap-align: start; }
+    }
+    .td-empty { grid-column: 1 / -1; max-width: 560px; width: 100%; margin: 10px auto 0; padding: 36px 32px; background: #fff; border: 1px solid #ececec; border-radius: 26px; text-align: center; }
+    .td-empty h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.6px; }
+    .td-empty p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.7; color: #888; }
+    .td-empty .rows { display: flex; flex-direction: column; gap: 6px; max-width: 300px; margin: 0 auto 22px; }
+    .td-empty .rows i { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 12px; background: #faf9f7; }
+    .td-empty .rows i::before { content: ""; width: 18px; height: 18px; border: 2px solid #ddd; border-radius: 6px; }
+    .td-empty .rows i::after { content: ""; flex: 1; height: 8px; border-radius: 8px; background: #eee; }
+    .td-empty button { height: 50px; margin-top: 20px; padding: 0 26px; border: 0; border-radius: 15px; background: #f24631; font: 800 15.5px 'Pretendard', sans-serif; color: #fff; cursor: pointer; }
+    @media (max-width: 900px) {
+      .td-wrap { grid-template-columns: 1fr; }
+      .td-ring-card { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px 20px; text-align: left; padding: 22px; }
+      .td-ring { width: 120px; height: 120px; } .td-ring .mid b { font-size: 28px; } .td-ring .mid span { font-size: 12px; }
+      .td-ring-text { flex: 1; min-width: 160px; } .td-ring-msg { margin-top: 0; }
+    }
     @media (max-width: 640px) {
-      .ps-card { padding: 26px 16px 24px; border-radius: 24px; }
-      .ps-task { font-size: 26px; }
-      .ps-slot, .ps-done { width: 220px; height: 220px; }
-      .ps-week { gap: 6px; } .ps-week i, .ps-week i.today { width: 30px; height: 30px; } .ps-week i.got svg { width: 38px; height: 38px; }
+      .td-list-card { padding: 16px 10px 10px; border-radius: 22px; }
+      .td-main { gap: 10px; padding: 12px 8px 12px 6px; }
+      .td-mini { display: none; }
+      .td-panel { padding: 0 10px 14px 10px; }
     }
   </style>
   <link rel="stylesheet" href="./css/sidebar.css?v=20261202">
@@ -645,13 +725,13 @@
       </form>
     </section>
 
-    <!-- 꾹 눌러 찍기 -->
-    <section class="ps-card up" id="psCard"></section>
+    <!-- 오늘 달성률 + 할 일 체크리스트 -->
+    <div class="td-wrap up" id="tdWrap"></div>
   </main>
 
   <!-- 시험 계획 (이 브라우저에 저장) -->
   <script src="./js/api.js?v=20261202"></script>
-  <script src="./js/exams.js?v=20261202"></script>
+  <script src="./js/exams.js?v=20261202e"></script>
   <script>
     (function () {
       var E = window.EX;
@@ -678,98 +758,124 @@
         $('bdDate').textContent = (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + WD[t.getDay()] + '요일';
         $('bdTitle').textContent = !u.length ? '첫 시험을 넣어 볼까요?'
           : doneN === u.length ? '오늘 도장 다 모았어요!' : '오늘 도장 ' + doneN + ' / ' + u.length;
-        var h = '<span class="bd-ex-label">다가오는 시험</span>';
+        var h = '';
         u.forEach(function (e) {
           var L = left(e), d = parse(e.date);
-          h += '<button type="button" class="bd-ex' + (L <= 7 ? ' soon' : '') + (cur && e.id === cur.id ? ' on' : '') + '" data-go="' + e.id + '" aria-pressed="' + (cur && e.id === cur.id) + '" title="' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일">' +
-               (doneToday(e) ? CK : '') + '<span>' + esc(e.name) + '</span><b>' + dd(L) + '</b></button>';
+          h += '<button type="button" class="bd-ex' + (L <= 7 ? ' soon' : '') + '" data-go="' + e.id + '" title="' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일">' +
+               (doneToday(e) ? '<span class="ck">' + stampSvg() + '</span>' : '') + '<b>' + dd(L) + '</b><span>' + esc(e.name) + '</span></button>';
         });
         h += '<button type="button" class="bd-ex bd-ex-add" id="exAddBtn" aria-expanded="false">+ 시험 추가</button>';
         $('bdExams').innerHTML = h;
       }
 
-      /* 가운데: 오늘 할 일 + 큰 도장 자리 */
-      var justStamped = false;
+      /* 시험마다 색 (플래너처럼) */
+      var COLORS = ['#f24631', '#24211d', '#f59a8a', '#8c857b', '#c22f1e', '#cdc6bc'];
+      function colorOf(ex) { var u = E.upcoming(exams), i = u.indexOf(ex); return COLORS[(i < 0 ? 0 : i) % COLORS.length]; }
+      var openId = null, justId = null, ringThud = false;
+      var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+      function rowHtml(ex) {
+        var t = today(), L = left(ex), g = goal(ex), r = ex.log[ymd(t)], did = r ? r.a : 0, p0 = E.schedule(ex)[0];
+        var done = g > 0 && did >= g, rest = g === 0, col = colorOf(ex), title, sub;
+        if (L === 0) { title = ex.name; sub = '오늘 시험 날이에요. 화이팅!'; }
+        else if (p0 && p0.kind === 'review') { title = ex.name; sub = '오늘은 <em>전체 복습</em>하는 날'; }
+        else if (rest) { title = ex.name; sub = '범위를 다 끝냈어요 · 복습하며 기다려요'; }
+        else { title = ex.name; sub = '<em>' + (p0.from === p0.to ? fmt(p0.from) : fmt(p0.from) + '~' + fmt(p0.to)) + ex.unit + '</em> · ' + fmt(g) + ex.unit + (did && !done ? ' 중 ' + fmt(did) + ex.unit + ' 했어요' : ''); }
+        if (done) sub = '오늘 <em>' + fmt(did) + ex.unit + '</em> 완료 · 도장 받았어요';
+        var pct = ex.total ? Math.min(Math.round(ex.done / ex.total * 100), 100) : 0;
+        var check = rest
+          ? '<span class="td-check" aria-hidden="true"></span>'
+          : '<button type="button" class="td-check' + (justId === ex.id ? ' thud' : '') + '" data-check="' + ex.id + '" aria-pressed="' + done + '" aria-label="' + esc(ex.name) + (done ? ' 오늘 완료 취소' : ' 오늘 분량 다 했어요') + '">' + (done ? stampSvg(-10) : '') + '</button>';
+        var panel = '';
+        if (done) {
+          panel = '<p class="td-done-note">오늘 <b>' + fmt(did) + ex.unit + '</b> 해서 도장을 받았어요. 지금 ' + fmt(ex.done) + ex.unit + '까지 왔어요.</p>';
+        } else if (!rest) {
+          panel = '<form class="ps-part" data-part="' + ex.id + '" novalidate><label class="ps-where"><span>조금만 했으면, 어디까지 했어요?</span>' +
+                  '<span class="ps-in"><input type="text" inputmode="numeric" placeholder="' + fmt(Math.min(ex.done + 1, ex.total)) + '" aria-label="몇 ' + ex.unit + '까지 했는지 번호 적기"><em>' + ex.unit + '까지</em></span></label>' +
+                  '<button type="submit">적기</button><p class="ps-hint" aria-live="polite">' + (did ? '지금 ' + fmt(ex.done) + ex.unit + '까지 했어요' : '마지막으로 본 ' + ex.unit + ' 번호만 적으면 남은 양을 계산해 드려요') + '</p></form>';
+        }
+        panel += '<div class="td-panel-foot">' + (undo[ex.id] ? '<button type="button" data-undo="' + ex.id + '">방금 기록 되돌리기</button>' : '') +
+                 '<a href="./plan.html">전체 계획 보기</a><button type="button" class="del" data-del="' + ex.id + '">이 시험 지우기</button></div>';
+        return '<div class="td-row' + (done ? ' done' : '') + (rest ? ' rest' : '') + (openId === ex.id ? ' open' : '') + '" id="td-' + ex.id + '">' +
+          '<div class="td-main"><span class="td-bar" style="background:' + col + '"></span>' + check +
+          '<div class="td-txt" data-open="' + ex.id + '"><b>' + esc(title) + '</b><span>' + sub + '</span></div>' +
+          '<div class="td-mini" title="전체 진도 ' + pct + '%"><i><em style="width:' + pct + '%;background:' + col + '"></em></i><small>' + pct + '%</small></div>' +
+          '<span class="td-dd' + (L <= 7 ? ' soon' : '') + '">' + dd(L) + '</span>' +
+          '<button type="button" class="td-more" data-open="' + ex.id + '" aria-expanded="' + (openId === ex.id) + '" aria-label="' + esc(ex.name) + ' 자세히">' + CHEV + '</button></div>' +
+          '<div class="td-panel">' + panel + '</div></div>';
+      }
+
+      /* 아래: 주간 계획표 (요일 × 시험) */
+      var weekOff = 0;
+      function weekPlan(u) {
+        var t = today(), mon = addDays(E.monday(t), weekOff * 7), plans = {};
+        u.forEach(function (e) { var m = {}; E.schedule(e).forEach(function (p) { m[ymd(p.date)] = p; }); plans[e.id] = m; });
+        var sun = addDays(mon, 6);
+        var title = weekOff === 0 ? '이번 주 계획' : weekOff === 1 ? '다음 주 계획' : weekOff + '주 뒤 계획';
+        var h = '<section class="wp-card"><div class="wp-head"><h2>' + title + '</h2><span class="wp-range">' + (mon.getMonth() + 1) + '.' + mon.getDate() + ' ~ ' + (sun.getMonth() + 1) + '.' + sun.getDate() + '</span>' +
+                '<span class="wp-nav"><button type="button" data-wk="-1" aria-label="이전 주"' + (weekOff <= 0 ? ' disabled' : '') + '>‹</button>' +
+                (weekOff ? '<button type="button" data-wk="0" class="wp-now">이번 주</button>' : '') +
+                '<button type="button" data-wk="1" aria-label="다음 주"' + (weekOff >= 6 ? ' disabled' : '') + '>›</button></span>' +
+                '<a href="./plan.html" class="wp-all">전체 계획표 →</a></div><div class="wp-grid">';
+        for (var i = 0; i < 7; i++) {
+          var d = addDays(mon, i), k = ymd(d), isT = +d === +t, past = d < t, items = '', sum = 0;
+          u.forEach(function (e) {
+            var col = colorOf(e), p = plans[e.id][k], lg = e.log[k], txt = '', cls = 'wp-it';
+            if (past) {
+              if (lg && lg.a > 0) { txt = fmt(lg.a) + e.unit; if (lg.g > 0 && lg.a >= lg.g) cls += ' got'; } else return;
+            } else if (ymd(parse(e.date)) === k) { txt = '시험 날'; cls += ' exam'; }
+            else if (!p) return;
+            else if (p.kind === 'review') { txt = '전체 복습'; cls += ' rev'; }
+            else if (p.amount) { txt = fmt(p.amount) + e.unit; sum++; if (isT && lg && lg.g > 0 && lg.a >= lg.g) cls += ' got'; }
+            else return;
+            items += '<li class="' + cls + '" style="--c:' + col + '"><span class="nm">' + esc(e.name) + '</span><b>' + txt + '</b>' + (cls.indexOf('got') > -1 ? stampSvg(-10) : '') + '</li>';
+          });
+          h += '<div class="wp-day' + (isT ? ' today' : '') + (past ? ' past' : '') + '"><div class="wp-dh"><span>' + WD[d.getDay()] + '</span><b>' + d.getDate() + '</b>' + (isT ? '<em>오늘</em>' : '') + '</div>' +
+               '<ul>' + (items || '<li class="wp-none">' + (past ? '기록 없음' : '쉬는 날') + '</li>') + '</ul></div>';
+        }
+        return h + '</div></section>';
+      }
+
+      /* 오늘 할 일 아래: 남은 양 · 타이머로 시작 */
+      function footHtml(u) {
+        var t = ymd(today()), left2 = [], n = 0;
+        u.forEach(function (e) { var g = goal(e), r = e.log[t], did = r ? r.a : 0; if (g > did) { left2.push(fmt(g - did) + e.unit); n++; } });
+        var mins = n * 50;
+        return '<div class="td-foot">' + (n
+          ? '<span class="td-foot-t"><b>남은 할 일 ' + n + '개</b><small>' + left2.join(' · ') + ' · 집중 50분씩 하면 약 ' + E.hm(mins) + '</small></span><a href="./timer.html" class="td-go">▶ 타이머로 시작</a>'
+          : '<span class="td-foot-t"><b>오늘 할 일을 다 끝냈어요</b><small>내일 할 양은 아래 계획표에서 미리 볼 수 있어요</small></span><a href="./plan.html" class="td-go ghost">전체 계획표</a>') + '</div>';
+      }
+
       function renderCard() {
-        var card = $('psCard'), ex = sel();
-        if (!ex) {
-          card.className = 'ps-card ps-empty up';
-          card.innerHTML = '<div class="bd-empty-board">' + Array(14).join('<i></i>') + '<i class="today"></i></div>' +
-            '<h2 class="ps-task" style="font-size:24px">시험을 넣으면 오늘 할 일이 생겨요</h2>' +
-            '<p class="ps-sub">시험 날짜와 범위만 적으면 하루 분량을 나눠 드려요.<br>다 하면 여기서 도장을 꾹 눌러 찍어요.</p>' +
-            '<div class="ps-actions"><button type="button" class="ps-btn" id="bdFirst">+ 첫 시험 추가하기</button></div>';
+        var box = $('tdWrap'), u = E.upcoming(exams);
+        if (!u.length) {
+          box.innerHTML = '<section class="td-empty"><div class="rows"><i></i><i></i><i></i></div><h2>시험을 넣으면 오늘 할 일이 생겨요</h2>' +
+            '<p>시험 날짜와 범위만 적으면 하루 분량을 나눠 드려요.<br>다 하면 체크! 도장이 찍혀요.</p><button type="button" id="bdFirst">+ 첫 시험 추가하기</button></section>';
           return;
         }
-        card.className = 'ps-card up';
-        var t = today(), L = left(ex), g = goal(ex), r = ex.log[ymd(t)], did = r ? r.a : 0, p0 = E.schedule(ex)[0];
-        var rest = Math.max(ex.total - ex.done, 0), done = doneToday(ex);
-        var task, sub;
-        if (L === 0) { task = '오늘이 시험 날이에요'; sub = '지금까지 한 만큼 믿고 다녀와요. 화이팅!'; }
-        else if (!rest && g === 0) { task = '범위를 다 끝냈어요'; sub = '시험까지 복습하며 기다려요'; }
-        else if (p0 && p0.kind === 'review') { task = '오늘은 전체 복습'; sub = '틀린 부분 위주로 다시 봐요'; }
-        else if (p0 && p0.amount) { task = (p0.from === p0.to ? fmt(p0.from) : fmt(p0.from) + '~' + fmt(p0.to)) + ex.unit; sub = '오늘 ' + fmt(p0.amount) + ex.unit + ' · 다 하면 도장을 꾹 눌러 주세요'; }
-        else { task = '오늘은 쉬어 가는 날'; sub = '내일 다시 만나요'; }
-        if (done && p0 && p0.amount) sub = '오늘 ' + fmt(g) + ex.unit + ' 다 했어요';
-        var pct = ex.total ? Math.min(Math.round(ex.done / ex.total * 100), 100) : 0;
-        var h = '<span class="ps-label">' + esc(ex.name) + ' <span class="bd-dd">' + dd(L) + '</span></span>' +
-                '<p class="ps-task">' + task + '<small>' + sub + '</small></p>';
-        if (done && g > 0) {
-          h += '<div class="ps-done' + (justStamped ? ' thud' : '') + '">' + stampSvg(-12) + '</div>' +
-               '<p class="ps-msg">도장 쾅! 오늘 몫 끝</p>';
-          var next = E.upcoming(exams).filter(function (e) { return e.id !== ex.id && !doneToday(e); })[0];
-          h += '<div class="ps-actions">' + (next ? '<button type="button" class="ps-btn" data-go="' + next.id + '">다음: ' + esc(next.name) + '</button>' : '') +
-               (undo[ex.id] ? '<button type="button" class="ps-btn ghost" data-undo="' + ex.id + '">되돌리기</button>' : '') + '</div>';
-        } else if (g > 0) {
-          h += '<button type="button" class="ps-slot" id="psSlot" aria-label="오늘 분량을 다 했으면 길게 눌러 도장 찍기">' +
-                 '<svg class="ring" viewBox="0 0 260 260" aria-hidden="true"><circle class="bg" cx="130" cy="130" r="120"/><circle class="fg" cx="130" cy="130" r="120"/></svg>' +
-                 '<span class="ink"><svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5"/><path d="M12 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M15 10V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 13.6a1.6 1.6 0 0 1 2.5-2l2 2.4V9a1.5 1.5 0 0 1 3 0"/></svg>' +
-                 '<b>꾹 눌러 찍기</b><span>다 했으면 1초 꾹</span></span></button>' +
-               '<form class="ps-part" data-part="' + ex.id + '" novalidate><label class="ps-where"><span>어디까지 했어요?</span>' +
-                 '<span class="ps-in"><input type="text" inputmode="numeric" placeholder="' + fmt(Math.min(ex.done + 1, ex.total)) + '" aria-label="몇 ' + ex.unit + '까지 했는지 번호 적기"><em>' + ex.unit + '까지</em></span></label>' +
-                 '<button type="submit">적기</button><p class="ps-hint" aria-live="polite">' + (did ? '지금 ' + fmt(ex.done) + ex.unit + '까지 했어요' : '책에서 마지막으로 본 ' + ex.unit + ' 번호만 적으면 돼요') + '</p></form>' +
-               '<div class="ps-prog"><div class="bar"><i style="width:' + (g ? Math.min(did / g * 100, 100) : 0) + '%"></i></div><p><span>오늘 ' + fmt(did) + ' / ' + fmt(g) + ex.unit + '</span><span>전체 ' + pct + '%</span></p></div>';
-        }
-        /* 이번 주 이 시험 도장 */
+        var t = today(), doneN = 0, tasks = 0;
+        u.forEach(function (e) { var g = goal(e); if (g > 0) { tasks++; var r = e.log[ymd(t)]; if (r && r.a >= g) doneN++; } });
+        var pct = tasks ? Math.round(doneN / tasks * 100) : 100, C = 2 * Math.PI * 88, all = doneN === tasks;
+        var ring = all
+          ? '<div class="td-ring' + (ringThud ? ' thud' : '') + '"><div class="big">' + stampSvg(-12) + '</div></div>'
+          : '<div class="td-ring"><svg class="r" viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="88"/><circle class="fg" cx="100" cy="100" r="88" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - pct / 100)) + '"/></svg>' +
+            '<div class="mid"><b>' + pct + '<small>%</small></b><span>' + doneN + ' / ' + tasks + ' 완료</span></div></div>';
         var mon = E.monday(t), wk = '';
         for (var i = 0; i < 7; i++) {
-          var d = addDays(mon, i), k = ymd(d), lg = ex.log[k], got = lg && lg.g > 0 && lg.a >= lg.g, isT = +d === +t;
-          wk += '<div class="' + (isT ? 'td' : '') + '"><i class="' + (got ? 'got' : '') + (isT && !got ? ' today' : '') + '">' + (got ? stampSvg(((i * 37) % 25) - 12) : '') + '</i><span>' + WD[d.getDay()] + '</span></div>';
+          var d = addDays(mon, i), k = ymd(d), got = E.stampedOn(exams, k), isT = +d === +t;
+          wk += '<div class="' + (isT ? 't' : '') + '"><i class="' + (got ? 'got' : '') + (isT && !got ? ' today' : '') + '">' + (got ? stampSvg(((i * 37) % 25) - 12) : '') + '</i><span>' + WD[d.getDay()] + '</span></div>';
         }
-        h += '<div class="ps-week" aria-label="이번 주 도장">' + wk + '</div>' +
-             '<button type="button" class="ps-del" data-del="' + ex.id + '">이 시험 지우기</button>';
-        card.innerHTML = h;
-        justStamped = false;
-        bindHold();
+        var msg = all ? '오늘 할 일 끝! 도장 쾅' : doneN ? '좋아요, ' + (tasks - doneN) + '개 남았어요' : '오늘 할 일 ' + tasks + '개';
+        var sub = all ? '내일도 이렇게만 해요' : '다 끝낸 시험은 왼쪽 칸을 체크해요';
+        box.innerHTML =
+          '<aside class="td-ring-card">' + ring + '<div class="td-ring-text"><p class="td-ring-msg">' + msg + '</p><p class="td-ring-sub">' + sub + '</p></div>' +
+            '<div class="td-week" aria-label="이번 주 도장">' + wk + '</div></aside>' +
+          '<section class="td-list-card"><div class="td-list-head"><h2>오늘 할 일</h2><span>시험 날짜가 가까운 순서</span></div>' + u.map(rowHtml).join('') + footHtml(u) + '</section>' +
+          weekPlan(u);
+        justId = null; ringThud = false;
       }
 
       function render() { renderTop(); renderCard(); if (window.SB_refresh) SB_refresh(); }
-
-      /* 꾹 누르기: 0.9초 동안 누르고 있으면 찍혀요 */
-      function bindHold() {
-        var slot = $('psSlot'); if (!slot) return;
-        var timer = null;
-        function start(e) {
-          if (e.type === 'keydown') { if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat) return; e.preventDefault(); }
-          if (timer) return;
-          slot.classList.add('hold');
-          timer = setTimeout(function () { timer = null; stampNow(); }, 900);
-        }
-        function stop(e) {
-          if (e && e.type === 'keyup' && e.key !== 'Enter' && e.key !== ' ') return;
-          if (!timer) return;
-          clearTimeout(timer); timer = null; slot.classList.remove('hold');
-        }
-        slot.addEventListener('pointerdown', start);
-        slot.addEventListener('keydown', start);
-        ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach(function (ev) { slot.addEventListener(ev, stop); });
-        slot.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-      }
-      function stampNow() {
-        var ex = sel(); if (!ex) return;
-        var r = ex.log[ymd(today())], rest = goal(ex) - (r ? r.a : 0);
-        if (rest > 0) addStudy(ex, rest);
-        if (navigator.vibrate) navigator.vibrate(40);
-      }
 
       /* 공부한 양 기록 */
       function addStudy(ex, v) {
@@ -778,7 +884,10 @@
         undo[ex.id] = { k: k, done: ex.done, a: r.a, g: r.g };
         r.g = g; r.a += v; ex.done = Math.min(ex.done + v, ex.total);
         focus = ex.id; save();
-        justStamped = !wasDone && g > 0 && r.a >= g;
+        if (!wasDone && g > 0 && r.a >= g) {
+          justId = ex.id;
+          ringThud = E.upcoming(exams).every(function (e) { var gg = goal(e), rr = e.log[k]; return gg === 0 || (rr && rr.a >= gg); });
+        }
         render();
       }
 
@@ -795,8 +904,21 @@
           exams = exams.filter(function (z) { return z.id !== y.id; });
           if (focus === y.id) focus = null;
           save(); render();
+        } else if ((b = e.target.closest('[data-wk]'))) {
+          weekOff = b.dataset.wk === '0' ? 0 : Math.max(0, Math.min(6, weekOff + +b.dataset.wk)); render();
+        } else if ((b = e.target.closest('[data-check]'))) {
+          var c = byId(b.dataset.check); if (!c) return;
+          var rk = c.log[ymd(today())], gg = goal(c), had = rk ? rk.a : 0;
+          if (gg > 0 && had >= gg) {   /* 이미 체크 → 오늘 한 것 취소 */
+            if (!confirm('‘' + c.name + '’ 오늘 기록(' + fmt(had) + c.unit + ')을 지울까요?')) return;
+            c.done = Math.max(c.done - had, 0); delete c.log[ymd(today())]; delete undo[c.id]; save(); render();
+          } else if (gg - had > 0) addStudy(c, gg - had);
+        } else if ((b = e.target.closest('[data-open]'))) {
+          openId = openId === b.dataset.open ? null : b.dataset.open; render();
+          if (openId) { var inp = document.querySelector('#td-' + openId + ' .ps-in input'); if (inp) inp.focus({ preventScroll: true }); }
         } else if ((b = e.target.closest('[data-go]'))) {
-          focus = b.dataset.go; save(); render();
+          openId = b.dataset.go; render();
+          var row = $('td-' + b.dataset.go); if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else if (e.target.closest('#exAddBtn, #bdFirst')) {
           openForm($('bdAdd').hidden);
         }
