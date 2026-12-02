@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <title>홈 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -449,7 +450,7 @@
     </div>
     <nav class="nav-menu">
       <a href="./home.html">홈</a>
-      <a href="./dashboard.html">대시보드</a>
+      <a href="./timer.html">타이머</a>
       <a href="./plan.html">계획표</a>
       <a href="./settings.html">설정</a>
     </nav>
@@ -999,7 +1000,7 @@
                      '<div class="noti-txt"><small>' + n.k + ' · ' + TIMES[idx] + '</small><p>' + n.t + '</p></div>' +
                    '</li>';
           }).join('') + '</ul>' +
-          '<a class="noti-all" href="./dashboard.html">전체 알림 보기</a>';
+          '<a class="noti-all" href="./settings.html#notify">알림 설정</a>';
         noti.querySelector('.noti-read').addEventListener('click', function () {
           noti.querySelectorAll('li.new').forEach(function (li) { li.classList.remove('new'); });
           var dot = bell.querySelector('.dot');

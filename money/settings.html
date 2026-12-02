@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <title>설정 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -458,7 +459,24 @@
                      font: inherit; font-size: 16px; font-weight: 700; color: #141414; }
     .st-name input:focus { border-color: var(--main-fill); }
     .st-btn-sm { height: 40px; padding: 0 14px; font-size: 14px; }
-    .st-mail { font-size: 13px; color: #999; }
+    .st-me { display: flex; flex-direction: column; gap: 16px; }
+    .st-me-head { display: flex; align-items: center; gap: 14px; }
+    .st-me-head .st-avatar { grid-row: auto; flex-shrink: 0; }
+    .st-me-name { display: block; font-size: 18px; font-weight: 800; color: #141414; }
+    .st-me-head small { display: block; margin-top: 2px; font-size: 13px; color: #999; }
+    .st-me-form { display: flex; flex-direction: column; gap: 10px; }
+    .st-me-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 700; color: #777; }
+    .st-me-form input { height: 42px; padding: 0 12px; border: 1.5px solid #e6e6e6; border-radius: 12px; outline: 0;
+                        font: inherit; font-size: 15px; font-weight: 500; color: #141414; }
+    .st-me-form input:focus { border-color: var(--main-fill); }
+    .st-me-btns { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    .st-stats-label { margin-top: 20px; }
+    .st-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .st-stat { padding: 14px 14px 12px; border-radius: 14px; background: #fafafa; }
+    .st-stat small { display: block; font-size: 12.5px; color: #888; }
+    .st-stat b { display: block; margin-top: 4px; font-size: 20px; font-weight: 800; letter-spacing: -.5px; color: #141414; }
+    .st-stat b em { margin-left: 2px; font-size: 13px; font-style: normal; font-weight: 600; color: #888; }
+    .st-stat.hot b { color: var(--main-dark); }
     .st-label { font-size: 14px; font-weight: 700; color: #333; }
     .st-label small { margin-left: 6px; font-size: 12.5px; font-weight: 500; color: #999; }
     .st-typebox .st-types { margin-top: 10px; gap: 8px; }
@@ -488,6 +506,7 @@
       .st-grid { grid-template-columns: 1fr; gap: 0; }
     }
     @media (max-width: 640px) {
+      .st-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .st-typebox .st-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .st-help-foot { flex-direction: column; align-items: flex-start; }
       .st-links .st-danger-link { margin-left: 0; }
@@ -508,7 +527,7 @@
     </div>
     <nav class="nav-menu">
       <a href="./home.html">홈</a>
-      <a href="./dashboard.html">대시보드</a>
+      <a href="./timer.html">타이머</a>
       <a href="./plan.html">계획표</a>
       <a href="./settings.html">설정</a>
     </nav>
@@ -617,20 +636,24 @@
       </div>
     </div>
 
-    <!-- 프로필 + 나의 유형 -->
+    <!-- 내 정보 + 나의 유형 -->
     <section class="st-card st-profile rise" id="profile">
       <div class="st-me">
-        <span class="st-avatar" id="pfAvatar">나</span>
-        <form class="st-name" id="pfForm" novalidate>
-          <label class="sr" for="pfName">이름</label>
-          <input id="pfName" type="text" maxlength="12" placeholder="이름 또는 별명">
-          <button type="submit" class="st-btn st-btn-sm">저장</button>
+        <div class="st-me-head">
+          <span class="st-avatar" id="pfAvatar">나</span>
+          <span><b class="st-me-name" id="pfTitle">내 정보</b><small id="pfType">유형을 골라 주세요</small></span>
+        </div>
+        <form class="st-me-form" id="pfForm" novalidate>
+          <label>이름<input id="pfName" type="text" maxlength="12" placeholder="이름 또는 별명"></label>
+          <label>이메일<input id="pfMail" type="email" maxlength="60" placeholder="name@mail.com" autocomplete="email"></label>
+          <div class="st-me-btns"><span class="st-err" id="pfErr" role="alert"></span><button type="submit" class="st-btn st-btn-sm">저장</button></div>
         </form>
-        <span class="st-mail" id="pfMail"></span>
       </div>
       <div class="st-typebox" id="type">
         <p class="st-label">나의 유형 <small>고르면 시험을 추가할 때 자주 보는 시험을 추천해 드려요</small></p>
         <div class="st-types" id="stTypes" role="radiogroup" aria-label="나의 유형"></div>
+        <p class="st-label st-stats-label">내 기록</p>
+        <div class="st-stats" id="stStats"></div>
       </div>
     </section>
 
@@ -790,22 +813,43 @@
       function user() { return E.getUser(); }
       function setU(patch) { var u = user(); for (var k in patch) u[k] = patch[k]; E.setUser(u); }
 
-      /* 프로필 */
+      /* 내 정보 */
       function drawMe() {
-        var n = user().name || ls('wolyeoyu-name') || '';
+        var n = user().name || ls('wolyeoyu-name') || '', ty = E.typeOf(user().type);
         $('pfName').value = n;
+        $('pfMail').value = ls('wolyeoyu-mail');
         $('pfAvatar').textContent = (n || '나').charAt(0);
-        $('pfMail').textContent = ls('wolyeoyu-mail') || '이메일은 로그인하면 보여요';
+        $('pfTitle').textContent = n ? n + '님' : '내 정보';
+        $('pfType').textContent = ty ? ty.name + ' · 시험 준비 중' : '아래에서 나의 유형을 골라 주세요';
       }
-      drawMe();
+      /* 내 기록: 함께한 날 · 모은 도장 · 최고 연속 · 준비 중인 시험 */
+      function drawStats() {
+        var ex = E.load(), days = {}, first = null;
+        ex.forEach(function (e) { Object.keys(e.log).forEach(function (k) { days[k] = 1; if (!first || k < first) first = k; }); });
+        var stamps = Object.keys(days).filter(function (k) { return E.stampedOn(ex, k); }).length;
+        var since = first ? Math.round((E.today() - E.parse(first)) / E.DAY) + 1 : 0;
+        var up = E.upcoming(ex).length, done = ex.length - up;
+        var items = [
+          ['함께한 날', since, '일', false],
+          ['모은 도장', stamps, '개', true],
+          ['최고 연속 기록', E.bestStreak(ex), '일', false],
+          ['준비 중인 시험', up, '개' + (done ? ' · 끝난 ' + done + '개' : ''), false]
+        ];
+        $('stStats').innerHTML = items.map(function (x) {
+          return '<div class="st-stat' + (x[3] ? ' hot' : '') + '"><small>' + x[0] + '</small><b>' + E.fmt(x[1]) + '<em>' + x[2] + '</em></b></div>';
+        }).join('');
+      }
+      drawMe(); drawStats();
       $('pfForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        var n = $('pfName').value.trim();
-        if (!n) { toast('이름을 적어 주세요'); return $('pfName').focus(); }
+        var n = $('pfName').value.trim(), m = $('pfMail').value.trim();
+        if (!n) { $('pfErr').textContent = '이름을 적어 주세요'; return $('pfName').focus(); }
+        if (m && !MAIL_RE.test(m)) { $('pfErr').textContent = '이메일 형식을 확인해 주세요'; return $('pfMail').focus(); }
+        $('pfErr').textContent = '';
         setU({ name: n });
-        try { localStorage.setItem('wolyeoyu-name', n); } catch (err) {}
+        try { localStorage.setItem('wolyeoyu-name', n); if (m) localStorage.setItem('wolyeoyu-mail', m); } catch (err) {}
         document.querySelectorAll('.pf-user, .sb-who b').forEach(function (el) { el.textContent = el.matches('.sb-who b') ? n + '님' : n; });
-        drawMe(); toast('이름을 저장했어요');
+        drawMe(); toast('내 정보를 저장했어요');
       });
 
       /* 나의 유형 */
@@ -817,7 +861,7 @@
           if (t.id === cur) b.className = 'on';
           b.innerHTML = '<span aria-hidden="true">' + t.icon + '</span>' + t.name;
           b.title = '추천: ' + E.presets(t.id).map(function (p) { return p[0]; }).join(', ');
-          b.addEventListener('click', function () { setU({ type: t.id }); drawTypes(); toast(t.name + '(으)로 바꿨어요'); });
+          b.addEventListener('click', function () { setU({ type: t.id }); drawTypes(); drawMe(); toast(t.name + '(으)로 바꿨어요'); });
           box.appendChild(b);
         });
       }
@@ -877,7 +921,7 @@
       /* 계정 · 기록 지우기 */
       $('dClear').addEventListener('click', function () {
         if (!confirm('시험과 공부 기록을 모두 지울까요? 되돌릴 수 없어요')) return;
-        E.save([], null); if (window.SB_refresh) SB_refresh();
+        E.save([], null); if (window.SB_refresh) SB_refresh(); drawStats();
         toast('공부 기록을 모두 지웠어요');
       });
       if (ls('wolyeoyu-login')) {
@@ -1019,7 +1063,7 @@
                      '<div class="noti-txt"><small>' + n.k + ' · ' + TIMES[idx] + '</small><p>' + n.t + '</p></div>' +
                    '</li>';
           }).join('') + '</ul>' +
-          '<a class="noti-all" href="./dashboard.html">전체 알림 보기</a>';
+          '<a class="noti-all" href="./settings.html#notify">알림 설정</a>';
         noti.querySelector('.noti-read').addEventListener('click', function () {
           noti.querySelectorAll('li.new').forEach(function (li) { li.classList.remove('new'); });
           var dot = bell.querySelector('.dot');
@@ -1041,15 +1085,15 @@
       var PAGES = [
         { t: '오늘 할 분량',     d: '홈',       u: './home.html',      i: 'target', k: '오늘 분량 하루 공부' },
         { t: '다가오는 시험',    d: '홈',       u: './home.html',      i: 'cal',    k: '시험 목록 D-day 일정 추가' },
-        { t: '시험별 진도',      d: '대시보드',  u: './dashboard.html', i: 'trend',  k: '진도 범위 퍼센트' },
-        { t: '도장 달력',        d: '대시보드',  u: './dashboard.html', i: 'cal',    k: '도장 달력 연속 기록' },
+        { t: '공부 타이머',      d: '타이머',    u: './timer.html',     i: 'trend',  k: '뽀모도로 집중 공부 시간 타이머' },
+        { t: '도장 달력',        d: '계획표',    u: './plan.html',      i: 'cal',    k: '도장 달력 연속 기록 날짜' },
         { t: '1:1 문의',         d: '설정',      u: './settings.html#ask',    i: 'chat',   k: '상담 문의 고객센터' },
         { t: '자주 묻는 질문',    d: '설정',      u: './settings.html#help',    i: 'info',   k: 'FAQ 도움말 고객센터' },
         { t: '계획표',           d: '계획표',    u: './plan.html',            i: 'cal',    k: '날짜별 계획 인쇄 복습일' },
         { t: '나의 유형',        d: '설정',      u: './settings.html#type',   i: 'gear',   k: '초등 중등 고등 대학생 토익 토플 공무원 자격증' },
         { t: '알림 설정',        d: '설정',      u: './settings.html#notify',                i: 'gear',   k: '알림 푸시' }
       ];
-      var HOT = ['오늘 할 분량', '도장 달력', '시험별 진도', '다가오는 시험', '알림 설정', '1:1 문의', '계획표'];
+      var HOT = ['오늘 할 분량', '도장 달력', '공부 타이머', '다가오는 시험', '알림 설정', '1:1 문의', '계획표'];
 
       var sch = document.createElement('div');
       sch.className = 'sch';

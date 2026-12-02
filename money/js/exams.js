@@ -144,7 +144,36 @@
     return [PRESETS.high[0], PRESETS.univ[1], PRESETS.lang[0], PRESETS.civil[0], PRESETS.cert[2]];
   }
 
+  /* ---------- 기록 남기기 (홈 · 타이머가 같이 써요) ---------- */
+  /* 공부한 양을 더하고, 오늘 분량을 막 채웠으면 justDone = true */
+  function addStudy(ex, v) {
+    var k = ymd(today()), g = goal(ex);
+    var r = ex.log[k] || (ex.log[k] = { a: 0, g: g });
+    var was = g > 0 && r.a >= g;
+    r.g = g; r.a += v;
+    ex.done = Math.min(ex.done + v, ex.total);
+    return { justDone: !was && g > 0 && r.a >= g };
+  }
+  /* 공부 시간(분) — 시험별 · 날짜별 */
+  function addMinutes(ex, mins) {
+    ex.mins = ex.mins || {};
+    var k = ymd(today());
+    ex.mins[k] = (ex.mins[k] || 0) + mins;
+  }
+  /* 타이머 기록: [{ day: 'YYYY-MM-DD', time: 'HH:MM', exId, name, mins }] (날짜는 내 시간대 기준) */
+  var SKEY = 'stamp-sessions';
+  function sessions() { try { return JSON.parse(localStorage.getItem(SKEY) || '[]'); } catch (e) { return []; } }
+  function addSession(s) {
+    var list = sessions(); list.push(s);
+    try { localStorage.setItem(SKEY, JSON.stringify(list.slice(-300))); } catch (e) {}
+  }
+  function minsOn(k) {
+    return sessions().filter(function (s) { return s.day === k; }).reduce(function (t, s) { return t + s.mins; }, 0);
+  }
+  function hm(m) { m = Math.round(m); var h = Math.floor(m / 60), r = m % 60; return h ? h + '시간' + (r ? ' ' + r + '분' : '') : r + '분'; }
+
   window.EX = {
+    addStudy: addStudy, addMinutes: addMinutes, sessions: sessions, addSession: addSession, minsOn: minsOn, hm: hm,
     DAY: DAY, WD: WD, today: today, addDays: addDays, ymd: ymd, parse: parse, left: left, num: num, fmt: fmt, monday: monday,
     load: load, hasSaved: hasSaved, save: save, getFocus: getFocus, upcoming: upcoming, cur: cur, goal: goal,
     studyDays: studyDays, schedule: schedule,
