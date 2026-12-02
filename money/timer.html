@@ -530,6 +530,20 @@
     .tm-dd-list li svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
     .tm-dd-list li[aria-selected="true"] svg { visibility: visible; }
     @media (prefers-reduced-motion: reduce) { .tm-dd.open .tm-dd-list { animation: none; } }
+
+    /* 펼치는 목록 맨 아래: 직접 입력 */
+    .tm-dd-list { min-width: 200px; }
+    .tm-dd-col:nth-child(3) .tm-dd-list { left: auto; right: 0; }
+    .tm-dd-list li.tm-dd-custom { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; height: auto; margin-top: 6px; padding: 10px 6px 4px;
+                                  border-top: 1px solid #f0f0f0; border-radius: 0; background: none !important; cursor: default; }
+    .tm-dd-custom label { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: 12px; font-weight: 700; color: #999; }
+    .tm-dd-custom .box { display: flex; align-items: center; height: 38px; padding: 0 10px; border: 1.5px solid #e6e6e6; border-radius: 10px; background: #fff; }
+    .tm-dd-custom .box:focus-within { border-color: var(--main-fill); box-shadow: 0 0 0 3px rgba(242,70,49,.12); }
+    .tm-dd-custom input { width: 100%; min-width: 0; border: 0; outline: 0; background: none; font: 700 15px 'Pretendard', sans-serif; color: #141414; text-align: right; }
+    .tm-dd-custom em { margin-left: 4px; font-size: 13px; font-style: normal; color: #999; }
+    .tm-dd-custom button { flex-shrink: 0; height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--main-fill); color: #fff; font: 700 14px 'Pretendard', sans-serif; cursor: pointer; }
+    .tm-dd-err { flex-basis: 100%; min-height: 0; margin: 2px 0 0; font-size: 12px; color: #c9483b; }
+    .tm-dd-err:empty { display: none; }
   </style>
   <link rel="stylesheet" href="./css/sidebar.css?v=20261202">
   <link rel="stylesheet" href="./css/layout.css?v=20261202">
@@ -938,6 +952,15 @@
       }
 
       /* ---------- 설정 ---------- */
+      /* 직접 입력한 값: 목록에 없으면 '직접' 항목으로 넣어 둬요 (하나만) */
+      var MAXMIN = { tmFocusMin: 180, tmBreakMin: 60, tmLongMin: 90 };
+      function ensureOpt(sel, v) {
+        v = +v;
+        if (Array.prototype.some.call(sel.options, function (o) { return !o.dataset.custom && +o.value === v; })) return;
+        Array.prototype.slice.call(sel.options).forEach(function (o) { if (o.dataset.custom) o.remove(); });
+        var o = new Option(v + '분 (직접)', v); o.dataset.custom = '1'; sel.add(o);
+      }
+      ensureOpt($('tmFocusMin'), pref.focus); ensureOpt($('tmBreakMin'), pref.break); ensureOpt($('tmLongMin'), pref.long);
       $('tmFocusMin').value = pref.focus; $('tmBreakMin').value = pref.break; $('tmLongMin').value = pref.long;
       $('tmAuto').checked = !!pref.auto; $('tmSound').checked = pref.sound !== false;
       [['tmFocusMin', 'focus'], ['tmBreakMin', 'break'], ['tmLongMin', 'long']].forEach(function (p) {
@@ -969,6 +992,25 @@
             li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
             list.appendChild(li);
           });
+          /* 맨 아래: 직접 입력 */
+          var row = document.createElement('li');
+          row.className = 'tm-dd-custom';
+          row.innerHTML = '<label><span>직접 입력</span><span class="box"><input type="text" inputmode="numeric" maxlength="3" placeholder="예) 40"><em>분</em></span></label>' +
+                          '<button type="button">적용</button><p class="tm-dd-err" role="alert"></p>';
+          var inp = row.querySelector('input'), err = row.querySelector('.tm-dd-err');
+          inp.setAttribute('aria-label', label + ' 직접 입력(분)');
+          function apply() {
+            var v = parseInt(inp.value.replace(/[^0-9]/g, ''), 10), max = MAXMIN[sel.id];
+            if (!v || v < 1) { err.textContent = '1분 이상 숫자로 적어 주세요'; return inp.focus(); }
+            if (v > max) { err.textContent = max + '분까지 적을 수 있어요'; return inp.focus(); }
+            ensureOpt(sel, v); sel.value = String(v); sel.dispatchEvent(new Event('change'));
+            draw(); closeDD(); btn.focus();
+          }
+          inp.addEventListener('input', function () { this.value = this.value.replace(/[^0-9]/g, ''); err.textContent = ''; });
+          inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } if (e.key !== 'Escape') e.stopPropagation(); });
+          row.querySelector('button').addEventListener('click', apply);
+          row.addEventListener('click', function (e) { e.stopPropagation(); });
+          list.appendChild(row);
         }
         btn.addEventListener('click', function (e) {
           e.stopPropagation();
