@@ -407,6 +407,25 @@
       .ex-form { grid-template-columns: 1fr; }
       .ex-pick { max-width: 42%; font-size: 14px; }
     }
+    /* 한 장의 카드에서 다 하기 */
+    .ex-switch { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+    .ex-switch:empty { display: none; }
+    .ex-switch-label { margin-right: 2px; font-size: 13px; color: #999; }
+    .ex-switch button { height: 30px; padding: 0 12px; border: 1px solid #e6e6e6; border-radius: 99px; background: #fff;
+                        font: 600 13px 'Pretendard', sans-serif; color: #555; cursor: pointer; }
+    .ex-switch button small { margin-left: 5px; font-size: 12px; font-weight: 700; color: #aaa; }
+    .ex-switch button:hover { border-color: var(--main-fill); color: var(--main-dark); }
+    .hero .insight.in-hero { position: relative; max-width: none; margin-top: 16px; padding: 12px 14px; border: 0; border-radius: 14px;
+                             background: #fafafa; box-shadow: none; gap: 12px; }
+    .hero .insight.in-hero .in-ico { width: 36px; height: 36px; border-radius: 11px; background: #fff; }
+    .hero .insight.in-hero .in-txt b { font-size: 15px; }
+    .hero .insight.in-hero .in-txt small { font-size: 13px; }
+    .hero .insight.in-hero.warn { background: var(--main-tint, #fff3f0); }
+    .hero .quick.in-hero { position: relative; max-width: none; margin-top: 18px; padding: 0; border: 0; border-radius: 0;
+                           background: none; box-shadow: none; }
+    .hero .quick.in-hero .q-btn { background: #141414; }
+    .hero .quick.in-hero .q-btn:hover { background: #333; }
+    .ex-pick, #exSep { display: none !important; }
     @media (max-width: 768px) {
       .hero-stamp { right: 14px; top: 54px; width: 96px; height: 96px; }
       .hero-stamp span { font-size: 12px; bottom: -2px; }
@@ -490,6 +509,7 @@
       </div>
       <p class="ex-big"><span id="exToday">0</span><small id="exUnit">쪽</small></p>
       <p class="hint" id="exHint">남은 날 동안 하루에 이만큼 하면 돼요</p>
+      <div class="ex-switch" id="exSwitch" aria-label="다른 시험 보기"></div>
       <div class="ex-prog">
         <div class="ex-prog-head">
           <span>오늘 <b id="exDoneToday">0쪽</b> 했어요</span>
@@ -501,35 +521,34 @@
           <button type="button" class="ex-finish" id="exFinish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>오늘 분량 다 했어요</button>
         </div>
       </div>
+        <!-- 오늘 공부한 양 적기 -->
+      <form class="quick in-hero" id="exLog" autocomplete="off" novalidate>
+        <div class="q-row">
+          <label class="q-field" for="exAmt">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+            <input id="exAmt" type="text" inputmode="numeric" placeholder="몇 쪽 했어요?" aria-label="오늘 공부한 양">
+            <span class="q-unit" id="exAmtUnit">쪽</span>
+            <span class="q-sep" id="exSep" aria-hidden="true"></span>
+            <select id="exPick" class="ex-pick" aria-label="어떤 시험 공부인지 고르기"></select>
+            <kbd class="q-key" title="N 키를 누르면 바로 적을 수 있어요">N</kbd>
+          </label>
+          <button type="submit" class="q-btn">기록하기</button>
+        </div>
+        <div class="q-cats" id="exQuick">
+          <button type="button" data-q="5">+5</button>
+          <button type="button" data-q="10">+10</button>
+          <button type="button" data-q="rest">남은 만큼</button>
+          <span class="q-msg" id="exMsg">조금만 했으면 숫자로 적어 두세요. 다 채우면 도장이 찍혀요</span>
+        </div>
+      </form>
+      <!-- 오늘의 한 줄 -->
+      <div class="insight in-hero" id="exInsight">
+        <span class="in-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
+        <span class="in-txt"><b id="exInTitle"></b><small id="exInSub"></small></span>
+      </div>
       <div class="hero-stamp" id="exStamp" aria-hidden="true"></div>
     </section>
 
-    <!-- 오늘 공부한 양 적기 -->
-    <form class="quick up" style="animation-delay:.25s" id="exLog" autocomplete="off" novalidate>
-      <div class="q-row">
-        <label class="q-field" for="exAmt">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-          <input id="exAmt" type="text" inputmode="numeric" placeholder="몇 쪽 했어요?" aria-label="오늘 공부한 양">
-          <span class="q-unit" id="exAmtUnit">쪽</span>
-          <span class="q-sep" id="exSep" aria-hidden="true"></span>
-          <select id="exPick" class="ex-pick" aria-label="어떤 시험 공부인지 고르기"></select>
-          <kbd class="q-key" title="N 키를 누르면 바로 적을 수 있어요">N</kbd>
-        </label>
-        <button type="submit" class="q-btn">도장 찍기</button>
-      </div>
-      <div class="q-cats" id="exQuick">
-        <button type="button" data-q="5">+5</button>
-        <button type="button" data-q="10">+10</button>
-        <button type="button" data-q="rest">남은 만큼</button>
-        <span class="q-msg" id="exMsg">오늘 분량을 채우면 도장이 찍혀요</span>
-      </div>
-    </form>
-
-    <!-- 오늘의 한 줄 -->
-    <div class="insight up" style="animation-delay:.35s" id="exInsight">
-      <span class="in-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
-      <span class="in-txt"><b id="exInTitle"></b><small id="exInSub"></small></span>
-    </div>
 
     <section class="cols up" style="animation-delay:.45s">
       <!-- 이번 주 도장판 -->
@@ -618,14 +637,18 @@
       }
 
       function renderPick() {
-        var u = upcoming(), ex = cur(), sel = $('exPick');
-        sel.innerHTML = '';
-        u.forEach(function (e) {
-          var o = document.createElement('option');
-          o.value = e.id; o.textContent = e.name; o.selected = ex && e.id === ex.id;
-          sel.appendChild(o);
+        var u = upcoming(), ex = cur(), sel = $('exPick'), box = $('exSwitch');
+        sel.innerHTML = ''; sel.hidden = $('exSep').hidden = true;   /* 예전 선택 상자는 숨겨 둬요 */
+        box.innerHTML = '';
+        u.filter(function (e) { return !ex || e.id !== ex.id; }).forEach(function (e) {
+          var b = document.createElement('button'), L = left(e);
+          b.type = 'button'; b.title = e.name + '(으)로 바꾸기';
+          b.innerHTML = '<span></span><small>' + (L === 0 ? 'D-DAY' : 'D-' + L) + '</small>';
+          b.firstChild.textContent = e.name;
+          b.addEventListener('click', function () { focus = e.id; save(); render(); });
+          box.appendChild(b);
         });
-        sel.hidden = $('exSep').hidden = u.length < 2;
+        if (box.children.length) box.insertAdjacentHTML('afterbegin', '<span class="ex-switch-label">다른 시험</span>');
       }
 
       function renderWeek() {
@@ -847,129 +870,7 @@
     })();
   </script>
 
-  <!-- ===== 푸터 (모든 페이지 공통) ===== -->
-  <style>
-    .ft { margin-top: 64px; background: #fff; border-top: 1px solid #ebebea; font-family: 'Pretendard', sans-serif; }
-    .ft-in { max-width: 1200px; margin: 0 auto; padding: 48px 40px 32px; }
-    .ft-top { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; }
-    .ft .ft-brand { display: inline-flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 800; letter-spacing: -.5px; color: #141414; }
-    .ft-brand svg { width: 22px; height: 22px; }
-    .ft-desc { margin-top: 12px; font-size: 14px; line-height: 1.7; color: #8a8f8d; word-break: keep-all; }
-    .ft h4 { font-size: 14px; font-weight: 700; color: #444; }
-    .ft ul { list-style: none; margin-top: 14px; }
-    .ft li + li { margin-top: 10px; }
-    .ft a, .ft .ft-link { border: 0; background: none; padding: 0; font: inherit; font-size: 14px; color: #8a8f8d; cursor: pointer; transition: color .2s ease; }
-    .ft a:hover, .ft .ft-link:hover { color: #202020; }
-    .ft .ft-strong { font-weight: 700; color: #555; }
-    .ft-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 36px; padding-top: 20px;
-                 border-top: 1px solid #f1f1f1; font-size: 13px; color: #a3a8a6; }
-    .ft-bottom span + span::before { content: "·"; margin: 0 8px; }
-
-    .ft-modal { position: fixed; inset: 0; z-index: 220; display: flex; align-items: center; justify-content: center; padding: 16px;
-                background: rgba(22,22,22,.38); backdrop-filter: blur(3px); }
-    .ft-modal[hidden] { display: none; }
-    .ft-sheet { display: flex; flex-direction: column; width: 100%; max-width: 640px; max-height: 80vh; background: #fff; border-radius: 24px;
-                box-shadow: 0 40px 80px -20px rgba(0,0,0,.35); font-family: 'Pretendard', sans-serif; }
-    .ft-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 24px 26px 16px; border-bottom: 1px solid #f1f1f1; }
-    .ft-sheet-head h3 { font-size: 20px; font-weight: 800; letter-spacing: -.4px; color: #141414; }
-    .ft-sheet-head button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f6f6f6; color: #777; font-size: 22px; line-height: 1; cursor: pointer; }
-    .ft-sheet-body { overflow-y: auto; padding: 20px 26px 26px; font-size: 14.5px; line-height: 1.75; color: #555; word-break: keep-all; }
-    .ft-sheet-body h5 { margin-top: 18px; font-size: 15px; font-weight: 700; color: #222; }
-    .ft-sheet-body h5:first-child { margin-top: 0; }
-    .ft-sheet-body .note { margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: #f0f0f0; font-size: 13px; color: #5b5b5b; }
-
-    @media (max-width: 900px) {
-      .ft-top { grid-template-columns: 1fr 1fr; }
-      .ft-top > div:first-child { grid-column: 1 / -1; }
-    }
-    @media (max-width: 768px) {
-      .ft-in { padding: 36px 20px 28px; }
-    }
-  </style>
-  <footer class="ft">
-    <div class="ft-in">
-      <div class="ft-top">
-        <div>
-          <span class="ft-brand">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#ec3e29" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#ec3e29" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#ec3e29" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
-            도장깨기
-          </span>
-          <p class="ft-desc">시험날까지, 오늘 할 분량만 보면 돼요.<br>범위를 하루치로 나누고, 끝낼 때마다 도장을 찍어요.</p>
-        </div>
-        <div>
-          <h4>서비스</h4>
-          <ul>
-            <li><a href="./Onboarding.html">시작하기</a></li>
-            <li><a href="./dashboard.html">대시보드</a></li>
-            <li><a href="./plan.html">계획표</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4>도움</h4>
-          <ul>
-            <li><a href="./settings.html#help">고객센터</a></li>
-            <li><a href="./settings.html#faq">자주 묻는 질문</a></li>
-            <li><a href="./settings.html#ask">1:1 문의</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4>약관</h4>
-          <ul>
-            <li><button type="button" class="ft-link" data-doc="terms">이용약관</button></li>
-            <li><button type="button" class="ft-link ft-strong" data-doc="privacy">개인정보처리방침</button></li>
-          </ul>
-        </div>
-      </div>
-      <div class="ft-bottom">
-        <p><span>© <span id="ftYear">2026</span> 도장깨기</span></p>
-        <p><span>문의 1588-0000</span><span>평일 09:00–18:00</span><span>help@wolyeoyu.kr</span></p>
-      </div>
-    </div>
-  </footer>
-
-  <div class="ft-modal" id="ftModal" hidden>
-    <div class="ft-sheet" role="dialog" aria-modal="true" aria-labelledby="ftTitle">
-      <div class="ft-sheet-head"><h3 id="ftTitle"></h3><button type="button" aria-label="닫기">×</button></div>
-      <div class="ft-sheet-body" id="ftBody"></div>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      var DOCS = {
-        terms: {
-          t: '이용약관',
-          b: '<p class="note">아래는 예시 문구예요. 서비스를 실제로 내보내기 전에 꼭 실제 약관으로 바꿔 주세요.</p>' +
-             '<h5>제1조 (목적)</h5><p>이 약관은 도장깨기(이하 “서비스”)를 이용하는 데 필요한 기본적인 사항을 정해요.</p>' +
-             '<h5>제2조 (서비스 내용)</h5><p>서비스는 이용자가 입력한 시험 날짜와 범위를 바탕으로 하루에 공부할 분량을 계산해 보여 줘요.</p>' +
-             '<h5>제3조 (이용자의 의무)</h5><p>이용자는 정확한 정보를 입력해야 하며, 다른 사람의 정보를 함부로 사용하면 안 돼요.</p>'
-        },
-        privacy: {
-          t: '개인정보처리방침',
-          b: '<p class="note">아래는 예시 문구예요. 서비스를 실제로 내보내기 전에 꼭 실제 방침으로 바꿔 주세요.</p>' +
-             '<h5>1. 모으는 정보</h5><p>이름(별명), 이메일, 나의 유형, 시험 이름·날짜·범위, 공부 기록, 알림 설정.</p>' +
-             '<h5>2. 정보를 쓰는 곳</h5><p>하루 분량 계산과 알림 발송에만 써요.</p>' +
-             '<h5>3. 보관과 삭제</h5><p>지금은 정보를 이 기기(브라우저)에만 저장해요. 설정의 ‘공부 기록 모두 지우기’로 언제든 지울 수 있어요.</p>'
-        }
-      };
-      var modal = document.getElementById('ftModal');
-      var last = null;
-      document.getElementById('ftYear').textContent = new Date().getFullYear();
-      function close() { modal.hidden = true; document.body.style.overflow = ''; if (last) last.focus(); }
-      document.querySelectorAll('.ft-link[data-doc]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var d = DOCS[b.dataset.doc];
-          document.getElementById('ftTitle').textContent = d.t;
-          document.getElementById('ftBody').innerHTML = d.b;
-          last = b; modal.hidden = false; document.body.style.overflow = 'hidden';
-          setTimeout(function () { modal.querySelector('.ft-sheet-head button').focus(); }, 30);
-        });
-      });
-      modal.querySelector('.ft-sheet-head button').addEventListener('click', close);
-      modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
-    })();
-  </script>
+  <footer class="page-copy">Copyright © 2026. 도장깨기 All rights reserved.</footer>
 
 
 
@@ -1123,7 +1024,7 @@
         { t: '다가오는 시험',    d: '홈',       u: './home.html',    i: 'cal',    k: '시험 목록 D-day 일정' },
         { t: '시험 추가',        d: '홈',       u: './home.html',    i: 'cal',    k: '새 시험 등록 범위 날짜' },
         { t: '1:1 문의',         d: '설정',      u: './settings.html#ask',    i: 'chat',   k: '상담 문의 고객센터' },
-        { t: '자주 묻는 질문',    d: '설정',      u: './settings.html#faq',    i: 'info',   k: 'FAQ 도움말 고객센터' },
+        { t: '자주 묻는 질문',    d: '설정',      u: './settings.html#help',    i: 'info',   k: 'FAQ 도움말 고객센터' },
         { t: '계획표',           d: '계획표',    u: './plan.html',            i: 'cal',    k: '날짜별 계획 인쇄 복습일' },
         { t: '나의 유형',        d: '설정',      u: './settings.html#type',   i: 'gear',   k: '초등 중등 고등 대학생 토익 토플 공무원 자격증' },
         { t: '알림 설정',        d: '설정',      u: './settings.html#notify',              i: 'gear',   k: '알림 푸시' }

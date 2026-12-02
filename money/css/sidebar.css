@@ -108,3 +108,9 @@ header.nav.sb .pf-menu, header.nav.sb .noti {
 }
 @media (prefers-reduced-motion: reduce) { header.nav.sb { animation: none; } }
 @media print { body.has-sb { padding-left: 0; } header.nav.sb { display: none !important; } }
+
+/* ---------- 맨 아래 한 줄 (Fixpick처럼) ---------- */
+body.has-sb { display: flex; flex-direction: column; min-height: 100vh; }
+body.has-sb > main { flex: 1 0 auto; width: 100%; }
+.page-copy { padding: 36px 16px 24px; text-align: center; font-size: 13px; color: #8a9098; letter-spacing: normal; }
+@media print { .page-copy { display: none; } }
