@@ -653,7 +653,7 @@
     .sc-foot button { border: 0; background: none; padding: 0; font: 600 13px 'Pretendard', sans-serif; color: #888; cursor: pointer; }
     .sc-foot button:hover { color: #141414; text-decoration: underline; }
     .sc-foot .del:hover { color: #c9483b; }
-    .sc-chart svg { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; }
+    .sc-chart svg { display: block; width: 100%; height: auto; }
     .sc-tabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
     .sc-tabs::-webkit-scrollbar { display: none; }
     .sc-tabs button { flex-shrink: 0; }
@@ -943,7 +943,10 @@
         drawChart(s);
       }
 
+      var lastS = null, rzT = 0;
+      window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(function () { if (lastS) drawChart(lastS); }, 120); });
       function drawChart(s) {
+        lastS = s;
         var pts = s.map(function (t) {
           if (line === '평균') return { t: t, v: avg(t), g: avgGoal(t) };
           var x = subIn(t, line); return x ? { t: t, v: x.s, g: x.g } : null;
@@ -953,7 +956,7 @@
         var vals = pts.map(function (p) { return p.v; }).concat(goal ? [goal] : []);
         var lo = Math.max(0, Math.floor((Math.min.apply(null, vals) - 6) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max.apply(null, vals) + 4) / 10) * 10);
         if (hi - lo < 20) lo = Math.max(0, hi - 20);
-        var W = 760, H = 190, L = 40, Rr = 30, T = 24, B = 44;
+        var W = Math.max($('scChart').clientWidth || 760, 300), H = 200, L = 40, Rr = 30, T = 24, B = 44;
         var X = function (i) { return L + (W - L - Rr) * (pts.length === 1 ? .5 : i / (pts.length - 1)); };
         var Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
         var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(line) + ' 점수 변화">';
