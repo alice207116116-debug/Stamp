@@ -316,6 +316,27 @@
     .ex-prog-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 15px; color: #666; }
     .ex-prog-head b { color: #222; font-weight: 700; }
     .ex-prog-head .left { color: var(--main-dark); font-weight: 600; }
+    .ex-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    .ex-today-range { font-size: 14.5px; color: #666; }
+    .ex-today-range b { color: #222; font-weight: 700; }
+    .ex-finish { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; height: 46px; padding: 0 20px; border: 0; border-radius: 14px;
+                 background: var(--main-fill); color: #fff; font: 700 15px 'Pretendard', sans-serif; cursor: pointer;
+                 box-shadow: 0 10px 20px -12px var(--main-fill); transition: transform .1s ease, filter .2s ease; }
+    .ex-finish:hover { filter: brightness(.94); }
+    .ex-finish:active { transform: scale(.97); }
+    .ex-finish svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .hero.done .ex-finish { display: none; }
+    /* 오늘 분량을 끝내면 카드에 큰 도장 */
+    .hero-stamp { position: absolute; right: 48px; top: 64px; width: 150px; height: 150px; pointer-events: none;
+                  opacity: 0; transform: rotate(-10deg) scale(.9); transition: opacity .2s ease; }
+    .hero-stamp svg { width: 100%; height: 100%; }
+    .hero-stamp span { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-size: 15px; font-weight: 900;
+                       letter-spacing: -.3px; color: var(--main-dark); transform: rotate(2deg); }
+    .hero.done .hero-stamp { opacity: 1; transform: rotate(-10deg); }
+    .hero.done .hero-moon { display: none; }
+    .hero-stamp.thud { animation: hero-thud .65s cubic-bezier(.2,1.6,.4,1) both; }
+    @keyframes hero-thud { 0% { opacity: 0; transform: rotate(-10deg) scale(2.4); } 55% { opacity: 1; transform: rotate(-10deg) scale(.9); } 100% { opacity: 1; transform: rotate(-10deg) scale(1); } }
+    .hero.done .hero-dday { visibility: hidden; }
     .ex-prog.done .today-bar i { background: #ec3e29; }
     .ex-prog.done .ex-prog-head .left { color: #ec4937; }
     .ex-pick { max-width: 170px; border: 0; outline: 0; background: none; font: inherit; font-size: 15px; color: #555; cursor: pointer; }
@@ -386,8 +407,15 @@
       .ex-form { grid-template-columns: 1fr; }
       .ex-pick { max-width: 42%; font-size: 14px; }
     }
-    @media (prefers-reduced-motion: reduce) { .ex-slot.thud svg { animation: none; } }
+    @media (max-width: 768px) {
+      .hero-stamp { right: 14px; top: 54px; width: 96px; height: 96px; }
+      .hero-stamp span { font-size: 12px; bottom: -2px; }
+      .ex-actions { flex-direction: column; align-items: stretch; }
+      .ex-finish { justify-content: center; }
+    }
+    @media (prefers-reduced-motion: reduce) { .ex-slot.thud svg, .hero-stamp.thud { animation: none; } }
   </style>
+  <link rel="stylesheet" href="./css/sidebar.css">
 </head>
 
 <body>
@@ -434,6 +462,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
+  <script src="./js/sidebar.js"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -467,7 +496,12 @@
           <span class="left" id="exLeftToday"></span>
         </div>
         <div class="today-bar" role="progressbar" aria-label="오늘 공부한 양"><i id="exTodayFill"></i></div>
+        <div class="ex-actions">
+          <span class="ex-today-range" id="exRange"></span>
+          <button type="button" class="ex-finish" id="exFinish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>오늘 분량 다 했어요</button>
+        </div>
       </div>
+      <div class="hero-stamp" id="exStamp" aria-hidden="true"></div>
     </section>
 
     <!-- 오늘 공부한 양 적기 -->
@@ -483,7 +517,12 @@
         </label>
         <button type="submit" class="q-btn">도장 찍기</button>
       </div>
-      <div class="q-cats"><span class="q-msg" id="exMsg">오늘 분량을 채우면 이번 주 칸에 도장이 찍혀요</span></div>
+      <div class="q-cats" id="exQuick">
+        <button type="button" data-q="5">+5</button>
+        <button type="button" data-q="10">+10</button>
+        <button type="button" data-q="rest">남은 만큼</button>
+        <span class="q-msg" id="exMsg">오늘 분량을 채우면 도장이 찍혀요</span>
+      </div>
     </form>
 
     <!-- 오늘의 한 줄 -->
@@ -542,6 +581,9 @@
 
       function renderHero() {
         var ex = cur();
+        $('exHero').classList.toggle('done', false);
+        $('exFinish').hidden = !ex;
+        $('exRange').textContent = '';
         if (!ex) {
           $('exName').textContent = '다가오는 시험이 없어요';
           $('exDday').textContent = '시험 추가';
@@ -563,6 +605,14 @@
         $('exLeftToday').textContent = (g === 0 || did >= g) ? '오늘 도장 완료!' : fmt(g - did) + ex.unit + ' 남았어요';
         $('exTodayFill').style.width = (g > 0 ? Math.min(did / g * 100, 100) : 100) + '%';
         document.querySelector('.ex-prog').classList.toggle('done', g === 0 || did >= g);
+        $('exHero').classList.toggle('done', g > 0 && did >= g);
+        $('exFinish').hidden = g === 0 || did >= g;
+        /* 오늘 범위 (계획표와 같은 계산) */
+        var p = E.schedule(ex)[0], rg = $('exRange');
+        if (p && p.kind === 'study' && p.amount) {
+          rg.innerHTML = '오늘 범위 <b></b>';
+          rg.querySelector('b').textContent = (p.from === p.to ? fmt(p.from) : fmt(p.from) + '~' + fmt(p.to)) + ex.unit;
+        } else if (p && p.kind === 'review') rg.textContent = '오늘은 복습일이에요';
         $('exAmtUnit').textContent = ex.unit;
         $('exAmt').placeholder = '몇 ' + ex.unit + ' 했어요?';
       }
@@ -638,7 +688,7 @@
         });
       }
 
-      function render() { renderHero(); renderPick(); renderWeek(); renderInsight(); renderList(); }
+      function render() { renderHero(); renderPick(); renderWeek(); renderInsight(); renderList(); if (window.SB_refresh) SB_refresh(); }
 
       var msg = $('exMsg'), DEFAULT_MSG = msg.textContent;
       function say(text, type) { msg.textContent = text; msg.className = 'q-msg' + (type ? ' ' + type : ''); }
@@ -659,38 +709,80 @@
       $('exPick').addEventListener('change', function () { focus = this.value; save(); render(); });
 
       /* 오늘 공부한 양 적기 → 분량을 채우면 도장 */
-      var amt = $('exAmt'), form = $('exLog');
+      var amt = $('exAmt'), form = $('exLog'), last = null;
+      $('exStamp').innerHTML = E.stampSvg(0) + '<span>오늘 완료</span>';
       amt.addEventListener('input', function () {
         var v = num(amt.value); amt.value = v ? fmt(v) : '';
         if (msg.classList.contains('err')) say(DEFAULT_MSG);
       });
+      /* 공부한 양을 기록하고, 오늘 분량을 막 채웠으면 도장 쾅 */
+      function addStudy(ex, v) {
+        var k = ymd(today()), g = goal(ex);
+        var r = ex.log[k] || (ex.log[k] = { a: 0, g: g });
+        var wasDone = g > 0 && r.a >= g;
+        last = { id: ex.id, k: k, v: v, done: ex.done, a: r.a, g: r.g };
+        r.g = g; r.a += v;
+        ex.done = Math.min(ex.done + v, ex.total);
+        save(); amt.value = ''; render();
+
+        msg.className = 'q-msg ok'; msg.innerHTML = '';
+        if (!wasDone && g > 0 && r.a >= g) {
+          var slot = document.querySelector('.ex-slot[data-k="' + k + '"]');
+          if (slot) slot.classList.add('thud');
+          var st = $('exStamp'); st.classList.remove('thud'); void st.offsetWidth; st.classList.add('thud');
+          msg.appendChild(document.createTextNode('도장 쾅! 오늘 분량을 다 했어요 · '));
+        } else {
+          msg.appendChild(document.createTextNode(ex.name + '에 ' + fmt(v) + ex.unit + ' 적었어요 · '));
+        }
+        var u = document.createElement('button');
+        u.type = 'button'; u.className = 'q-undo'; u.textContent = '되돌리기';
+        msg.appendChild(u);
+      }
+
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var ex = cur();
         if (!ex) { say('먼저 시험을 추가해 주세요', 'err'); return; }
         var v = num(amt.value);
         if (!v) {
-          say('얼마나 했는지 숫자로 적어 주세요', 'err');
+          say('얼마나 했는지 숫자로 적거나 아래 버튼을 눌러 주세요', 'err');
           form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
           amt.focus(); return;
         }
         if (v > 10000) { say('숫자가 너무 커요. 다시 확인해 주세요', 'err'); amt.focus(); return; }
-
-        var k = ymd(today()), g = goal(ex);
-        var r = ex.log[k] || (ex.log[k] = { a: 0, g: g });
-        var wasDone = g > 0 && r.a >= g;
-        r.g = g; r.a += v;
-        ex.done = Math.min(ex.done + v, ex.total);
-        save(); amt.value = ''; render();
-
-        if (!wasDone && g > 0 && r.a >= g) {
-          var slot = document.querySelector('.ex-slot[data-k="' + k + '"]');
-          if (slot) slot.classList.add('thud');
-          say('도장 쾅! 오늘 분량을 다 했어요', 'ok');
-        } else {
-          say(ex.name + '에 ' + fmt(v) + ex.unit + ' 적었어요', 'ok');
-        }
+        addStudy(ex, v);
         amt.focus();
+      });
+
+      /* 한 번에 끝내기: 오늘 남은 분량만큼 기록 */
+      $('exFinish').addEventListener('click', function () {
+        var ex = cur(); if (!ex) return;
+        var r = ex.log[ymd(today())], rest = goal(ex) - (r ? r.a : 0);
+        if (rest > 0) addStudy(ex, rest);
+      });
+
+      /* 빠른 입력: +5 · +10 · 남은 만큼 */
+      $('exQuick').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-q]'); if (!b) return;
+        var ex = cur(); if (!ex) return;
+        var r = ex.log[ymd(today())], rest = Math.max(goal(ex) - (r ? r.a : 0), 0);
+        var v = b.dataset.q === 'rest' ? rest : num(amt.value) + num(b.dataset.q);
+        amt.value = v ? fmt(v) : '';
+        if (msg.classList.contains('err')) say(DEFAULT_MSG);
+        amt.focus();
+      });
+
+      /* 되돌리기 */
+      msg.addEventListener('click', function (e) {
+        if (!e.target.closest('.q-undo') || !last) return;
+        var ex = exams.filter(function (z) { return z.id === last.id; })[0];
+        if (ex) {
+          ex.done = last.done;
+          if (last.a) ex.log[last.k] = { a: last.a, g: last.g }; else delete ex.log[last.k];
+          save(); render();
+        }
+        last = null;
+        say('방금 기록을 지웠어요');
       });
 
       /* 시험 추가 */
@@ -714,6 +806,15 @@
         $('fChips').appendChild(b);
       });
       addBtn.addEventListener('click', function () { openForm(addForm.hidden); });
+      /* 사이드바의 '시험 추가' (home.html#add) */
+      function fromHash() {
+        if (location.hash !== '#add') return;
+        openForm(true);
+        addForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        history.replaceState(null, '', location.pathname);
+      }
+      window.addEventListener('hashchange', fromHash);
+      setTimeout(fromHash, 50);
       $('fCancel').addEventListener('click', function () { openForm(false); addBtn.focus(); });
       $('fTotal').addEventListener('input', function () { var v = num(this.value); this.value = v ? fmt(v) : ''; });
       addForm.addEventListener('submit', function (e) {
