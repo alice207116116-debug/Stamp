@@ -595,6 +595,16 @@
     .tm-all-days li b { margin-left: auto; color: #333; }
     .tm-all-empty { padding: 18px 0; font-size: 14px; color: #999; text-align: center; }
     @media (max-width: 520px) { .tm-all-sum { grid-template-columns: 1fr 1fr; } .tm-all-sum div:first-child { grid-column: 1 / -1; } }
+
+    /* ===== 집중 화면 (크게 보기) ===== */
+    html.tm-zen, html.tm-zen body { overflow: hidden; }
+    html.tm-zen .tm-main { position: fixed; inset: 0; z-index: 150; justify-content: center; margin: 0; padding: 24px; border: 0; border-radius: 0;
+                           background: #fafafa; box-shadow: none; animation: none !important; transform: none !important; opacity: 1 !important; }
+    html.tm-zen .tm-dial { width: min(64vh, 82vw); height: min(64vh, 82vw); }
+    html.tm-zen .tm-time { font-size: min(15vh, 19vw); letter-spacing: -4px; }
+    html.tm-zen .tm-mode, html.tm-zen .tm-for { font-size: 18px; }
+    html.tm-zen #tmZen { background: #141414; color: #fff; }
+    #tmZen svg { fill: none !important; stroke: currentColor; }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
 </head>
@@ -743,6 +753,7 @@
         <div class="tm-ctrl">
           <button type="button" class="tm-sub" id="tmReset" aria-label="처음으로" title="처음으로 되돌리기"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
           <button type="button" class="tm-play" id="tmPlay"><svg viewBox="0 0 24 24" id="tmPlayIc"><path d="M8 5v14l11-7z"/></svg><span id="tmPlayTx">시작</span></button>
+          <button type="button" class="tm-sub" id="tmZen" aria-label="집중 화면으로 크게 보기" aria-pressed="false" title="집중 화면 (크게 보기)"><svg viewBox="0 0 24 24" id="tmZenIc"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         </div>
 
 
@@ -1121,6 +1132,18 @@
       $('tmAllX').addEventListener('click', closeAll);
       $('tmAll').addEventListener('click', function (e) { if (e.target === this) closeAll(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('tmAll').hidden) closeAll(); });
+
+      /* ---------- 집중 화면 (크게 보기) ---------- */
+      var ZEN_IN = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', ZEN_OUT = '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+      function zen(on) {
+        document.documentElement.classList.toggle('tm-zen', on);
+        var b = $('tmZen'); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.setAttribute('aria-label', on ? '집중 화면 닫기' : '집중 화면으로 크게 보기');
+        b.title = on ? '원래 화면으로 (Esc)' : '집중 화면 (크게 보기)';
+        $('tmZenIc').innerHTML = on ? ZEN_OUT : ZEN_IN;
+      }
+      $('tmZen').addEventListener('click', function () { zen(!document.documentElement.classList.contains('tm-zen')); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.documentElement.classList.contains('tm-zen') && $('tmAll').hidden) zen(false); });
 
       drawExams(); drawStats(); paint();
       if (st.running) { if (leftNow() <= 0) finish(); else loop(); }
