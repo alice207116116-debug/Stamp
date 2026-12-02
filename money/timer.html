@@ -562,39 +562,70 @@
     .tm-more-tx svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
     .tm-more:hover .tm-more-tx { color: #141414; }
     .tm-more:hover .tm-more-tx svg { transform: translateX(2px); }
-    .tm-all { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(20,20,20,.36); backdrop-filter: blur(3px); }
+    .tm-all { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(20,20,20,.4); backdrop-filter: blur(3px); }
     .tm-all[hidden] { display: none; }
-    .tm-all-box { display: flex; flex-direction: column; width: 600px; max-width: 100%; max-height: 88vh; background: #fff; border-radius: 26px; box-shadow: 0 30px 80px rgba(0,0,0,.28); animation: tm-all-in .22s cubic-bezier(.2,.8,.2,1); }
+    .tm-all-box { display: flex; flex-direction: column; width: 1120px; max-width: 100%; height: 92vh; background: #fafafa; border-radius: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.28); animation: tm-all-in .22s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
     @keyframes tm-all-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
-    .tm-all-head { display: flex; align-items: center; justify-content: space-between; padding: 24px 26px 4px; }
-    .tm-all-head h3 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.6px; color: #141414; }
-    .tm-all-x { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f5f5f5; color: #777; font-size: 20px; cursor: pointer; }
-    .tm-all-body { overflow-y: auto; padding: 14px 26px 26px; }
-    .tm-all-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .tm-all-sum div { padding: 14px 16px; border-radius: 16px; background: #f7f7f7; }
+    .tm-all-head { display: flex; align-items: center; gap: 16px; padding: 22px 28px; background: #fff; border-bottom: 1px solid #efefef; }
+    .tm-all-head h3 { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: -.7px; color: #141414; }
+    .tm-all-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #f2f2f2; }
+    .tm-all-tabs button { height: 32px; padding: 0 14px; border: 0; border-radius: 9px; background: none; font: 700 13.5px 'Pretendard', sans-serif; color: #888; cursor: pointer; }
+    .tm-all-tabs button[aria-selected="true"] { background: #fff; color: #141414; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    .tm-all-x { margin-left: auto; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #f2f2f2; color: #777; font-size: 22px; cursor: pointer; }
+    .tm-all-body { flex: 1; overflow-y: auto; padding: 22px 28px 30px; }
+    .tm-all-sum { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .tm-all-sum div { padding: 16px 18px; border-radius: 18px; background: #fff; border: 1px solid #efefef; }
     .tm-all-sum small { display: block; font-size: 12.5px; font-weight: 600; color: #999; }
-    .tm-all-sum b { display: block; margin-top: 4px; font-size: 21px; font-weight: 800; letter-spacing: -.6px; color: #141414; }
-    .tm-all-h { margin: 22px 0 8px; font-size: 14px; font-weight: 800; color: #333; }
-    .tm-all-ex .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 8px 0; }
-    .tm-all-ex .row span { overflow: hidden; font-size: 14.5px; font-weight: 600; color: #333; white-space: nowrap; text-overflow: ellipsis; }
-    .tm-all-ex .row b { font-size: 14px; font-weight: 800; color: #141414; }
-    .tm-all-ex .row i { grid-column: 1 / -1; display: block; height: 6px; border-radius: 6px; background: #f0f0f0; overflow: hidden; }
-    .tm-all-ex .row i em { display: block; height: 100%; border-radius: 6px; background: var(--sub, #24211d); }
+    .tm-all-sum b { display: block; margin-top: 6px; font-size: 22px; font-weight: 800; letter-spacing: -.6px; color: #141414; }
+    .tm-all-sum em { display: block; margin-top: 2px; font-size: 12px; font-style: normal; color: #aaa; }
+    .tm-all-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+    .tm-all-card { padding: 20px 22px; border-radius: 20px; background: #fff; border: 1px solid #efefef; }
+    .tm-all-card + .tm-all-card { margin-top: 14px; }
+    .tm-all-h { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 14px; font-size: 15px; font-weight: 800; color: #222; }
+    .tm-all-h small { font-size: 12.5px; font-weight: 600; color: #aaa; }
+    .tm-chart { display: flex; align-items: flex-end; gap: 3px; height: 200px; padding-top: 18px; }
+    .tm-chart .c { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+    .tm-chart .c i { display: block; min-height: 3px; border-radius: 5px 5px 2px 2px; background: #f8b2a7; }
+    .tm-chart .c.zero i { background: #eee; }
+    .tm-chart .c.today i { background: #f24631; }
+    .tm-chart .c:hover i { background: #f24631; }
+    .tm-chart .c em { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); padding: 3px 7px; border-radius: 7px; background: #141414;
+                      font-size: 11.5px; font-style: normal; font-weight: 700; color: #fff; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
+    .tm-chart .c:hover em { opacity: 1; }
+    .tm-chart-x { display: flex; gap: 3px; margin-top: 6px; }
+    .tm-chart-x span { flex: 1; font-size: 11px; color: #aaa; text-align: center; white-space: nowrap; overflow: visible; }
+    .tm-bars .row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 70px; align-items: center; gap: 10px; padding: 5px 0; }
+    .tm-bars .row span { overflow: hidden; font-size: 13.5px; font-weight: 600; color: #555; white-space: nowrap; text-overflow: ellipsis; }
+    .tm-bars.wide .row { grid-template-columns: minmax(0, 1fr) 70px; }
+    .tm-bars.wide .row i { grid-column: 1 / -1; grid-row: 2; }
+    .tm-bars .row i { display: block; height: 10px; border-radius: 10px; background: #f2f2f2; overflow: hidden; }
+    .tm-bars .row i em { display: block; height: 100%; border-radius: 10px; background: #24211d; }
+    .tm-bars .row.top i em { background: #f24631; }
+    .tm-bars .row b { font-size: 13px; font-weight: 800; color: #141414; text-align: right; }
     .tm-all-days details { border-top: 1px solid #f1f1f1; }
     .tm-all-days details:first-child { border-top: 0; }
-    .tm-all-days summary { display: flex; align-items: center; gap: 10px; padding: 13px 2px; list-style: none; cursor: pointer; }
+    .tm-all-days summary { display: grid; grid-template-columns: 120px 80px minmax(0, 1fr) 80px 14px; align-items: center; gap: 12px; padding: 12px 2px; list-style: none; cursor: pointer; }
     .tm-all-days summary::-webkit-details-marker { display: none; }
     .tm-all-days summary span { font-size: 14.5px; font-weight: 700; color: #222; }
     .tm-all-days summary small { font-size: 12.5px; color: #aaa; }
-    .tm-all-days summary b { margin-left: auto; font-size: 14.5px; font-weight: 800; color: #141414; }
-    .tm-all-days summary::after { content: ""; width: 7px; height: 7px; margin: 0 4px 0 6px; border-right: 2px solid #bbb; border-bottom: 2px solid #bbb; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+    .tm-all-days summary i { display: block; height: 6px; border-radius: 6px; background: #f2f2f2; overflow: hidden; }
+    .tm-all-days summary i em { display: block; height: 100%; background: #f8b2a7; }
+    .tm-all-days summary b { font-size: 14.5px; font-weight: 800; color: #141414; text-align: right; }
+    .tm-all-days summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid #bbb; border-bottom: 2px solid #bbb; transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
     .tm-all-days details[open] summary::after { transform: rotate(225deg) translateY(-2px); }
-    .tm-all-days ul { margin: 0 0 10px; padding: 0 2px; list-style: none; }
-    .tm-all-days li { display: flex; gap: 12px; padding: 6px 0; font-size: 13.5px; color: #666; }
-    .tm-all-days li time { width: 42px; color: #aaa; font-variant-numeric: tabular-nums; }
+    .tm-all-days ul { margin: 0 0 12px; padding: 4px 14px; list-style: none; border-radius: 12px; background: #fafafa; }
+    .tm-all-days li { display: flex; gap: 14px; padding: 8px 0; font-size: 13.5px; color: #555; }
+    .tm-all-days li + li { border-top: 1px dashed #eee; }
+    .tm-all-days li time { width: 44px; color: #aaa; font-variant-numeric: tabular-nums; }
     .tm-all-days li b { margin-left: auto; color: #333; }
-    .tm-all-empty { padding: 18px 0; font-size: 14px; color: #999; text-align: center; }
-    @media (max-width: 520px) { .tm-all-sum { grid-template-columns: 1fr 1fr; } .tm-all-sum div:first-child { grid-column: 1 / -1; } }
+    .tm-all-empty { padding: 26px 0; font-size: 14px; color: #999; text-align: center; }
+    @media (max-width: 1000px) { .tm-all-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tm-all-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      .tm-all { padding: 0; } .tm-all-box { height: 100vh; border-radius: 0; }
+      .tm-all-head { flex-wrap: wrap; padding: 16px 18px; } .tm-all-tabs { order: 3; width: 100%; } .tm-all-tabs button { flex: 1; }
+      .tm-all-body { padding: 16px 16px 24px; } .tm-all-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tm-all-days summary { grid-template-columns: 1fr auto 14px; } .tm-all-days summary small, .tm-all-days summary i { display: none; }
+    }
 
     /* ===== 집중 화면 (크게 보기) ===== */
     html.tm-zen, html.tm-zen body { overflow: hidden; }
@@ -806,13 +837,26 @@
   <!-- 공부 기록 전체 -->
   <div class="tm-all" id="tmAll" hidden>
     <div class="tm-all-box" role="dialog" aria-modal="true" aria-labelledby="tmAllTitle">
-      <div class="tm-all-head"><h3 id="tmAllTitle">공부 기록 전체</h3><button type="button" class="tm-all-x" id="tmAllX" aria-label="닫기">×</button></div>
+      <div class="tm-all-head">
+        <h3 id="tmAllTitle">공부 기록 전체</h3>
+        <div class="tm-all-tabs" id="tmAllTabs" role="tablist" aria-label="기간">
+          <button type="button" role="tab" data-p="7">최근 7일</button><button type="button" role="tab" data-p="30" aria-selected="true">최근 30일</button><button type="button" role="tab" data-p="all">전체</button>
+        </div>
+        <button type="button" class="tm-all-x" id="tmAllX" aria-label="닫기">×</button>
+      </div>
       <div class="tm-all-body">
         <div class="tm-all-sum" id="tmAllSum"></div>
-        <p class="tm-all-h">시험별</p>
-        <div class="tm-all-ex" id="tmAllEx"></div>
-        <p class="tm-all-h">날짜별</p>
-        <div class="tm-all-days" id="tmAllDays"></div>
+        <div class="tm-all-grid">
+          <div>
+            <section class="tm-all-card"><p class="tm-all-h">날마다 공부한 시간 <small id="tmAllChartSub"></small></p><div class="tm-chart" id="tmAllChart"></div><div class="tm-chart-x" id="tmAllChartX"></div></section>
+            <section class="tm-all-card"><p class="tm-all-h">날짜별 기록 <small>누르면 자세히 보여요</small></p><div class="tm-all-days" id="tmAllDays"></div></section>
+          </div>
+          <div>
+            <section class="tm-all-card"><p class="tm-all-h">시험별</p><div class="tm-bars wide" id="tmAllEx"></div></section>
+            <section class="tm-all-card"><p class="tm-all-h">요일별 <small>공부한 시간 합계</small></p><div class="tm-bars" id="tmAllWd"></div></section>
+            <section class="tm-all-card"><p class="tm-all-h">언제 집중했나요 <small>집중 횟수</small></p><div class="tm-bars" id="tmAllHr"></div></section>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1100,31 +1144,77 @@
       /* 페이지를 떠났다 와도 이어서 · 그사이 끝났으면 바로 기록 */
       /* ---------- 공부 기록 전체 ---------- */
       function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+      var allP = '30';
       function drawAll() {
-        var all = E.sessions(), t = E.today(), monK = E.ymd(E.monday(t)), monthK = E.ymd(t).slice(0, 7);
-        var tot = 0, wk = 0, mo = 0, byEx = {}, byDay = {};
-        all.forEach(function (s) {
-          var m = +s.mins || 0; tot += m;
-          if (s.day >= monK) wk += m;
-          if (s.day.slice(0, 7) === monthK) mo += m;
-          var nm = s.name || '자유 공부'; byEx[nm] = (byEx[nm] || 0) + m;
-          (byDay[s.day] = byDay[s.day] || []).push(s);
+        var all = E.sessions(), t = E.today(), todayK = E.ymd(t);
+        /* 기간 */
+        var first = all.reduce(function (m, x) { return !m || x.day < m ? x.day : m; }, null);
+        var nDays = allP === 'all' ? (first ? Math.round((t - new Date(first + 'T00:00:00')) / E.DAY) + 1 : 7) : +allP;
+        nDays = Math.max(nDays, 7);
+        var fromK = E.ymd(E.addDays(t, -(nDays - 1)));
+        var list = all.filter(function (x) { return x.day >= fromK && x.day <= todayK; });
+        var byDay = {}, byEx = {}, wd = [0, 0, 0, 0, 0, 0, 0], hr = { '새벽': 0, '오전': 0, '오후': 0, '저녁': 0, '밤': 0 }, tot = 0;
+        list.forEach(function (x) {
+          var m = +x.mins || 0; tot += m;
+          (byDay[x.day] = byDay[x.day] || []).push(x);
+          var nm = x.name || '자유 공부'; byEx[nm] = (byEx[nm] || 0) + m;
+          wd[new Date(x.day + 'T00:00:00').getDay()] += m;
+          var h = parseInt((x.time || '12').split(':')[0], 10);
+          hr[h < 6 ? '새벽' : h < 12 ? '오전' : h < 18 ? '오후' : h < 22 ? '저녁' : '밤']++;
         });
-        $('tmAllSum').innerHTML = '<div><small>지금까지</small><b>' + E.hm(tot) + '</b></div>' +
-          '<div><small>이번 주</small><b>' + E.hm(wk) + '</b></div><div><small>이번 달</small><b>' + E.hm(mo) + '</b></div>';
-        var names = Object.keys(byEx).sort(function (a, b) { return byEx[b] - byEx[a]; }), max = names.length ? byEx[names[0]] || 1 : 1;
-        $('tmAllEx').innerHTML = names.length ? names.map(function (n) {
-          return '<div class="row"><span>' + esc(n) + '</span><b>' + E.hm(byEx[n]) + '</b><i><em style="width:' + Math.max(byEx[n] / max * 100, 3) + '%"></em></i></div>';
-        }).join('') : '<p class="tm-all-empty">아직 기록이 없어요. 시작을 누르면 쌓여요</p>';
-        var days = Object.keys(byDay).sort().reverse(), todayK = E.ymd(t);
-        $('tmAllDays').innerHTML = days.length ? days.map(function (k, i) {
-          var list = byDay[k], sum = list.reduce(function (a, s) { return a + (+s.mins || 0); }, 0), d = new Date(k + 'T00:00:00');
-          var label = k === todayK ? '오늘' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + E.WD[d.getDay()] + ')';
-          return '<details' + (i === 0 ? ' open' : '') + '><summary><span>' + label + '</span><small>집중 ' + list.length + '번</small><b>' + E.hm(sum) + '</b></summary><ul>' +
-            list.slice().reverse().map(function (s) { return '<li><time>' + esc(s.time || '') + '</time><span>' + esc(s.name || '자유 공부') + '</span><b>' + (+s.mins || 0) + '분</b></li>'; }).join('') +
+        var dayKeys = Object.keys(byDay).sort();
+        var sumOf = function (k) { return byDay[k].reduce(function (a, x) { return a + (+x.mins || 0); }, 0); };
+        var best = null; dayKeys.forEach(function (k) { if (!best || sumOf(k) > sumOf(best)) best = k; });
+        /* 가장 길게 이어서 공부한 날 수 */
+        var run = 0, longest = 0;
+        for (var i = 0; i < nDays; i++) { var k = E.ymd(E.addDays(t, -(nDays - 1) + i)); if (byDay[k]) { run++; if (run > longest) longest = run; } else run = 0; }
+        var label = function (k) { var d = new Date(k + 'T00:00:00'); return k === todayK ? '오늘' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + E.WD[d.getDay()] + ')'; };
+        $('tmAllSum').innerHTML =
+          '<div><small>공부한 시간</small><b>' + E.hm(tot) + '</b><em>' + (allP === 'all' ? '지금까지' : '최근 ' + nDays + '일') + '</em></div>' +
+          '<div><small>하루 평균</small><b>' + E.hm(dayKeys.length ? Math.round(tot / dayKeys.length) : 0) + '</b><em>공부한 날 기준</em></div>' +
+          '<div><small>공부한 날</small><b>' + dayKeys.length + '일</b><em>' + nDays + '일 중</em></div>' +
+          '<div><small>집중 횟수</small><b>' + list.length + '번</b><em>타이머로 끝낸 횟수</em></div>' +
+          '<div><small>최장 연속</small><b>' + longest + '일</b><em>하루도 안 빠지고</em></div>' +
+          '<div><small>가장 많이 한 날</small><b>' + (best ? E.hm(sumOf(best)) : '-') + '</b><em>' + (best ? label(best) : '아직 없어요') + '</em></div>';
+        /* 날마다 막대 (최대 60칸) */
+        var cn = Math.min(nDays, 60), vals = [], mx = 1;
+        for (var j = 0; j < cn; j++) { var kk = E.ymd(E.addDays(t, -(cn - 1) + j)), v = byDay[kk] ? sumOf(kk) : 0; vals.push([kk, v]); if (v > mx) mx = v; }
+        $('tmAllChartSub').textContent = cn < nDays ? '최근 60일' : '';
+        $('tmAllChart').innerHTML = vals.map(function (p) {
+          return '<div class="c' + (p[1] ? '' : ' zero') + (p[0] === todayK ? ' today' : '') + '"><i style="height:' + Math.max(p[1] / mx * 100, 2) + '%"></i><em>' + label(p[0]) + ' · ' + E.hm(p[1]) + '</em></div>';
+        }).join('');
+        var step = cn <= 7 ? 1 : cn <= 31 ? 5 : 10;
+        $('tmAllChartX').innerHTML = vals.map(function (p, i2) {
+          var d = new Date(p[0] + 'T00:00:00');
+          return '<span>' + ((cn - 1 - i2) % step === 0 ? (cn <= 7 ? E.WD[d.getDay()] : (d.getMonth() + 1) + '/' + d.getDate()) : '') + '</span>';
+        }).join('');
+        /* 막대 목록 */
+        function bars(pairs, unitFn) {
+          var m = Math.max.apply(null, pairs.map(function (p) { return p[1]; }).concat([1])), top = m > 0 ? m : -1;
+          return pairs.map(function (p) {
+            return '<div class="row' + (p[1] === top && p[1] > 0 ? ' top' : '') + '"><span>' + esc(p[0]) + '</span><i><em style="width:' + (p[1] ? Math.max(p[1] / m * 100, 3) : 0) + '%"></em></i><b>' + unitFn(p[1]) + '</b></div>';
+          }).join('');
+        }
+        var exPairs = Object.keys(byEx).sort(function (x, y) { return byEx[y] - byEx[x]; }).map(function (n) { return [n, byEx[n]]; });
+        $('tmAllEx').innerHTML = exPairs.length ? bars(exPairs, E.hm) : '<p class="tm-all-empty">이 기간에는 기록이 없어요</p>';
+        $('tmAllWd').innerHTML = bars([1, 2, 3, 4, 5, 6, 0].map(function (i3) { return [E.WD[i3] + '요일', wd[i3]]; }), E.hm);
+        $('tmAllHr').innerHTML = bars([['새벽', hr['새벽']], ['오전', hr['오전']], ['오후', hr['오후']], ['저녁', hr['저녁']], ['밤', hr['밤']]], function (n) { return n + '번'; });
+        /* 날짜별 */
+        var dmx = 1; dayKeys.forEach(function (k) { if (sumOf(k) > dmx) dmx = sumOf(k); });
+        $('tmAllDays').innerHTML = dayKeys.length ? dayKeys.slice().reverse().map(function (k, i4) {
+          var l = byDay[k], sm = sumOf(k);
+          return '<details' + (i4 === 0 ? ' open' : '') + '><summary><span>' + label(k) + '</span><small>집중 ' + l.length + '번</small><i><em style="width:' + (sm / dmx * 100) + '%"></em></i><b>' + E.hm(sm) + '</b></summary><ul>' +
+            l.slice().reverse().map(function (x) { return '<li><time>' + esc(x.time || '') + '</time><span>' + esc(x.name || '자유 공부') + '</span><b>' + (+x.mins || 0) + '분</b></li>'; }).join('') +
             '</ul></details>';
-        }).join('') : '<p class="tm-all-empty">아직 기록이 없어요</p>';
+        }).join('') : '<p class="tm-all-empty">이 기간에는 기록이 없어요. 타이머로 집중하면 여기에 쌓여요</p>';
       }
+      document.querySelectorAll('#tmAllTabs button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          allP = b.dataset.p;
+          document.querySelectorAll('#tmAllTabs button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+          drawAll();
+        });
+      });
       var allLast = null;
       function openAll() { drawAll(); allLast = document.activeElement; $('tmAll').hidden = false; document.body.style.overflow = 'hidden'; setTimeout(function () { $('tmAllX').focus(); }, 30); }
       function closeAll() { $('tmAll').hidden = true; document.body.style.overflow = ''; if (allLast) allLast.focus(); }
