@@ -848,8 +848,6 @@
       </form>
     </section>
 
-    <div class="sc-kpi rise" id="scKpi"></div>
-
     <section class="panel rise sc-card">
       <div class="panel-head"><h2>과목별 점수</h2><div class="sc-tabs" id="scTabs" role="tablist" aria-label="시험 고르기"></div></div>
       <div class="sc-rows-h"><span>과목</span><span>점수 <small>세로줄 = 목표</small></span><span>점수</span><span>목표</span><span>지난번</span></div>
@@ -884,10 +882,14 @@
       function sample() {
         var g = { 국어: 85, 수학: 80, 영어: 90, 한국사: 85, 과학: 80, 사회: 90 };
         var rows = [
-          ['1학기 중간고사', ago(220), { 국어: 74, 수학: 62, 영어: 80, 한국사: 72, 과학: 70, 사회: 74 }],
-          ['1학기 기말고사', ago(160), { 국어: 80, 수학: 64, 영어: 82, 한국사: 74, 과학: 72, 사회: 78 }],
-          ['2학기 중간고사', ago(60), { 국어: 85, 수학: 68, 영어: 86, 한국사: 78, 과학: 76, 사회: 77 }],
-          ['2학기 기말고사', ago(5), { 국어: 88, 수학: 82, 영어: 91, 한국사: 76, 과학: 84, 사회: 86 }]
+          ['고1 1학기 중간고사', ago(620), { 국어: 70, 수학: 58, 영어: 76, 한국사: 68, 과학: 66, 사회: 70 }],
+          ['고1 1학기 기말고사', ago(560), { 국어: 72, 수학: 61, 영어: 75, 한국사: 70, 과학: 68, 사회: 73 }],
+          ['고1 2학기 중간고사', ago(430), { 국어: 71, 수학: 60, 영어: 79, 한국사: 73, 과학: 69, 사회: 72 }],
+          ['고1 2학기 기말고사', ago(370), { 국어: 75, 수학: 63, 영어: 81, 한국사: 71, 과학: 71, 사회: 76 }],
+          ['고2 1학기 중간고사', ago(220), { 국어: 74, 수학: 62, 영어: 80, 한국사: 72, 과학: 70, 사회: 74 }],
+          ['고2 1학기 기말고사', ago(160), { 국어: 80, 수학: 64, 영어: 82, 한국사: 74, 과학: 72, 사회: 78 }],
+          ['고2 2학기 중간고사', ago(60), { 국어: 85, 수학: 68, 영어: 86, 한국사: 78, 과학: 76, 사회: 77 }],
+          ['고2 2학기 기말고사', ago(5), { 국어: 88, 수학: 82, 영어: 91, 한국사: 76, 과학: 84, 사회: 86 }]
         ];
         return rows.map(function (r, i) {
           return { id: 's' + i, name: r[0], date: r[1], sample: true, items: BASE.map(function (b) { return { sub: b, s: r[2][b], g: g[b] }; }) };
@@ -907,24 +909,15 @@
         var s = sorted(), cur = s.filter(function (t) { return t.id === selId; })[0] || s[s.length - 1];
         $('scSample').hidden = !tests.some(function (t) { return t.sample; });
         if (!cur) {
-          $('scKpi').innerHTML = '';
           $('scTabs').innerHTML = ''; $('scLine').innerHTML = ''; $('scFoot').innerHTML = '';
           $('scRows').innerHTML = '<div class="sc-empty"><b>아직 적은 점수가 없어요</b><p>시험이 끝나면 과목별 점수를 적어 보세요. 오르내림을 그래프로 보여 드려요.</p><button type="button" class="sc-add-btn" data-open>+ 첫 점수 적기</button></div>';
           $('scChart').innerHTML = '<p class="sc-none">점수를 두 번 이상 적으면 그래프가 그려져요</p>';
           return;
         }
         selId = cur.id;
-        var prev = prevOf(cur), a = avg(cur), pa = prev ? avg(prev) : null;
-        /* 맨 위 숫자 3개 */
-        var hit = cur.items.filter(function (x) { return x.g && x.s >= x.g; }).length, withGoal = cur.items.filter(function (x) { return x.g; }).length;
-        var best = null, bestD = 0;
-        if (prev) cur.items.forEach(function (x) { var p = subIn(prev, x.sub); if (p && x.s - p.s > bestD) { bestD = x.s - p.s; best = x.sub; } });
-        $('scKpi').innerHTML =
-          '<div><small>' + esc(cur.name) + ' 평균</small><b>' + r1(a) + '<em>점</em></b>' + (pa != null ? delta(a - pa) : '') + '</div>' +
-          '<div><small>목표 달성 과목</small><b>' + hit + '<em> / ' + (withGoal || cur.items.length) + '</em></b>' + (withGoal && hit === withGoal ? '<span class="up">전부 달성!</span>' : '') + '</div>' +
-          '<div><small>가장 많이 오른 과목</small><b>' + (best ? esc(best) : '–') + '</b>' + (best ? '<span class="up">▲ ' + bestD + '</span>' : '<span class="dn">' + (prev ? '오른 과목이 없어요' : '비교할 시험이 없어요') + '</span>') + '</div>';
+        var prev = prevOf(cur);
         /* 시험 고르기 */
-        $('scTabs').innerHTML = s.slice(-5).map(function (t) { return '<button type="button" role="tab" data-t="' + t.id + '" aria-selected="' + (t.id === cur.id) + '">' + esc(t.name) + '</button>'; }).join('');
+        $('scTabs').innerHTML = s.slice(-4).map(function (t) { return '<button type="button" role="tab" data-t="' + t.id + '" aria-selected="' + (t.id === cur.id) + '">' + esc(t.name) + '</button>'; }).join('');
         /* 과목별 줄 */
         $('scRows').innerHTML = cur.items.map(function (x) {
           var p = subIn(prev, x.sub), ok = !x.g || x.s >= x.g;
@@ -950,7 +943,7 @@
         var vals = pts.map(function (p) { return p.v; }).concat(goal ? [goal] : []);
         var lo = Math.max(0, Math.floor((Math.min.apply(null, vals) - 6) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max.apply(null, vals) + 4) / 10) * 10);
         if (hi - lo < 20) lo = Math.max(0, hi - 20);
-        var W = 760, H = 230, L = 44, Rr = 40, T = 26, B = 40;
+        var W = 760, H = 250, L = 44, Rr = 40, T = 26, B = 56;
         var X = function (i) { return L + (W - L - Rr) * (pts.length === 1 ? .5 : i / (pts.length - 1)); };
         var Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
         var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(line) + ' 점수 변화">';
@@ -961,11 +954,17 @@
           var last = i === pts.length - 1;
           h += '<circle cx="' + X(i) + '" cy="' + Y(p.v) + '" r="' + (last ? 7 : 5.5) + '" class="pt' + (last ? ' last' : '') + '"/>' +
                '<text x="' + X(i) + '" y="' + (Y(p.v) - 13) + '" class="v' + (last ? ' last' : '') + '" text-anchor="middle">' + r1(p.v) + '</text>' +
-               '<text x="' + X(i) + '" y="' + (H - 12) + '" class="ax" text-anchor="middle"></text>';
+               '<text x="' + X(i) + '" y="' + (H - 24) + '" class="ax" text-anchor="middle"></text>';
         });
         $('scChart').innerHTML = h + '</svg>';
         var xs = $('scChart').querySelectorAll('text.ax[text-anchor="middle"]');
-        pts.forEach(function (p, i) { if (xs[i]) xs[i].textContent = p.t.name; });
+        pts.forEach(function (p, i) {
+          if (!xs[i]) return;
+          var w = p.t.name.split(' '), a = w.length > 2 ? w.slice(0, -1).join(' ') : w[0], b = w.length > 2 ? w[w.length - 1] : w.slice(1).join(' ');
+          var t1 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t1.setAttribute('x', xs[i].getAttribute('x')); t1.textContent = a;
+          var t2 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t2.setAttribute('x', xs[i].getAttribute('x')); t2.setAttribute('dy', '15'); t2.textContent = b;
+          xs[i].appendChild(t1); if (b) xs[i].appendChild(t2);
+        });
       }
 
       /* ---------- 점수 적기 ---------- */

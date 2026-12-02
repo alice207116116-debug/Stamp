@@ -594,13 +594,14 @@
     .u-dd-list li svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
     .u-dd-list li[aria-selected="true"] svg { visibility: visible; }
     /* 시험 수에 맞춰 카드 크기 (1개면 꽉, 2개면 반씩, 3개 이상이면 3칸) */
-    .bd-grid { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); align-items: stretch; }
+    .bd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+    .bd-grid.one { grid-template-columns: 1fr; }
+    .bd-grid.odd > .bd-card:last-child { grid-column: 1 / -1; }
     .bd-card { display: flex; flex-direction: column; }
     .bd-card > .bd-stamp, .bd-card > .bd-done { margin-top: auto; }
     .bd-card > .bd-meta { margin-bottom: 12px; }
     .bd-board { grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); }
     .bd-c { max-width: 44px; max-height: 44px; justify-self: center; width: 100%; }
-    @media (max-width: 900px) { .bd-grid { grid-template-columns: repeat(min(var(--n, 3), 2), minmax(0, 1fr)); } }
     @media (max-width: 640px) { .bd-grid { grid-template-columns: 1fr; } }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
@@ -780,7 +781,7 @@
             '<button type="button" class="bd-stamp" id="bdFirst">+ 첫 시험 추가하기</button></section>';
           return;
         }
-        grid.style.setProperty('--n', u.length === 4 ? 2 : Math.min(u.length, 3));
+        grid.classList.toggle('one', u.length === 1); grid.classList.toggle('odd', u.length > 1 && u.length % 2 === 1);
         grid.innerHTML = u.map(board).join('');
       }
 
