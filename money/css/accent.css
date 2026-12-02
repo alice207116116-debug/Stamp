@@ -1,0 +1,50 @@
+/* =============================================================
+   두 번째 메인 색: 먹색 (#24211d)
+   · 빨강(--main-fill)은 도장 · 주요 버튼 · 마감 임박 표시에 그대로
+   · 먹색은 메뉴 선택 · 진행 막대 · 배지 · 링크/강조 글씨 · 선택된 버튼 · 스위치
+   · 모든 페이지 <head> 맨 끝에서 불러요 (각 페이지 색보다 나중에)
+   ============================================================= */
+:root {
+  --sub: #24211d;
+  --sub-light: #ecebe9;
+  --sub-tint: #f6f5f3;
+  /* 강조 글씨 · 연한 배경은 먹색 계열로 */
+  --main-dark: #24211d !important;
+  --main-light: #ecebe9 !important;
+  --main-tint: #f6f5f3 !important;
+  --main-mid: #b9b6b1 !important;
+}
+
+/* 사이드바 메뉴 선택 */
+header.nav.sb .nav-menu a.active { background: var(--sub-light); color: var(--sub); box-shadow: inset 3px 0 0 var(--sub); }
+
+/* 진행 막대 (오늘 분량을 다 채우면 빨강으로 바뀌는 건 그대로) */
+.today-bar i { background: var(--sub); }
+.ex-mini i, .sb-today .sb-bar i, .list .share i { background: var(--sub); }
+.tm-ring { stroke: var(--sub); }
+.tm-bar.today i { background: var(--sub); }
+.tm-bar.has i { background: #cfccc7; }
+
+/* D-day 배지 (7일 이내는 빨강 그대로) */
+.hero-dday, .ex-dd:not(.soon), .dday { background: var(--sub-light) !important; color: var(--sub) !important; }
+
+/* 선택된 버튼 · 칩 */
+.ex-chips button.on, .tm-chips button.on, .st-typecard .st-types button.on, .types button.on, .chips button.on {
+  border-color: var(--sub) !important; background: var(--sub-light) !important; color: var(--sub) !important;
+}
+.tm-modes button.on, .st-theme button[aria-checked="true"], .st-grade-list button[aria-checked="true"] { color: var(--sub) !important; }
+.tm-dd-list li[aria-selected="true"] { background: var(--sub-light) !important; color: var(--sub) !important; }
+.tm-dd.open .tm-dd-btn { border-color: var(--sub) !important; box-shadow: 0 0 0 4px rgba(36,33,29,.1) !important; }
+.tm-dd.open .tm-dd-btn svg { stroke: var(--sub) !important; }
+
+/* 스위치 */
+input:checked + .sw { background: var(--sub) !important; }
+
+/* 입력칸을 눌렀을 때 테두리 */
+.in:focus, .q-field:focus-within, .st-form input:focus, .st-form textarea:focus, .st-me-form input:focus, .st-name input:focus,
+.ex-form input:focus, .ex-form select:focus, .tm-done-form input:focus, .tm-dd-custom .box:focus-within {
+  border-color: var(--sub) !important; box-shadow: 0 0 0 4px rgba(36,33,29,.08) !important;
+}
+
+/* 오늘 표시: 테두리는 먹색, 숫자 칸은 빨강으로 강조 */
+.ex-slot.today { border-color: var(--sub) !important; }

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script src="./js/theme.js?v=20261202b"></script>
   <title>로그인 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -144,6 +145,7 @@
     .nav-title .nav-name { font-size: 24px !important; line-height: 1 !important; }
     .brand { font-size: 23px !important; }
   </style>
+  <link rel="stylesheet" href="./css/accent.css?v=20261202">
 </head>
 
 <body>
@@ -175,7 +177,7 @@
     <!-- 오른쪽: 로그인 -->
     <section class="side">
       <div class="side-top">
-        <a href="./settings.html#help">고객센터</a>
+        <a href="#" data-help role="button" aria-haspopup="dialog">고객센터</a>
       </div>
 
       <div class="form-wrap">
@@ -349,5 +351,6 @@
       }
     })();
   </script>
+  <script src="./js/help.js?v=20261202"></script>
 </body>
 </html>

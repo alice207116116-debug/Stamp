@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script src="./js/theme.js?v=20261202b"></script>
   <title>홈 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -351,6 +352,7 @@
                border: 1.5px dashed #d2d2d2; border-radius: 50%; }
     .ex-slot.later { border-color: #e2e2e2; }
     .ex-slot.today { border: 2px solid var(--main-fill); }
+    .ex-slot.today { width: 100%; max-width: 56px; margin-top: 0; }   /* 예전 .today 규칙(margin-top 30px)이 겹치지 않게 */
     .ex-slot.stamped { border-color: transparent; }
     .ex-slot svg { width: 112%; height: 112%; }
     .ex-slot.thud svg { animation: ex-thud .55s cubic-bezier(.2,1.6,.4,1) both; }
@@ -466,6 +468,7 @@
     .nav-title .nav-name { font-size: 24px !important; line-height: 1 !important; }
     .brand { font-size: 23px !important; }
   </style>
+  <link rel="stylesheet" href="./css/accent.css?v=20261202">
 </head>
 
 <body>

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script src="./js/theme.js?v=20261202b"></script>
   <title>설정 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -511,6 +512,59 @@
       .st-help-foot { flex-direction: column; align-items: flex-start; }
       .st-links .st-danger-link { margin-left: 0; }
     }
+
+    /* ===== 설정 v3: 내 정보 크게 · 유형 깔끔하게 · 빈칸 없이 ===== */
+    .st-wrap .st-card { margin-top: 16px; }
+    .st-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+    .st-top .st-card { display: flex; flex-direction: column; }
+    .st-mecard { padding: 30px 32px; }
+    .st-mecard .st-me-head { gap: 18px; }
+    .st-mecard .st-avatar { width: 76px; height: 76px; font-size: 30px; }
+    .st-mecard .st-me-name { font-size: 26px; letter-spacing: -.8px; }
+    .st-mecard .st-me-head small { margin-top: 4px; font-size: 14.5px; color: #8a8a8a; }
+    .st-mecard .st-me-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+    .st-mecard .st-me-form label { font-size: 13px; }
+    .st-mecard .st-me-form input { height: 46px; font-size: 15.5px; }
+    .st-mecard .st-me-btns { grid-column: 1 / -1; }
+    .st-statcard .st-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; margin-top: 14px; }
+    .st-statcard .st-stat { display: flex; flex-direction: column; justify-content: center; padding: 16px 18px; }
+    .st-statcard .st-stat b { font-size: 26px; }
+    .st-card-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; }
+    .st-card-head small { font-size: 13px; color: #999; }
+    .st-typecard .st-types { display: flex !important; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .st-typecard .st-types button { flex-direction: row !important; gap: 7px !important; height: 44px; padding: 0 16px !important; border: 1.5px solid #ececec;
+                                    border-radius: 99px !important; font-size: 14.5px !important; font-weight: 600; color: #444; }
+    .st-typecard .st-types button span { font-size: 17px !important; }
+    .st-typecard .st-types button.on { border-color: var(--main-fill); background: var(--main-tint, #fff3f0); color: var(--main-dark); font-weight: 800; }
+    .st-grade { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #f2f2f2; }
+    .st-grade[hidden] { display: none; }
+    .st-grade-label { font-size: 14px; font-weight: 700; color: #333; }
+    .st-grade-list { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 14px; background: #f4f4f4; }
+    .st-grade-list button { min-width: 52px; height: 34px; padding: 0 10px; border: 0; border-radius: 10px; background: none;
+                            font: 700 14px 'Pretendard', sans-serif; color: #888; cursor: pointer; }
+    .st-grade-list button[aria-checked="true"] { background: #fff; color: var(--main-dark); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    .st-grid { align-items: stretch !important; }
+    .st-grid > .st-card, .st-side { display: flex; flex-direction: column; }
+    .st-side { gap: 16px; }
+    .st-side .st-card { margin-top: 0 !important; flex: 1; }
+    .st-grid > .st-card { margin-top: 16px; }
+    .st-side { margin-top: 16px; }
+    .st-theme { display: inline-flex; flex-shrink: 0; gap: 4px; padding: 4px; border-radius: 12px; background: #f4f4f4; }
+    .st-theme button { height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: none; font: 700 13.5px 'Pretendard', sans-serif; color: #888; cursor: pointer; }
+    .st-theme button[aria-checked="true"] { background: #fff; color: #141414; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    .st-help-actions { display: inline-flex; align-items: center; gap: 12px; }
+    #help .st-faq { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; margin-top: 8px; }
+    #help .st-faq details:nth-child(2) { border-top: 0; }
+    @media (max-width: 900px) {
+      .st-top { grid-template-columns: 1fr; }
+      #help .st-faq { grid-template-columns: 1fr; }
+      #help .st-faq details:nth-child(2) { border-top: 1px solid #f2f2f2; }
+    }
+    @media (max-width: 640px) {
+      .st-mecard .st-me-form { grid-template-columns: 1fr; }
+      .st-mecard .st-avatar { width: 60px; height: 60px; font-size: 24px; }
+      .st-mecard .st-me-name { font-size: 22px; }
+    }
   </style>
   <link rel="stylesheet" href="./css/sidebar.css?v=20261202">
   <link rel="stylesheet" href="./css/layout.css?v=20261202">
@@ -523,6 +577,7 @@
     .nav-title .nav-name { font-size: 24px !important; line-height: 1 !important; }
     .brand { font-size: 23px !important; }
   </style>
+  <link rel="stylesheet" href="./css/accent.css?v=20261202">
 </head>
 
 <body>
@@ -643,9 +698,9 @@
       </div>
     </div>
 
-    <!-- 내 정보 + 나의 유형 -->
-    <section class="st-card st-profile rise" id="profile">
-      <div class="st-me">
+    <!-- 내 정보 · 내 기록 -->
+    <div class="st-top">
+      <section class="st-card st-mecard rise" id="profile">
         <div class="st-me-head">
           <span class="st-avatar" id="pfAvatar">나</span>
           <span><b class="st-me-name" id="pfTitle">내 정보</b><small id="pfType">유형을 골라 주세요</small></span>
@@ -655,12 +710,20 @@
           <label>이메일<input id="pfMail" type="email" maxlength="60" placeholder="name@mail.com" autocomplete="email"></label>
           <div class="st-me-btns"><span class="st-err" id="pfErr" role="alert"></span><button type="submit" class="st-btn st-btn-sm">저장</button></div>
         </form>
-      </div>
-      <div class="st-typebox" id="type">
-        <p class="st-label">나의 유형 <small>고르면 시험을 추가할 때 자주 보는 시험을 추천해 드려요</small></p>
-        <div class="st-types" id="stTypes" role="radiogroup" aria-label="나의 유형"></div>
-        <p class="st-label st-stats-label">내 기록</p>
+      </section>
+      <section class="st-card st-statcard rise">
+        <h2>내 기록</h2>
         <div class="st-stats" id="stStats"></div>
+      </section>
+    </div>
+
+    <!-- 나의 유형 · 학년 -->
+    <section class="st-card st-typecard rise" id="type">
+      <div class="st-card-head"><h2>나의 유형</h2><small>고르면 시험을 추가할 때 자주 보는 시험을 추천해 드려요</small></div>
+      <div class="st-types" id="stTypes" role="radiogroup" aria-label="나의 유형"></div>
+      <div class="st-grade" id="stGrade" hidden>
+        <span class="st-grade-label" id="stGradeLabel">학년</span>
+        <div class="st-grade-list" id="stGradeList" role="radiogroup" aria-label="학년"></div>
       </div>
     </section>
 
@@ -674,23 +737,31 @@
         <label class="st-row st-sw"><span><b>주간 리포트</b><small>일요일 저녁에 이번 주 도장을 정리해 드려요</small></span><input type="checkbox" data-n="weekly"><span class="sw" aria-hidden="true"></span></label>
       </section>
 
-      <!-- 오른쪽: 공부 방식 + 도움말 -->
+      <!-- 오른쪽: 공부 방식 · 화면 -->
       <div class="st-side">
         <section class="st-card rise" id="study">
           <h2>공부 방식</h2>
           <label class="st-row st-sw"><span><b>시험 전날은 복습일</b><small>새 범위는 전날까지 끝내고, 전날은 복습만 해요</small></span><input type="checkbox" id="stReview"><span class="sw" aria-hidden="true"></span></label>
         </section>
-
-        <section class="st-card rise" id="help">
-          <h2>도움말</h2>
-          <div class="st-faq" id="stFaq"></div>
-          <div class="st-help-foot">
-            <button type="button" class="st-line" id="askOpen">1:1 문의하기</button>
-            <a class="st-tel" href="tel:15880000">1588-0000 · 평일 09:00–18:00</a>
+        <section class="st-card rise" id="theme">
+          <h2>화면</h2>
+          <div class="st-row">
+            <span><b>화면 모드</b><small>밝게 · 어둡게 · 기기 설정 따라가기</small></span>
+            <div class="st-theme" id="stTheme" role="radiogroup" aria-label="화면 모드">
+              <button type="button" data-v="light">라이트</button><button type="button" data-v="dark">다크</button><button type="button" data-v="system">자동</button>
+            </div>
           </div>
         </section>
       </div>
     </div>
+
+    <!-- 도움말 -->
+    <section class="st-card rise" id="help">
+      <div class="st-card-head"><h2>도움말</h2>
+        <span class="st-help-actions"><a class="st-tel" href="tel:15880000">1588-0000 · 평일 09:00–18:00</a><button type="button" class="st-line" id="askOpen">1:1 문의하기</button></span>
+      </div>
+      <div class="st-faq" id="stFaq"></div>
+    </section>
 
     <!-- 계정 -->
     <section class="st-card st-account rise" id="account">
@@ -827,7 +898,8 @@
         $('pfMail').value = ls('wolyeoyu-mail');
         $('pfAvatar').textContent = (n || '나').charAt(0);
         $('pfTitle').textContent = n ? n + '님' : '내 정보';
-        $('pfType').textContent = ty ? ty.name + ' · 시험 준비 중' : '아래에서 나의 유형을 골라 주세요';
+        var gr = user().grade, grTxt = gr ? (/\d/.test(gr) ? ' ' + gr + '학년' : ' · ' + gr) : '';
+        $('pfType').textContent = ty ? ty.name + grTxt + ' · 시험 준비 중' : '아래에서 나의 유형을 골라 주세요';
       }
       /* 내 기록: 함께한 날 · 모은 도장 · 최고 연속 · 준비 중인 시험 */
       function drawStats() {
@@ -859,6 +931,23 @@
         drawMe(); toast('내 정보를 저장했어요');
       });
 
+      /* 학년: 초·중·고·대학생일 때만 */
+      var GRADES = { elem: ['1', '2', '3', '4', '5', '6'], mid: ['1', '2', '3'], high: ['1', '2', '3'], univ: ['1', '2', '3', '4', '대학원'] };
+      function drawGrade() {
+        var u = user(), g = GRADES[u.type], box = $('stGrade'), list = $('stGradeList');
+        box.hidden = !g; list.innerHTML = '';
+        if (!g) return;
+        $('stGradeLabel').textContent = (E.typeOf(u.type) || {}).name + ' 학년';
+        g.forEach(function (v) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.setAttribute('role', 'radio');
+          b.textContent = /\d/.test(v) ? v + '학년' : v;
+          b.setAttribute('aria-checked', String(u.grade) === v ? 'true' : 'false');
+          b.addEventListener('click', function () { setU({ grade: v }); drawGrade(); drawMe(); toast(b.textContent + '(으)로 저장했어요'); });
+          list.appendChild(b);
+        });
+      }
+
       /* 나의 유형 */
       function drawTypes() {
         var cur = user().type, box = $('stTypes'); box.innerHTML = '';
@@ -868,11 +957,27 @@
           if (t.id === cur) b.className = 'on';
           b.innerHTML = '<span aria-hidden="true">' + t.icon + '</span>' + t.name;
           b.title = '추천: ' + E.presets(t.id).map(function (p) { return p[0]; }).join(', ');
-          b.addEventListener('click', function () { setU({ type: t.id }); drawTypes(); drawMe(); toast(t.name + '(으)로 바꿨어요'); });
+          b.setAttribute('aria-label', t.name);
+          b.addEventListener('click', function () { var g = user().type === t.id ? user().grade : null; setU({ type: t.id, grade: g }); drawTypes(); drawGrade(); drawMe(); toast(t.name + '(으)로 바꿨어요'); });
           box.appendChild(b);
         });
       }
-      drawTypes();
+      drawTypes(); drawGrade();
+
+      /* 화면 모드: 라이트 · 다크 · 자동 */
+      function drawTheme() {
+        var v = window.STAMP_THEME ? STAMP_THEME.get() : 'light';
+        document.querySelectorAll('#stTheme button').forEach(function (b) {
+          b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', b.dataset.v === v ? 'true' : 'false');
+        });
+      }
+      document.querySelectorAll('#stTheme button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (window.STAMP_THEME) STAMP_THEME.set(b.dataset.v);
+          drawTheme(); toast(b.textContent + ' 모드로 바꿨어요');
+        });
+      });
+      drawTheme();
 
       /* 공부 방식 · 알림 */
       $('stReview').checked = user().reviewDay !== false;
