@@ -489,6 +489,23 @@
       .tm-sub { width: 56px; height: 56px; }
       .tm-dots i { width: 12px; height: 12px; }
     }
+
+    /* ===== 오늘 기록 카드 뺀 뒤: 카드 두 개 · 설정은 고르기 버튼 ===== */
+    .tm-side { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .tm-side .tm-card:last-child { grid-column: auto !important; }
+    .tm-set { display: flex !important; flex-direction: column; gap: 12px !important; margin-top: 16px !important; }
+    .tm-seg-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .tm-seg-row > span { font-size: 14.5px; font-weight: 600; color: #333; }
+    .tm-seg { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 14px; background: #f4f4f4; }
+    .tm-seg button { min-width: 46px; height: 34px; padding: 0 10px; border: 0; border-radius: 10px; background: none;
+                     font: 700 14.5px 'Pretendard', sans-serif; color: #888; font-variant-numeric: tabular-nums; cursor: pointer;
+                     transition: background .15s ease, color .15s ease; }
+    .tm-seg button:hover { color: #141414; }
+    .tm-seg button[aria-pressed="true"] { background: #fff; color: var(--main-dark); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    .tm-seg em { padding: 0 6px 0 2px; font-size: 13px; font-style: normal; color: #aaa; }
+    .tm-toggle { padding-top: 14px; border-top: 1px solid #f3f3f3; }
+    .tm-toggle + .tm-toggle { border-top: 0; padding-top: 0; }
+    @media (max-width: 700px) { .tm-side { grid-template-columns: 1fr !important; } }
   </style>
   <link rel="stylesheet" href="./css/sidebar.css?v=20261202">
   <link rel="stylesheet" href="./css/layout.css?v=20261202">
@@ -680,16 +697,16 @@
         </section>
 
         <section class="tm-card rise">
-          <div class="tm-head"><p class="tm-label">오늘 기록</p><span id="tmCnt"></span></div>
-          <ul class="tm-log" id="tmLog"></ul>
-        </section>
-
-        <section class="tm-card rise">
           <p class="tm-label">타이머 설정</p>
           <div class="tm-set">
+            <div class="tm-seg-row"><span>집중</span><div class="tm-seg" data-for="tmFocusMin"></div></div>
+            <div class="tm-seg-row"><span>짧은 휴식</span><div class="tm-seg" data-for="tmBreakMin"></div></div>
+            <div class="tm-seg-row"><span>긴 휴식</span><div class="tm-seg" data-for="tmLongMin"></div></div>
+            <div class="tm-hidden-selects" hidden>
             <label>집중<select id="tmFocusMin"><option value="25">25분</option><option value="30">30분</option><option value="45">45분</option><option value="50">50분</option></select></label>
             <label>짧은 휴식<select id="tmBreakMin"><option value="5">5분</option><option value="10">10분</option></select></label>
             <label>긴 휴식<select id="tmLongMin"><option value="15">15분</option><option value="20">20분</option><option value="30">30분</option></select></label>
+            </div>
           </div>
           <label class="tm-toggle"><input type="checkbox" id="tmAuto"><span class="sw" aria-hidden="true"></span>다음 시간 자동으로 시작</label>
           <label class="tm-toggle"><input type="checkbox" id="tmSound"><span class="sw" aria-hidden="true"></span>끝나면 알림 소리</label>
@@ -773,8 +790,8 @@
           return '<div class="tm-bar' + (v ? ' has' : '') + (isT ? ' today' : '') + '" title="' + E.WD[d.getDay()] + '요일 ' + E.hm(v) + '">' +
                  '<i style="height:' + Math.max(v / max * 100, 4) + '%"></i><span>' + E.WD[d.getDay()] + '</span></div>';
         }).join('');
-        $('tmCnt').textContent = list.length ? list.length + '번 · ' + E.hm(today) : '';
-        var ul = $('tmLog'); ul.innerHTML = '';
+        var ul = $('tmLog'); if (!ul) return;   /* 오늘 기록 카드는 뺐어요 */
+        ul.innerHTML = '';
         if (!list.length) { ul.innerHTML = '<li class="empty">오늘은 아직 기록이 없어요</li>'; return; }
         list.slice().reverse().forEach(function (s) {
           var li = document.createElement('li');
@@ -905,6 +922,22 @@
           if (!st.running && st.mode === p[1]) { st.left = dur(st.mode); keep(STKEY, st); }
           paint();
         });
+      });
+      /* 고르기 버튼: 누르면 숨은 선택 상자 값을 바꿔요 */
+      document.querySelectorAll('.tm-seg').forEach(function (seg) {
+        var sel = $(seg.dataset.for);
+        function draw() {
+          seg.innerHTML = '';
+          Array.prototype.forEach.call(sel.options, function (o) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.textContent = o.value; b.setAttribute('aria-pressed', o.value === sel.value ? 'true' : 'false');
+            b.setAttribute('aria-label', seg.previousElementSibling.textContent + ' ' + o.textContent);
+            b.addEventListener('click', function () { sel.value = o.value; sel.dispatchEvent(new Event('change')); draw(); });
+            seg.appendChild(b);
+          });
+          seg.insertAdjacentHTML('beforeend', '<em>분</em>');
+        }
+        draw();
       });
       $('tmAuto').addEventListener('change', function () { pref.auto = this.checked; keep(PKEY, pref); });
       $('tmSound').addEventListener('change', function () { pref.sound = this.checked; keep(PKEY, pref); });
