@@ -1,0 +1,19 @@
+/* =============================================================
+   화면이 넓을수록 페이지 전체를 같은 비율로 조금씩 키워요
+   · 글자 · 카드 · 사이드바가 함께 커져서 비율이 그대로예요
+   · 1280px 아래(노트북 작은 화면 · 태블릿 · 휴대폰)는 그대로
+   ============================================================= */
+:root { --z: 1; }
+@media (min-width: 1280px) { :root { --z: 1.06; } }
+@media (min-width: 1440px) { :root { --z: 1.12; } }
+@media (min-width: 1600px) { :root { --z: 1.18; } }
+@media (min-width: 1800px) { :root { --z: 1.26; } }
+@media (min-width: 2200px) { :root { --z: 1.36; } }
+
+html { zoom: var(--z); }
+
+/* 화면 높이(100vh)를 쓰는 곳은 키운 만큼 나눠서 스크롤이 생기지 않게 */
+body.has-sb { min-height: calc(100vh / var(--z)) !important; }
+.page { min-height: calc(100vh / var(--z)) !important; }
+
+@media print { html { zoom: 1; } }
