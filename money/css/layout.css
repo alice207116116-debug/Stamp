@@ -1,0 +1,16 @@
+/* =============================================================
+   본문을 화면에 맞추기 (홈 · 타이머 · 계획표 · 설정)
+   · 사이드바는 그대로 두고, 그 옆 남는 공간을 본문이 꽉 채워요
+   · 글자와 카드 크기는 그대로, 폭만 화면에 맞춰 늘어나요
+   ============================================================= */
+body.has-sb > main {
+  max-width: none !important;
+  width: 100%;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: clamp(20px, 3vw, 56px) !important;
+  padding-right: clamp(20px, 3vw, 56px) !important;
+}
+@media (max-width: 640px) {
+  body.has-sb > main { padding-left: 16px !important; padding-right: 16px !important; }
+}
