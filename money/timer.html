@@ -506,6 +506,30 @@
     .tm-toggle { padding-top: 14px; border-top: 1px solid #f3f3f3; }
     .tm-toggle + .tm-toggle { border-top: 0; padding-top: 0; }
     @media (max-width: 700px) { .tm-side { grid-template-columns: 1fr !important; } }
+
+    /* ===== 타이머 설정: 예전처럼 세 칸 + 예쁘게 펼쳐지는 목록 ===== */
+    .tm-set { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; flex-direction: row; gap: 8px !important; margin-top: 12px !important; }
+    .tm-dd-col { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: #888; }
+    .tm-dd { position: relative; }
+    .tm-dd-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 42px; padding: 0 10px 0 14px;
+                 border: 1.5px solid #e6e6e6; border-radius: 12px; background: #fff; font: 700 15px 'Pretendard', sans-serif; color: #141414;
+                 cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+    .tm-dd-btn:hover { border-color: #d0d0d0; }
+    .tm-dd-btn svg { width: 16px; height: 16px; fill: none; stroke: #999; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+    .tm-dd.open .tm-dd-btn { border-color: var(--main-fill); box-shadow: 0 0 0 4px rgba(242,70,49,.12); }
+    .tm-dd.open .tm-dd-btn svg { transform: rotate(180deg); stroke: var(--main-dark); }
+    .tm-dd-list { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 20; display: none; margin: 0; padding: 6px; list-style: none;
+                  background: #fff; border-radius: 16px; box-shadow: 0 18px 40px -12px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.05);
+                  transform-origin: top center; }
+    .tm-dd.open .tm-dd-list { display: block; animation: dd-in .18s cubic-bezier(.2,.8,.2,1); }
+    @keyframes dd-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+    .tm-dd-list li { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 10px 0 12px; border-radius: 11px;
+                     font-size: 15px; font-weight: 600; color: #333; cursor: pointer; outline: 0; }
+    .tm-dd-list li:hover, .tm-dd-list li:focus { background: #f5f5f5; }
+    .tm-dd-list li[aria-selected="true"] { background: var(--main-light); color: var(--main-dark); font-weight: 800; }
+    .tm-dd-list li svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+    .tm-dd-list li[aria-selected="true"] svg { visibility: visible; }
+    @media (prefers-reduced-motion: reduce) { .tm-dd.open .tm-dd-list { animation: none; } }
   </style>
   <link rel="stylesheet" href="./css/sidebar.css?v=20261202">
   <link rel="stylesheet" href="./css/layout.css?v=20261202">
@@ -699,9 +723,9 @@
         <section class="tm-card rise">
           <p class="tm-label">타이머 설정</p>
           <div class="tm-set">
-            <div class="tm-seg-row"><span>집중</span><div class="tm-seg" data-for="tmFocusMin"></div></div>
-            <div class="tm-seg-row"><span>짧은 휴식</span><div class="tm-seg" data-for="tmBreakMin"></div></div>
-            <div class="tm-seg-row"><span>긴 휴식</span><div class="tm-seg" data-for="tmLongMin"></div></div>
+            <div class="tm-dd-col"><span>집중</span><div class="tm-dd" data-for="tmFocusMin"></div></div>
+            <div class="tm-dd-col"><span>짧은 휴식</span><div class="tm-dd" data-for="tmBreakMin"></div></div>
+            <div class="tm-dd-col"><span>긴 휴식</span><div class="tm-dd" data-for="tmLongMin"></div></div>
             <div class="tm-hidden-selects" hidden>
             <label>집중<select id="tmFocusMin"><option value="25">25분</option><option value="30">30분</option><option value="45">45분</option><option value="50">50분</option></select></label>
             <label>짧은 휴식<select id="tmBreakMin"><option value="5">5분</option><option value="10">10분</option></select></label>
@@ -923,22 +947,39 @@
           paint();
         });
       });
-      /* 고르기 버튼: 누르면 숨은 선택 상자 값을 바꿔요 */
-      document.querySelectorAll('.tm-seg').forEach(function (seg) {
-        var sel = $(seg.dataset.for);
+      /* 펼치는 목록: 누르면 예쁜 목록이 열리고, 고르면 숨은 선택 상자 값을 바꿔요 */
+      var openDD = null;
+      function closeDD() { if (openDD) { openDD.classList.remove('open'); openDD.querySelector('.tm-dd-btn').setAttribute('aria-expanded', 'false'); openDD = null; } }
+      document.querySelectorAll('.tm-dd').forEach(function (dd) {
+        var sel = $(dd.dataset.for), label = dd.previousElementSibling.textContent;
+        dd.innerHTML = '<button type="button" class="tm-dd-btn" aria-haspopup="listbox" aria-expanded="false"><b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul class="tm-dd-list" role="listbox"></ul>';
+        var btn = dd.querySelector('.tm-dd-btn'), list = dd.querySelector('.tm-dd-list');
+        btn.setAttribute('aria-label', label + ' 시간 고르기');
         function draw() {
-          seg.innerHTML = '';
+          btn.querySelector('b').textContent = sel.options[sel.selectedIndex].textContent;
+          list.innerHTML = '';
           Array.prototype.forEach.call(sel.options, function (o) {
-            var b = document.createElement('button');
-            b.type = 'button'; b.textContent = o.value; b.setAttribute('aria-pressed', o.value === sel.value ? 'true' : 'false');
-            b.setAttribute('aria-label', seg.previousElementSibling.textContent + ' ' + o.textContent);
-            b.addEventListener('click', function () { sel.value = o.value; sel.dispatchEvent(new Event('change')); draw(); });
-            seg.appendChild(b);
+            var li = document.createElement('li');
+            li.setAttribute('role', 'option'); li.tabIndex = 0;
+            li.setAttribute('aria-selected', o.value === sel.value ? 'true' : 'false');
+            li.innerHTML = '<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+            li.firstChild.textContent = o.textContent;
+            function pick() { sel.value = o.value; sel.dispatchEvent(new Event('change')); draw(); closeDD(); btn.focus(); }
+            li.addEventListener('click', pick);
+            li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+            list.appendChild(li);
           });
-          seg.insertAdjacentHTML('beforeend', '<em>분</em>');
         }
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var was = openDD === dd; closeDD();
+          if (!was) { dd.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); openDD = dd;
+                      var cur = list.querySelector('[aria-selected="true"]'); if (cur) cur.focus(); }
+        });
         draw();
       });
+      document.addEventListener('click', function (e) { if (openDD && !openDD.contains(e.target)) closeDD(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDD(); });
       $('tmAuto').addEventListener('change', function () { pref.auto = this.checked; keep(PKEY, pref); });
       $('tmSound').addEventListener('change', function () { pref.sound = this.checked; keep(PKEY, pref); });
 

@@ -448,7 +448,7 @@
     .ex-more-btn:hover { background: #f5f5f5; color: #333; }
     .ex-more-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
     .ex-more-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
-    .ex-more { margin-top: 8px; padding-top: 18px; border-top: 1px solid #f1ede5; animation: ex-open .25s ease; }
+    .ex-more { margin-top: 22px; padding-top: 18px; border-top: 1px solid #f1ede5; }
     .ex-more[hidden], #exCols[hidden] { display: none !important; }
     @keyframes ex-open { from { opacity: 0; transform: translateY(-6px); } }
     .ex-more .ex-actions { margin-top: 0; }
@@ -547,8 +547,7 @@
         <!-- 버튼 하나만 크게 -->
       <button type="button" class="ex-finish ex-finish-big" id="exFinish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>오늘 분량 다 했어요</button>
       <p class="ex-done-note">오늘 분량을 다 했어요. 내일도 이렇게만 해요!</p>
-      <button type="button" class="ex-more-btn" id="exMoreBtn" aria-expanded="false" aria-controls="exMore"><span>더 보기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <div class="ex-more" id="exMore" hidden>
+      <div class="ex-more" id="exMore">
         <div class="ex-actions">
           <span class="ex-today-range" id="exRange"></span>
         </div>
@@ -573,17 +572,12 @@
             <span class="q-msg" id="exMsg">조금만 했으면 숫자로 적어 두세요. 다 채우면 도장이 찍혀요</span>
           </div>
         </form>
-        <!-- 오늘의 한 줄 -->
-        <div class="insight in-hero" id="exInsight">
-          <span class="in-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
-          <span class="in-txt"><b id="exInTitle"></b><small id="exInSub"></small></span>
-        </div>
       </div>
       <div class="hero-stamp" id="exStamp" aria-hidden="true"></div>
     </section>
 
 
-    <section class="cols up" id="exCols" style="animation-delay:.45s" hidden>
+    <section class="cols up" id="exCols" style="animation-delay:.45s">
       <!-- 이번 주 도장판 -->
       <div class="panel">
         <div class="panel-head">
@@ -702,6 +696,7 @@
 
       function renderInsight() {
         var ex = cur(), box = $('exInsight');
+        if (!box) return;   /* 오늘의 한 줄은 뺐어요 */
         box.classList.remove('warn');
         if (!ex) {
           $('exInTitle').textContent = '시험을 추가하면 하루 분량을 계산해 드려요';
@@ -862,15 +857,7 @@
         $('fChips').appendChild(b);
       });
       addBtn.addEventListener('click', function () { openForm(addForm.hidden); });
-      /* 더 보기: 기록칸 · 오늘 범위 · 다른 시험 · 도장판 · 시험 목록 */
-      function setMore(v) {
-        $('exMore').hidden = !v; $('exCols').hidden = !v;
-        $('exMoreBtn').setAttribute('aria-expanded', v ? 'true' : 'false');
-        $('exMoreBtn').querySelector('span').textContent = v ? '접기' : '더 보기';
-        try { localStorage.setItem('stamp-home-more', v ? '1' : '0'); } catch (e) {}
-      }
-      $('exMoreBtn').addEventListener('click', function () { setMore($('exMore').hidden); });
-      try { setMore(localStorage.getItem('stamp-home-more') === '1'); } catch (e) { setMore(false); }
+      function setMore() {}   /* 더 보기 없이 항상 보여요 */
 
       /* 사이드바의 '시험 추가' (home.html#add) */
       function fromHash() {
