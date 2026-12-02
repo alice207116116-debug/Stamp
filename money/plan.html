@@ -541,6 +541,15 @@
   </style>
   <link rel="stylesheet" href="./css/sidebar.css?v=20261202">
   <link rel="stylesheet" href="./css/layout.css?v=20261202">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%EB%8F%84%EC%9E%A5%EA%B9%A8%EA%B8%B0&display=swap">
+  <style>
+    /* 로고 글씨: 블랙 한 산스 */
+    .nav-name, .brand { font-family: 'Black Han Sans', 'Pretendard', sans-serif !important; font-weight: 400 !important; letter-spacing: 0.6px !important; }
+    .nav-title .nav-name { font-size: 24px !important; line-height: 1 !important; }
+    .brand { font-size: 23px !important; }
+  </style>
 </head>
 
 <body>
@@ -560,9 +569,6 @@
       <a href="./settings.html">설정</a>
     </nav>
     <div class="nav-user">
-      <button type="button" class="ib" aria-label="검색">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      </button>
       <button type="button" class="ib" aria-label="알림">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
         <i class="dot"></i>
@@ -845,7 +851,7 @@
   </script>
 
   <script>
-    /* ===== 알림 · 검색 (돋보기 누르면 검색창, 종 누르면 알림) ===== */
+    /* ===== 알림 (종 누르면 알림) ===== */
     (function () {
       var css = `
         .nav-user { position: relative; }
@@ -917,8 +923,7 @@
 
       var user = document.querySelector('.nav-user');
       var bell = document.querySelector('.ib[aria-label="알림"]');
-      var searchBtn = document.querySelector('.ib[aria-label="검색"]');
-      if (!user || !bell || !searchBtn) return;
+      if (!user || !bell) return;
 
       /* 공통 도구 */
       function pick(arr, n) {
@@ -987,79 +992,7 @@
       noti.addEventListener('click', function (e) { e.stopPropagation(); });
       document.addEventListener('click', closeNoti);
 
-      /* ---------- 검색 (돋보기) ---------- */
-      var PAGES = [
-        { t: '오늘 할 분량',     d: '홈',       u: './home.html',      i: 'target', k: '오늘 분량 하루 공부' },
-        { t: '다가오는 시험',    d: '홈',       u: './home.html',      i: 'cal',    k: '시험 목록 D-day 일정 추가' },
-        { t: '공부 타이머',      d: '타이머',    u: './timer.html',     i: 'trend',  k: '뽀모도로 집중 공부 시간 타이머' },
-        { t: '도장 달력',        d: '계획표',    u: './plan.html',      i: 'cal',    k: '도장 달력 연속 기록 날짜' },
-        { t: '1:1 문의',         d: '설정',      u: './settings.html#ask',    i: 'chat',   k: '상담 문의 고객센터' },
-        { t: '자주 묻는 질문',    d: '설정',      u: './settings.html#help',    i: 'info',   k: 'FAQ 도움말 고객센터' },
-        { t: '계획표',           d: '계획표',    u: './plan.html',            i: 'cal',    k: '날짜별 계획 인쇄 복습일' },
-        { t: '나의 유형',        d: '설정',      u: './settings.html#type',   i: 'gear',   k: '초등 중등 고등 대학생 토익 토플 공무원 자격증' },
-        { t: '알림 설정',        d: '설정',      u: './settings.html#notify',                i: 'gear',   k: '알림 푸시' }
-      ];
-      var HOT = ['오늘 할 분량', '도장 달력', '공부 타이머', '다가오는 시험', '알림 설정', '1:1 문의', '계획표'];
-
-      var sch = document.createElement('div');
-      sch.className = 'sch';
-      sch.hidden = true;
-      sch.innerHTML =
-        '<div class="sch-box" role="dialog" aria-label="검색">' +
-          '<label class="sch-input">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
-            '<input type="text" placeholder="메뉴, 기능, 시험 이름을 검색해 보세요">' +
-            '<kbd>ESC</kbd>' +
-          '</label>' +
-          '<div class="sch-body"></div>' +
-        '</div>';
-      document.body.appendChild(sch);
-      var input = sch.querySelector('input');
-      var body = sch.querySelector('.sch-body');
-
-      function items(list, q) {
-        return list.map(function (p, idx) {
-          var title = esc(p.t);
-          if (q) title = title.replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>');
-          return '<a class="sch-item' + (idx === 0 && q ? ' on' : '') + '" href="' + p.u + '">' +
-                   '<span class="sch-ic">' + svg(p.i) + '</span>' +
-                   '<span class="sch-txt"><b>' + title + '</b><small>' + p.d + '</small></span><i>→</i>' +
-                 '</a>';
-        }).join('');
-      }
-
-      function renderSearch() {
-        var raw = input.value.trim();
-        var q = raw.toLowerCase();
-        if (!q) {
-          body.innerHTML =
-            '<p class="sch-label">추천 검색어</p>' +
-            '<div class="sch-chips">' + pick(HOT, 5).map(function (h) { return '<button type="button">' + h + '</button>'; }).join('') + '</div>' +
-            '<p class="sch-label">바로가기</p>' + items(pick(PAGES, 3), '');
-          body.querySelectorAll('.sch-chips button').forEach(function (b) {
-            b.addEventListener('click', function () { input.value = b.textContent; renderSearch(); input.focus(); });
-          });
-          return;
-        }
-        var res = PAGES.filter(function (p) { return (p.t + ' ' + p.d + ' ' + p.k).toLowerCase().indexOf(q) > -1; });
-        body.innerHTML = res.length
-          ? '<p class="sch-label">검색 결과 ' + res.length + '개</p>' + items(res, esc(raw))
-          : '<p class="sch-empty">‘' + esc(raw) + '’에 대한 결과가 없어요</p>';
-      }
-
-      function openSearch() { closeNoti(); input.value = ''; renderSearch(); sch.hidden = false; setTimeout(function () { input.focus(); }, 30); }
-      function closeSearch() { sch.hidden = true; }
-
-      searchBtn.addEventListener('click', function (e) { e.stopPropagation(); openSearch(); });
-      sch.addEventListener('click', function (e) { if (e.target === sch) closeSearch(); });
-      sch.querySelector('kbd').addEventListener('click', closeSearch);
-      input.addEventListener('input', renderSearch);
-      input.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { var first = body.querySelector('.sch-item'); if (first) first.click(); }
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { closeSearch(); closeNoti(); }
-      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNoti(); });
     })();
   </script>
 

@@ -151,6 +151,34 @@
     .agree input { flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px; accent-color: var(--main-fill); cursor: pointer; }
     .agree small { display: block; font-size: 12.5px; color: #9aa09e; }
     .agree.err { box-shadow: 0 0 0 1.5px var(--red); }
+    /* 약관 동의 (Fixpick 방식) */
+    .terms { margin-top: 20px; padding: 4px 16px; border: 1.5px solid #e6e6e6; border-radius: 16px; background: #fff; transition: border-color .2s ease; }
+    .terms.err { border-color: var(--red); }
+    .terms input { flex-shrink: 0; width: 20px; height: 20px; margin: 0; accent-color: var(--main-fill); cursor: pointer; }
+    .terms-all { display: flex; align-items: center; gap: 10px; padding: 13px 0; border-bottom: 1px solid #eeeeee; cursor: pointer; }
+    .terms-all b { font-size: 15px; color: #141414; }
+    .terms-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; }
+    .terms-row label { flex: 1; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #444; cursor: pointer; }
+    .terms-view { flex-shrink: 0; padding: 4px 6px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; color: #8a8a8a; }
+    .terms-view:hover { background: #f5f5f5; color: #141414; }
+    .terms-msg { display: none; }
+    .terms-msg.show { display: block; }
+    .term-modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px;
+                  background: rgba(20,20,20,.36); backdrop-filter: blur(3px); }
+    .term-modal[hidden] { display: none; }
+    .term-box { display: flex; flex-direction: column; width: 560px; max-width: 100%; max-height: 86vh; background: #fff; border-radius: 26px;
+                box-shadow: 0 30px 80px rgba(0,0,0,.28); }
+    .term-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 26px 28px 16px; }
+    .term-tag { display: inline-block; margin-bottom: 6px; padding: 3px 9px; border-radius: 99px; background: #f1f1f1; font-size: 12px; font-weight: 700; color: #555; }
+    .term-tag.req { background: var(--main-light); color: var(--main-dark); }
+    .term-head h3 { font-size: 21px; font-weight: 800; letter-spacing: -.6px; color: #141414; }
+    .term-x { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f5f5f5; color: #777; font-size: 20px; }
+    .term-body { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; padding: 4px 28px 10px; }
+    .term-body h4 { margin-bottom: 5px; font-size: 15px; font-weight: 700; color: #141414; }
+    .term-body p { font-size: 14px; line-height: 1.7; color: #444; white-space: pre-line; word-break: keep-all; }
+    .term-foot { display: flex; gap: 10px; padding: 16px 28px 24px; border-top: 1px solid #eeeeee; }
+    .term-close { flex: 0 0 110px; height: 50px; border: 0; border-radius: 14px; background: #f3f3f3; color: #444; font-size: 15px; font-weight: 700; }
+    .term-ok { flex: 1; height: 50px; border: 0; border-radius: 14px; background: var(--main-fill); color: #fff; font-size: 15px; font-weight: 700; }
 
     /* 확인 메일 보낸 뒤 */
     .sent { display: none; text-align: center; }
@@ -163,6 +191,15 @@
     .sent p { margin-top: 10px; font-size: 15px; line-height: 1.6; color: #8a8f8d; word-break: keep-all; }
     .sent p b { color: #141414; }
     .sent .submit { display: flex; align-items: center; justify-content: center; margin-top: 28px; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=%EB%8F%84%EC%9E%A5%EA%B9%A8%EA%B8%B0&display=swap">
+  <style>
+    /* 로고 글씨: 블랙 한 산스 */
+    .nav-name, .brand { font-family: 'Black Han Sans', 'Pretendard', sans-serif !important; font-weight: 400 !important; letter-spacing: 0.6px !important; }
+    .nav-title .nav-name { font-size: 24px !important; line-height: 1 !important; }
+    .brand { font-size: 23px !important; }
   </style>
 </head>
 
@@ -224,13 +261,16 @@
             <p class="msg">비밀번호가 서로 달라요.</p>
           </div>
 
-          <label class="agree" id="agreeBox">
-            <input type="checkbox" id="agree">
-            <span>서비스 이용약관과 개인정보 처리에 동의해요 (필수)
-              <small>입력한 시험과 공부 기록은 하루 분량 계산에만 써요.</small></span>
-          </label>
+          <!-- 약관 동의 -->
+          <div class="terms" id="agreeBox">
+            <label class="terms-all"><input type="checkbox" id="agreeAll"><b>전체 동의하기</b></label>
+            <div class="terms-row"><label><input type="checkbox" data-term="service">[필수] 서비스 이용약관 동의</label><button type="button" class="terms-view" data-view="service">보기 ›</button></div>
+            <div class="terms-row"><label><input type="checkbox" data-term="privacy">[필수] 개인정보 수집·이용 동의</label><button type="button" class="terms-view" data-view="privacy">보기 ›</button></div>
+            <div class="terms-row"><label><input type="checkbox" data-term="marketing">[선택] 공부 응원 · 이벤트 알림 받기</label><button type="button" class="terms-view" data-view="marketing">보기 ›</button></div>
+          </div>
+          <p class="msg terms-msg" id="agreeMsg">필수 약관에 동의해 주세요.</p>
 
-          <button type="submit" class="submit" id="submitBtn">회원가입</button>
+          <button type="submit" class="submit" id="submitBtn">동의하고 회원가입</button>
         </form>
 
         <p class="join">이미 계정이 있나요?<a href="./login.html">로그인</a></p>
@@ -243,6 +283,21 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- 약관 보기 창 -->
+  <div class="term-modal" id="termModal" hidden>
+    <div class="term-box" role="dialog" aria-modal="true" aria-labelledby="termTitle">
+      <div class="term-head">
+        <div><span class="term-tag" id="termTag">필수</span><h3 id="termTitle"></h3></div>
+        <button type="button" class="term-x" id="termX" aria-label="닫기">×</button>
+      </div>
+      <div class="term-body" id="termBody"></div>
+      <div class="term-foot">
+        <button type="button" class="term-close" id="termClose">닫기</button>
+        <button type="button" class="term-ok" id="termOk">동의하기</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
@@ -277,20 +332,77 @@
       ['mail', 'pw', 'pw2'].forEach(function (id) {
         $(id).addEventListener('input', function () { this.closest('.f').classList.remove('err'); });
       });
-      $('agree').addEventListener('change', function () { $('agreeBox').classList.remove('err'); });
+      /* ---------- 약관 동의 ---------- */
+      var TERMS = {
+        service: { req: true, title: '도장깨기 서비스 이용약관', body: [
+          ['제1조 (목적)', '이 약관은 도장깨기(이하 "서비스")가 제공하는 시험 공부 계획 서비스를 이용하는 데 필요한 회원과 서비스 사이의 권리, 의무 및 책임 사항을 정해요.'],
+          ['제2조 (용어의 뜻)', '① "회원"은 이 약관에 동의하고 가입해 서비스를 이용하는 사람이에요.\n② "시험 계획"은 회원이 직접 등록한 시험 이름, 날짜, 범위와 매일의 공부 기록이에요.'],
+          ['제3조 (서비스 내용)', '서비스는 다음 기능을 제공해요.\n1. 시험 범위를 하루 분량으로 나누는 계획표와 도장 달력\n2. 공부 타이머와 공부 시간 기록\n3. 공부 알림'],
+          ['제4조 (회원의 의무)', '회원은 가입할 때 정확한 정보를 입력하고, 자신의 계정을 다른 사람이 쓰지 않도록 관리해야 해요.'],
+          ['제5조 (책임의 한계)', '하루 분량과 계획은 회원이 입력한 정보로 계산한 참고용이에요. 시험 결과를 보장하지는 않아요.'],
+          ['제6조 (회원 탈퇴)', '회원은 언제든지 설정에서 탈퇴하거나 기록을 지울 수 있어요.']
+        ] },
+        privacy: { req: true, title: '개인정보 수집·이용 동의', body: [
+          ['1. 수집하는 항목', '이메일 주소, 비밀번호, 이름(별명), 나의 유형, 시험 정보와 공부 기록'],
+          ['2. 수집·이용 목적', '회원 가입과 본인 확인, 하루 분량 계산, 공부 알림 발송, 고객 문의 응대'],
+          ['3. 보관 기간', '회원 탈퇴 시까지 보관해요. 단, 법령에 따라 보관해야 하는 정보는 정해진 기간 동안 보관해요.'],
+          ['4. 동의를 거부할 권리', '동의하지 않을 수 있어요. 다만 필수 항목이라 동의하지 않으면 회원가입을 할 수 없어요.']
+        ] },
+        marketing: { req: false, title: '공부 응원 · 이벤트 알림 수신 동의', body: [
+          ['1. 받는 내용', '새 기능 소개, 시험 기간 응원 메시지, 이벤트 소식을 보내 드려요.'],
+          ['2. 받는 방법', '이메일'],
+          ['3. 보관 기간', '동의를 철회하거나 회원 탈퇴할 때까지'],
+          ['4. 동의하지 않아도 돼요', '선택 항목이라 동의하지 않아도 가입과 이용에 아무 문제가 없어요. 설정에서 언제든 바꿀 수 있어요.']
+        ] }
+      };
+      var boxes = document.querySelectorAll('[data-term]');
+      function syncAll() {
+        $('agreeAll').checked = Array.prototype.every.call(boxes, function (b) { return b.checked; });
+        if (requiredOk()) { $('agreeBox').classList.remove('err'); $('agreeMsg').classList.remove('show'); }
+      }
+      function requiredOk() { return Array.prototype.every.call(boxes, function (b) { return !TERMS[b.dataset.term].req || b.checked; }); }
+      $('agreeAll').addEventListener('change', function () { var v = this.checked; boxes.forEach(function (b) { b.checked = v; }); syncAll(); });
+      boxes.forEach(function (b) { b.addEventListener('change', syncAll); });
+
+      var viewing = null, termModal = $('termModal');
+      function openTerm(k) {
+        var t = TERMS[k]; viewing = k;
+        $('termTag').textContent = t.req ? '필수' : '선택';
+        $('termTag').className = 'term-tag' + (t.req ? ' req' : '');
+        $('termTitle').textContent = t.title;
+        $('termBody').innerHTML = '';
+        t.body.forEach(function (x) {
+          var sec = document.createElement('section'), h = document.createElement('h4'), p = document.createElement('p');
+          h.textContent = x[0]; p.textContent = x[1]; sec.appendChild(h); sec.appendChild(p); $('termBody').appendChild(sec);
+        });
+        termModal.hidden = false; document.body.style.overflow = 'hidden';
+        setTimeout(function () { $('termOk').focus(); }, 30);
+      }
+      function closeTerm() {
+        termModal.hidden = true; document.body.style.overflow = '';
+        var b = document.querySelector('[data-view="' + viewing + '"]'); if (b) b.focus();
+      }
+      document.querySelectorAll('[data-view]').forEach(function (b) { b.addEventListener('click', function () { openTerm(b.dataset.view); }); });
+      $('termX').addEventListener('click', closeTerm);
+      $('termClose').addEventListener('click', closeTerm);
+      $('termOk').addEventListener('click', function () { document.querySelector('[data-term="' + viewing + '"]').checked = true; syncAll(); closeTerm(); });
+      termModal.addEventListener('click', function (e) { if (e.target === termModal) closeTerm(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !termModal.hidden) closeTerm(); });
 
       $('joinForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var mail = $('mail').value.trim(), pw = $('pw').value, pw2 = $('pw2').value;
-        var okM = MAIL_RE.test(mail), okP = pw.length >= 6, okP2 = okP && pw === pw2, okA = $('agree').checked;
+        var okM = MAIL_RE.test(mail), okP = pw.length >= 6, okP2 = okP && pw === pw2, okA = requiredOk();
         $('f-mail').classList.toggle('err', !okM);
         $('f-pw').classList.toggle('err', !okP);
         $('f-pw2').classList.toggle('err', okP && !okP2);
         $('agreeBox').classList.toggle('err', !okA);
+        $('agreeMsg').classList.toggle('show', !okA);
         if (!okM) return $('mail').focus();
         if (!okP) return $('pw').focus();
         if (!okP2) return $('pw2').focus();
-        if (!okA) return $('agree').focus();
+        if (!okA) return $('agreeAll').focus();
+        try { localStorage.setItem('stamp-marketing', document.querySelector('[data-term="marketing"]').checked ? '1' : '0'); } catch (err) {}
 
         var btn = $('submitBtn');
         btn.disabled = true; btn.textContent = '만드는 중…';
@@ -315,7 +427,7 @@
           })
           .catch(function (err) {
             btn.disabled = false;
-            btn.textContent = '회원가입';
+            btn.textContent = '동의하고 회원가입';
             showToast(err.message);
           });
       });
