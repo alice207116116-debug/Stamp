@@ -34,13 +34,23 @@
     }
     return [a,
       { id: 'e2', name: '토익', date: ymd(addDays(t, 30)), total: 20, unit: '회', done: 6, log: {} },
-      { id: 'e3', name: '컴활 1급 필기', date: ymd(addDays(t, 45)), total: 12, unit: '단원', done: 2, log: {} }];
+      { id: 'e3', name: '컴활 1급 필기', date: ymd(addDays(t, 45)), total: 480, unit: '쪽', done: 80, log: {} }];
   }
 
   function load() {
     var list = null;
     try { list = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-    return Array.isArray(list) ? list : sample();
+    if (Array.isArray(list)) {
+      /* 예전 예시(컴활 12단원)는 쪽수로 바꿔요: 1단원 = 40쪽 */
+      list.forEach(function (e) {
+        if (e.id === 'e3' && e.unit === '단원' && e.total === 12) {
+          e.unit = '쪽'; e.total = 480; e.done *= 40;
+          Object.keys(e.log || {}).forEach(function (k) { e.log[k].a *= 40; e.log[k].g *= 40; });
+        }
+      });
+      return list;
+    }
+    return sample();
   }
   /* 저장된 시험이 있는지 (없으면 load()는 예시를 돌려줘요) */
   function hasSaved() { try { return Array.isArray(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { return false; } }
@@ -125,14 +135,14 @@
   ];
   /* 이름 · 단위 · 보통 범위 (고르면 칸이 미리 채워져요, 바꿔도 돼요) */
   var PRESETS = {
-    elem:  [['단원평가', '단원', 5], ['받아쓰기', '회', 10], ['학기말 평가', '단원', 8], ['수학 익힘책', '쪽', 60]],
+    elem:  [['단원평가', '쪽', 40], ['받아쓰기', '회', 10], ['학기말 평가', '쪽', 120], ['수학 익힘책', '쪽', 60]],
     mid:   [['중간고사', '쪽', 150], ['기말고사', '쪽', 180], ['수행평가', '회', 3], ['영어 단어 시험', '회', 10]],
-    high:  [['중간고사', '쪽', 180], ['기말고사', '쪽', 220], ['모의고사', '회', 10], ['수능', '단원', 40], ['수행평가', '회', 3]],
+    high:  [['중간고사', '쪽', 180], ['기말고사', '쪽', 220], ['모의고사', '회', 10], ['수능', '쪽', 600], ['수행평가', '회', 3]],
     univ:  [['중간고사', '쪽', 200], ['기말고사', '쪽', 250], ['퀴즈', '문제', 50], ['편입 시험', '강', 60]],
-    lang:  [['토익', '회', 20], ['토플', '회', 10], ['오픽', '강', 20], ['텝스', '회', 10], ['JLPT', '단원', 20], ['HSK', '단원', 20]],
+    lang:  [['토익', '회', 20], ['토플', '회', 10], ['오픽', '강', 20], ['텝스', '회', 10], ['JLPT', '쪽', 300], ['HSK', '쪽', 300]],
     civil: [['9급 국가직', '강', 120], ['9급 지방직', '강', 120], ['경찰 공채', '강', 100], ['소방 공채', '강', 100], ['7급 공무원', '강', 150]],
-    cert:  [['컴활 1급 필기', '단원', 12], ['정보처리기사', '단원', 20], ['한국사능력검정', '강', 40], ['운전면허 필기', '문제', 1000], ['전산회계', '단원', 10]],
-    etc:   [['시험', '쪽', 100], ['자격 시험', '단원', 20], ['면접 준비', '회', 10]]
+    cert:  [['컴활 1급 필기', '쪽', 480], ['정보처리기사', '쪽', 800], ['한국사능력검정', '강', 40], ['운전면허 필기', '문제', 1000], ['전산회계', '쪽', 400]],
+    etc:   [['시험', '쪽', 100], ['자격 시험', '쪽', 400], ['면접 준비', '회', 10]]
   };
   var UKEY = 'stamp-user';
   function getUser() { try { return JSON.parse(localStorage.getItem(UKEY) || 'null') || {}; } catch (e) { return {}; } }
@@ -140,8 +150,8 @@
   function typeOf(id) { return TYPES.filter(function (t) { return t.id === id; })[0] || null; }
   function presets(typeId) {
     if (PRESETS[typeId]) return PRESETS[typeId];
-    /* 유형을 아직 안 골랐으면 많이 보는 시험을 섞어서 */
-    return [PRESETS.high[0], PRESETS.univ[1], PRESETS.lang[0], PRESETS.civil[0], PRESETS.cert[2]];
+    /* 유형을 아직 안 골랐으면 중·고등학생이 많이 보는 시험 */
+    return [['중간고사', '쪽', 180], ['기말고사', '쪽', 220], ['수행평가', '회', 3], ['모의고사', '회', 10], ['단원평가', '쪽', 40], ['영어 단어 시험', '회', 10]];
   }
 
   /* ---------- 기록 남기기 (홈 · 타이머가 같이 써요) ---------- */

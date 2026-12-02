@@ -636,6 +636,68 @@
     html.tm-zen .tm-mode, html.tm-zen .tm-for { font-size: 18px; }
     html.tm-zen #tmZen { background: #141414; color: #fff; }
     #tmZen svg { fill: none !important; stroke: currentColor; }
+    /* 전체 기록 (한눈에) */
+    .tm-all-box { width: 1000px; height: auto; max-height: 92vh; }
+    .tm-all-hero { padding: 6px 4px 4px; }
+    .tm-all-hero .big { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.8px; color: #333; }
+    .tm-all-hero .big b { font-size: 34px; font-weight: 800; color: #f24631; }
+    .tm-all-hero .sub { margin: 4px 0 0; font-size: 14px; color: #999; }
+    .tm-all-hero .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tm-all-hero .facts span { display: inline-flex; align-items: baseline; gap: 8px; padding: 10px 16px; border-radius: 14px; background: #fff; border: 1px solid #efefef; font-size: 14px; color: #666; }
+    .tm-all-hero .facts small { font-size: 12.5px; font-weight: 600; color: #aaa; }
+    .tm-all-hero .facts b { font-size: 16px; font-weight: 800; color: #141414; }
+    .tm-all-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); margin-top: 18px; }
+    .tm-hm-wd, .tm-hm { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .tm-hm-wd span { padding-bottom: 6px; font-size: 12px; font-weight: 700; color: #aaa; text-align: center; }
+    .tm-hm .c { display: flex; flex-direction: column; justify-content: space-between; height: 58px; padding: 7px 8px; border: 0; border-radius: 12px; background: #f4f3f1; font-family: 'Pretendard', sans-serif; text-align: left; cursor: pointer; }
+    .tm-hm .c b { font-size: 12.5px; font-weight: 700; color: #888; }
+    .tm-hm .c small { font-size: 12px; font-weight: 800; color: #24211d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tm-hm .c.out { background: none; cursor: default; } .tm-hm .c.out b { color: #d8d8d8; }
+    .tm-hm .l1, .tm-hm-key .l1 { background: #fde3df; }
+    .tm-hm .l2, .tm-hm-key .l2 { background: #f9b9ae; }
+    .tm-hm .l3, .tm-hm-key .l3 { background: #f47d6b; }
+    .tm-hm .l4, .tm-hm-key .l4 { background: #f24631; }
+    .tm-hm .l3 b, .tm-hm .l3 small, .tm-hm .l4 b, .tm-hm .l4 small { color: #fff; }
+    .tm-hm .c.today { box-shadow: inset 0 0 0 2px #24211d; }
+    .tm-hm .c.sel { outline: 3px solid #24211d; outline-offset: 2px; }
+    .tm-hm .c:not(.out):hover { filter: brightness(.96); }
+    .tm-hm-key { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 12px; font-size: 12px; color: #aaa; }
+    .tm-hm-key i { width: 14px; height: 14px; border-radius: 4px; }
+    .tm-hm-key span { margin: 0 4px; }
+    .tm-day-tot { margin: -6px 0 10px; font-size: 26px; font-weight: 800; letter-spacing: -.6px; color: #141414; }
+    .tm-day-list { margin: 0; padding: 4px 14px; list-style: none; border-radius: 12px; background: #fafafa; }
+    .tm-day-list li { display: flex; gap: 14px; padding: 9px 0; font-size: 13.5px; color: #555; }
+    .tm-day-list li + li { border-top: 1px dashed #eee; }
+    .tm-day-list time { width: 44px; color: #aaa; font-variant-numeric: tabular-nums; }
+    .tm-day-list b { margin-left: auto; color: #333; }
+    @media (max-width: 1000px) { .tm-all-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .tm-all-hero .big { font-size: 20px; } .tm-all-hero .big b { font-size: 26px; }
+      .tm-hm .c { height: 46px; padding: 5px 6px; } .tm-hm .c small { display: none; }
+      .tm-all-box { max-height: none; }
+    }
+    /* 거의 다 왔을 때: 불타는 다이얼 */
+    .tm-dial { container-type: size; }
+    .tm-fire { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+    .tm-dial.fire .tm-fire { opacity: 1; }
+    .tm-fire i, .tm-fire b { position: absolute; left: 50%; top: 50%; }
+    .tm-fire i { width: 26px; height: 40px; margin: -40px 0 0 -13px; transform-origin: 50% 100%;
+                 transform: rotate(var(--a)) translateY(calc(-50cqw + 30px)) scale(var(--s)); }
+    .tm-fire i::before { content: ""; position: absolute; inset: 0; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+                         background: radial-gradient(ellipse at 50% 78%, #fff3b0 0%, #ffc23d 28%, #ff7a1a 58%, rgba(242,70,49,.85) 78%, rgba(242,70,49,0) 100%);
+                         transform-origin: 50% 100%; animation: tm-flick 0.9s ease-in-out infinite alternate; animation-delay: var(--d); filter: blur(.4px); }
+    .tm-fire b { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #ffb13d; box-shadow: 0 0 6px #ff7a1a;
+                 transform: rotate(var(--a)) translateY(-50cqw); animation: tm-ember 2s ease-out infinite; animation-delay: var(--d); opacity: 0; }
+    @keyframes tm-flick { 0% { transform: scale(.85, .75); opacity: .75; } 40% { transform: scale(1.05, 1.15) skewX(-4deg); opacity: 1; } 100% { transform: scale(.95, 1.3) skewX(4deg); opacity: .85; } }
+    @keyframes tm-ember { 0% { transform: rotate(var(--a)) translateY(calc(-50cqw + 10px)); opacity: 0; } 15% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(calc(-50cqw - 40px)); opacity: 0; } }
+    .tm-dial.fire .tm-ring { stroke: #ff6a1f; filter: drop-shadow(0 0 6px rgba(255,122,26,.75)); animation: tm-glow 1.2s ease-in-out infinite alternate; }
+    @keyframes tm-glow { to { stroke: #f24631; filter: drop-shadow(0 0 14px rgba(255,90,30,.9)); } }
+    .tm-dial.fire .tm-time { color: #e5401f; }
+    .tm-dial.hot .tm-fire i { width: 32px; height: 54px; margin: -54px 0 0 -16px; transform: rotate(var(--a)) translateY(calc(-50cqw + 38px)) scale(var(--s)); }
+    .tm-dial.hot .tm-fire i::before { animation-duration: .55s; }
+    .tm-dial.hot .tm-time { animation: tm-heat .9s ease-in-out infinite alternate; }
+    @keyframes tm-heat { to { text-shadow: 0 0 18px rgba(255,106,31,.55); } }
+    @media (prefers-reduced-motion: reduce) { .tm-fire i::before, .tm-fire b, .tm-dial.fire .tm-ring, .tm-dial.hot .tm-time { animation: none; } .tm-fire b { display: none; } }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
 </head>
@@ -768,6 +830,7 @@
         </div>
 
         <div class="tm-dial" id="tmDial">
+          <div class="tm-fire" id="tmFire" aria-hidden="true"></div>
           <svg viewBox="0 0 260 260" aria-hidden="true">
             <circle class="tm-track" cx="130" cy="130" r="116"/>
             <circle class="tm-ring" id="tmRing" cx="130" cy="130" r="116"/>
@@ -845,16 +908,17 @@
         <button type="button" class="tm-all-x" id="tmAllX" aria-label="닫기">×</button>
       </div>
       <div class="tm-all-body">
-        <div class="tm-all-sum" id="tmAllSum"></div>
+        <div class="tm-all-hero" id="tmAllHero"></div>
         <div class="tm-all-grid">
+          <section class="tm-all-card">
+            <p class="tm-all-h">공부 달력 <small>색이 진할수록 많이 한 날 · 칸을 누르면 그날 기록</small></p>
+            <div class="tm-hm-wd"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+            <div class="tm-hm" id="tmAllCal"></div>
+            <div class="tm-hm-key"><span>적게</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>많이</span></div>
+          </section>
           <div>
-            <section class="tm-all-card"><p class="tm-all-h">날마다 공부한 시간 <small id="tmAllChartSub"></small></p><div class="tm-chart" id="tmAllChart"></div><div class="tm-chart-x" id="tmAllChartX"></div></section>
-            <section class="tm-all-card"><p class="tm-all-h">날짜별 기록 <small>누르면 자세히 보여요</small></p><div class="tm-all-days" id="tmAllDays"></div></section>
-          </div>
-          <div>
-            <section class="tm-all-card"><p class="tm-all-h">시험별</p><div class="tm-bars wide" id="tmAllEx"></div></section>
-            <section class="tm-all-card"><p class="tm-all-h">요일별 <small>공부한 시간 합계</small></p><div class="tm-bars" id="tmAllWd"></div></section>
-            <section class="tm-all-card"><p class="tm-all-h">언제 집중했나요 <small>집중 횟수</small></p><div class="tm-bars" id="tmAllHr"></div></section>
+            <section class="tm-all-card"><div id="tmAllDay"></div></section>
+            <section class="tm-all-card"><p class="tm-all-h">시험별 공부 시간</p><div class="tm-bars wide" id="tmAllEx"></div></section>
           </div>
         </div>
       </div>
@@ -865,7 +929,7 @@
 
 
   <script src="./js/api.js?v=20261202"></script>
-  <script src="./js/exams.js?v=20261202e"></script>
+  <script src="./js/exams.js?v=20261202g"></script>
   <script>
     /* ===== 공부 타이머 (뽀모도로) ===== */
     (function () {
@@ -888,6 +952,12 @@
       if (!st.left) st.left = dur(st.mode);
 
       var R = 2 * Math.PI * 116, ring = $('tmRing');
+      (function () {
+        var h = '';
+        for (var i = 0; i < 18; i++) h += '<i style="--a:' + (i * 20) + 'deg;--d:' + ((i * 7) % 10) / 10 + 's;--s:' + (0.8 + ((i * 5) % 6) / 10) + '"></i>';
+        for (var j = 0; j < 10; j++) h += '<b style="--a:' + (j * 36 + 12) + 'deg;--d:' + (j * 0.37 % 2).toFixed(2) + 's"></b>';
+        $('tmFire').innerHTML = h;
+      })();
       ring.style.strokeDasharray = R;
 
       /* ---------- 시험 고르기 ---------- */
@@ -920,6 +990,10 @@
         $('tmMode').textContent = LABEL[st.mode] + (st.running ? ' 중' : '');
         $('tmFor').textContent = st.mode === 'focus' ? (ex ? ex.name : '자유 공부') : '잠깐 쉬어요';
         $('tmDial').classList.toggle('rest', st.mode !== 'focus');
+        /* 거의 다 왔을 때 불타는 효과 (5분 또는 20% 남았을 때, 마지막 1분은 더 세게) */
+        var burn = st.mode === 'focus' && st.running && left > 0 && left <= Math.min(5 * 60000, total * 0.2);
+        $('tmDial').classList.toggle('fire', burn);
+        $('tmDial').classList.toggle('hot', burn && left <= 60000);
         ring.style.strokeDashoffset = R * (1 - Math.min(Math.max(1 - left / total, 0), 1));
         document.querySelectorAll('.tm-modes button').forEach(function (b) {
           b.classList.toggle('on', b.dataset.mode === st.mode); b.setAttribute('aria-selected', b.dataset.mode === st.mode ? 'true' : 'false');
@@ -1145,13 +1219,14 @@
       /* ---------- 공부 기록 전체 ---------- */
       function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
       var allP = '30';
+      var allSel = null;
+      function shortHm(m) { if (m < 60) return m + '분'; var h = Math.floor(m / 60), r = m % 60; return h + '시간' + (r ? ' ' + r + '분' : ''); }
       function drawAll() {
         var all = E.sessions(), t = E.today(), todayK = E.ymd(t);
-        /* 기간 */
         var first = all.reduce(function (m, x) { return !m || x.day < m ? x.day : m; }, null);
         var nDays = allP === 'all' ? (first ? Math.round((t - new Date(first + 'T00:00:00')) / E.DAY) + 1 : 7) : +allP;
         nDays = Math.max(nDays, 7);
-        var fromK = E.ymd(E.addDays(t, -(nDays - 1)));
+        var fromD = E.addDays(t, -(nDays - 1)), fromK = E.ymd(fromD);
         var list = all.filter(function (x) { return x.day >= fromK && x.day <= todayK; });
         var byDay = {}, byEx = {}, wd = [0, 0, 0, 0, 0, 0, 0], hr = { '새벽': 0, '오전': 0, '오후': 0, '저녁': 0, '밤': 0 }, tot = 0;
         list.forEach(function (x) {
@@ -1160,54 +1235,56 @@
           var nm = x.name || '자유 공부'; byEx[nm] = (byEx[nm] || 0) + m;
           wd[new Date(x.day + 'T00:00:00').getDay()] += m;
           var h = parseInt((x.time || '12').split(':')[0], 10);
-          hr[h < 6 ? '새벽' : h < 12 ? '오전' : h < 18 ? '오후' : h < 22 ? '저녁' : '밤']++;
+          hr[h < 6 ? '새벽' : h < 12 ? '오전' : h < 18 ? '오후' : h < 22 ? '저녁' : '밤'] += m;
         });
+        var sumOf = function (k) { return byDay[k] ? byDay[k].reduce(function (a, x) { return a + (+x.mins || 0); }, 0) : 0; };
         var dayKeys = Object.keys(byDay).sort();
-        var sumOf = function (k) { return byDay[k].reduce(function (a, x) { return a + (+x.mins || 0); }, 0); };
-        var best = null; dayKeys.forEach(function (k) { if (!best || sumOf(k) > sumOf(best)) best = k; });
-        /* 가장 길게 이어서 공부한 날 수 */
         var run = 0, longest = 0;
-        for (var i = 0; i < nDays; i++) { var k = E.ymd(E.addDays(t, -(nDays - 1) + i)); if (byDay[k]) { run++; if (run > longest) longest = run; } else run = 0; }
-        var label = function (k) { var d = new Date(k + 'T00:00:00'); return k === todayK ? '오늘' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + E.WD[d.getDay()] + ')'; };
-        $('tmAllSum').innerHTML =
-          '<div><small>공부한 시간</small><b>' + E.hm(tot) + '</b><em>' + (allP === 'all' ? '지금까지' : '최근 ' + nDays + '일') + '</em></div>' +
-          '<div><small>하루 평균</small><b>' + E.hm(dayKeys.length ? Math.round(tot / dayKeys.length) : 0) + '</b><em>공부한 날 기준</em></div>' +
-          '<div><small>공부한 날</small><b>' + dayKeys.length + '일</b><em>' + nDays + '일 중</em></div>' +
-          '<div><small>집중 횟수</small><b>' + list.length + '번</b><em>타이머로 끝낸 횟수</em></div>' +
-          '<div><small>최장 연속</small><b>' + longest + '일</b><em>하루도 안 빠지고</em></div>' +
-          '<div><small>가장 많이 한 날</small><b>' + (best ? E.hm(sumOf(best)) : '-') + '</b><em>' + (best ? label(best) : '아직 없어요') + '</em></div>';
-        /* 날마다 막대 (최대 60칸) */
-        var cn = Math.min(nDays, 60), vals = [], mx = 1;
-        for (var j = 0; j < cn; j++) { var kk = E.ymd(E.addDays(t, -(cn - 1) + j)), v = byDay[kk] ? sumOf(kk) : 0; vals.push([kk, v]); if (v > mx) mx = v; }
-        $('tmAllChartSub').textContent = cn < nDays ? '최근 60일' : '';
-        $('tmAllChart').innerHTML = vals.map(function (p) {
-          return '<div class="c' + (p[1] ? '' : ' zero') + (p[0] === todayK ? ' today' : '') + '"><i style="height:' + Math.max(p[1] / mx * 100, 2) + '%"></i><em>' + label(p[0]) + ' · ' + E.hm(p[1]) + '</em></div>';
-        }).join('');
-        var step = cn <= 7 ? 1 : cn <= 31 ? 5 : 10;
-        $('tmAllChartX').innerHTML = vals.map(function (p, i2) {
-          var d = new Date(p[0] + 'T00:00:00');
-          return '<span>' + ((cn - 1 - i2) % step === 0 ? (cn <= 7 ? E.WD[d.getDay()] : (d.getMonth() + 1) + '/' + d.getDate()) : '') + '</span>';
-        }).join('');
-        /* 막대 목록 */
-        function bars(pairs, unitFn) {
-          var m = Math.max.apply(null, pairs.map(function (p) { return p[1]; }).concat([1])), top = m > 0 ? m : -1;
-          return pairs.map(function (p) {
-            return '<div class="row' + (p[1] === top && p[1] > 0 ? ' top' : '') + '"><span>' + esc(p[0]) + '</span><i><em style="width:' + (p[1] ? Math.max(p[1] / m * 100, 3) : 0) + '%"></em></i><b>' + unitFn(p[1]) + '</b></div>';
-          }).join('');
+        for (var i = 0; i < nDays; i++) { if (byDay[E.ymd(E.addDays(fromD, i))]) { run++; if (run > longest) longest = run; } else run = 0; }
+        var label = function (k) { var d = new Date(k + 'T00:00:00'); return (k === todayK ? '오늘 · ' : '') + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + E.WD[d.getDay()] + '요일'; };
+
+        /* 한 문장 요약 */
+        var bestWd = wd.indexOf(Math.max.apply(null, wd)), hrK = Object.keys(hr).sort(function (a, b) { return hr[b] - hr[a]; })[0];
+        $('tmAllHero').innerHTML = tot
+          ? '<p class="big">' + (allP === 'all' ? '지금까지' : '최근 ' + nDays + '일 동안') + ' <b>' + shortHm(tot) + '</b> 공부했어요</p>' +
+            '<div class="facts"><span><small>공부한 날</small>' + nDays + '일 중 <b>' + dayKeys.length + '일</b></span>' +
+            '<span><small>하루 평균</small><b>' + shortHm(Math.round(tot / dayKeys.length)) + '</b></span>' +
+            '<span><small>최장 연속</small><b>' + longest + '일</b></span>' +
+            '<span><small>가장 잘 되는 때</small><b>' + E.WD[bestWd] + '요일 ' + hrK + '</b></span></div>'
+          : '<p class="big">' + (allP === 'all' ? '아직' : '최근 ' + nDays + '일 동안') + ' 공부 기록이 없어요</p><p class="sub">타이머로 집중하면 여기에 쌓여요</p>';
+
+        /* 공부 달력 (월~일 줄) */
+        var mx = 1; dayKeys.forEach(function (k) { mx = Math.max(mx, sumOf(k)); });
+        var start = E.monday(fromD), end = E.addDays(E.monday(t), 6), h2 = '';
+        if (!allSel || allSel < fromK || allSel > todayK) allSel = dayKeys.length ? dayKeys[dayKeys.length - 1] : todayK;
+        for (var d = start; d <= end; d = E.addDays(d, 1)) {
+          var k = E.ymd(d), v = sumOf(k), out = k < fromK || k > todayK;
+          var lv = !v ? 0 : v / mx > .75 ? 4 : v / mx > .5 ? 3 : v / mx > .25 ? 2 : 1;
+          var dn = d.getDate() === 1 || +d === +start ? (d.getMonth() + 1) + '/' + d.getDate() : d.getDate();
+          h2 += out ? '<span class="c out"><b>' + dn + '</b></span>'
+            : '<button type="button" class="c l' + lv + (k === todayK ? ' today' : '') + (k === allSel ? ' sel' : '') + '" data-day="' + k + '" aria-label="' + label(k) + ' ' + (v ? shortHm(v) : '기록 없음') + '"><b>' + dn + '</b>' + (v ? '<small>' + v + '분</small>' : '') + '</button>';
         }
-        var exPairs = Object.keys(byEx).sort(function (x, y) { return byEx[y] - byEx[x]; }).map(function (n) { return [n, byEx[n]]; });
-        $('tmAllEx').innerHTML = exPairs.length ? bars(exPairs, E.hm) : '<p class="tm-all-empty">이 기간에는 기록이 없어요</p>';
-        $('tmAllWd').innerHTML = bars([1, 2, 3, 4, 5, 6, 0].map(function (i3) { return [E.WD[i3] + '요일', wd[i3]]; }), E.hm);
-        $('tmAllHr').innerHTML = bars([['새벽', hr['새벽']], ['오전', hr['오전']], ['오후', hr['오후']], ['저녁', hr['저녁']], ['밤', hr['밤']]], function (n) { return n + '번'; });
-        /* 날짜별 */
-        var dmx = 1; dayKeys.forEach(function (k) { if (sumOf(k) > dmx) dmx = sumOf(k); });
-        $('tmAllDays').innerHTML = dayKeys.length ? dayKeys.slice().reverse().map(function (k, i4) {
-          var l = byDay[k], sm = sumOf(k);
-          return '<details' + (i4 === 0 ? ' open' : '') + '><summary><span>' + label(k) + '</span><small>집중 ' + l.length + '번</small><i><em style="width:' + (sm / dmx * 100) + '%"></em></i><b>' + E.hm(sm) + '</b></summary><ul>' +
-            l.slice().reverse().map(function (x) { return '<li><time>' + esc(x.time || '') + '</time><span>' + esc(x.name || '자유 공부') + '</span><b>' + (+x.mins || 0) + '분</b></li>'; }).join('') +
-            '</ul></details>';
-        }).join('') : '<p class="tm-all-empty">이 기간에는 기록이 없어요. 타이머로 집중하면 여기에 쌓여요</p>';
+        $('tmAllCal').innerHTML = h2;
+        drawDay(byDay, sumOf, label);
+
+        /* 시험별 */
+        var exPairs = Object.keys(byEx).sort(function (x, y) { return byEx[y] - byEx[x]; });
+        var em = exPairs.length ? byEx[exPairs[0]] : 1;
+        $('tmAllEx').innerHTML = exPairs.length ? exPairs.map(function (n, i5) {
+          return '<div class="row' + (i5 === 0 ? ' top' : '') + '"><span>' + esc(n) + '</span><i><em style="width:' + Math.max(byEx[n] / em * 100, 3) + '%"></em></i><b>' + shortHm(byEx[n]) + '</b></div>';
+        }).join('') : '<p class="tm-all-empty">이 기간에는 기록이 없어요</p>';
       }
+      function drawDay(byDay, sumOf, label) {
+        var l = byDay[allSel] || [];
+        $('tmAllDay').innerHTML = '<p class="tm-all-h">' + label(allSel) + ' <small>' + (l.length ? '집중 ' + l.length + '번' : '') + '</small></p>' +
+          (l.length ? '<p class="tm-day-tot">' + shortHm(sumOf(allSel)) + '</p><ul class="tm-day-list">' +
+            l.slice().reverse().map(function (x) { return '<li><time>' + esc(x.time || '') + '</time><span>' + esc(x.name || '자유 공부') + '</span><b>' + (+x.mins || 0) + '분</b></li>'; }).join('') + '</ul>'
+            : '<p class="tm-all-empty">이날은 기록이 없어요</p>');
+      }
+      $('tmAllCal').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-day]'); if (!b) return;
+        allSel = b.dataset.day; drawAll();
+      });
       document.querySelectorAll('#tmAllTabs button').forEach(function (b) {
         b.addEventListener('click', function () {
           allP = b.dataset.p;
