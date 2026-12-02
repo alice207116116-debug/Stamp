@@ -593,6 +593,15 @@
     .u-dd-list li[aria-selected="true"] { background: #fff1ee; color: #c22f1e; font-weight: 800; }
     .u-dd-list li svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
     .u-dd-list li[aria-selected="true"] svg { visibility: visible; }
+    /* 시험 수에 맞춰 카드 크기 (1개면 꽉, 2개면 반씩, 3개 이상이면 3칸) */
+    .bd-grid { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); align-items: stretch; }
+    .bd-card { display: flex; flex-direction: column; }
+    .bd-card > .bd-stamp, .bd-card > .bd-done { margin-top: auto; }
+    .bd-card > .bd-meta { margin-bottom: 12px; }
+    .bd-board { grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); }
+    .bd-c { max-width: 44px; max-height: 44px; justify-self: center; width: 100%; }
+    @media (max-width: 900px) { .bd-grid { grid-template-columns: repeat(min(var(--n, 3), 2), minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .bd-grid { grid-template-columns: 1fr; } }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
 </head>
@@ -638,7 +647,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
-  <script src="./js/sidebar.js?v=20261202"></script>
+  <script src="./js/sidebar.js?v=20261202b"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -689,6 +698,7 @@
   <!-- 시험 계획 (이 브라우저에 저장) -->
   <script src="./js/api.js?v=20261202"></script>
   <script src="./js/exams.js?v=20261202g"></script>
+  <script src="./js/datepick.js?v=20261202"></script>
   <script>
     (function () {
       var E = window.EX;
@@ -770,6 +780,7 @@
             '<button type="button" class="bd-stamp" id="bdFirst">+ 첫 시험 추가하기</button></section>';
           return;
         }
+        grid.style.setProperty('--n', u.length === 4 ? 2 : Math.min(u.length, 3));
         grid.innerHTML = u.map(board).join('');
       }
 
@@ -835,7 +846,7 @@
         var ab = $('exAddBtn'); if (ab) ab.setAttribute('aria-expanded', v ? 'true' : 'false');
         $('fErr').textContent = '';
         if (v) {
-          if (!$('fDate').value) $('fDate').value = ymd(addDays(today(), 14));
+          if (!$('fDate').value) { $('fDate').value = ymd(addDays(today(), 14)); $('fDate').dispatchEvent(new Event('change')); }
           $('bdAdd').scrollIntoView({ behavior: 'smooth', block: 'center' });
           setTimeout(function () { $('fName').focus(); }, 200);
         }
@@ -871,6 +882,7 @@
       });
       document.addEventListener('click', function (e) { if (!uDd.contains(e.target)) uClose(); });
 
+      DP.attach($('fDate'), { future: true, dday: true, quick: [['1주 뒤', 7], ['2주 뒤', 14], ['3주 뒤', 21], ['한 달 뒤', 30]] });
       var user = E.getUser(), ut = E.typeOf(user.type);
       $('fType').textContent = ut ? ut.name + ' · 바꾸기' : '내 유형 고르기';
       E.presets(user.type).forEach(function (p) {
