@@ -600,7 +600,16 @@
     .bd-card > .bd-meta { margin-bottom: 12px; }
     .bd-board { grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); }
     .bd-c { max-width: 44px; max-height: 44px; justify-self: center; width: 100%; }
-    @media (max-width: 640px) { .bd-grid { grid-template-columns: 1fr; } }
+    /* 시험이 1~2개면 화면 아래까지 꽉 채우기 */
+    .bd-grid.fit { min-height: var(--fit-h, 0); align-items: stretch; }
+    .bd-grid.fit.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bd-grid.fit .bd-board { flex: 1 1 0; min-height: 0; overflow: hidden; align-content: center; justify-content: center; }
+    .bd-grid.fit .bd-board.sized .bd-c { width: var(--c); height: var(--c); max-width: none; max-height: none; }
+    .bd-grid.fit .bd-board.sized .bd-c b { font-size: calc(var(--c) * .3); }
+    .bd-grid.fit .bd-board.sized .bd-c.rev b, .bd-grid.fit .bd-board.sized .bd-c.exam b { font-size: calc(var(--c) * .24); }
+    .bd-grid.fit .bd-board.loose { flex: none; overflow: visible; }
+    @media (max-width: 860px) { .bd-grid.fit.n2 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .bd-grid { grid-template-columns: 1fr; } .bd-grid.fit { min-height: 0; } }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
 </head>
@@ -778,10 +787,35 @@
             '<button type="button" class="bd-stamp" id="bdFirst">+ 첫 시험 추가하기</button></section>';
           return;
         }
-        grid.classList.toggle('one', u.length === 1); grid.classList.toggle('odd', u.length > 1 && u.length % 2 === 1);
+        grid.classList.toggle('fit', u.length <= 2); grid.classList.toggle('n1', u.length === 1); grid.classList.toggle('n2', u.length === 2);
         grid.innerHTML = u.map(board).join('');
+        fitGrid();
       }
 
+      /* 남은 화면 높이만큼 카드를 늘려요 (빈 공간 없이) */
+      function fitGrid() {
+        var grid = $('bdGrid');
+        if (!grid.classList.contains('fit')) { grid.style.removeProperty('--fit-h'); return; }
+        var top = grid.getBoundingClientRect().top + window.scrollY, pad = parseFloat(getComputedStyle(grid.parentNode).paddingBottom) || 0;
+        grid.style.setProperty('--fit-h', Math.max(window.innerHeight - top - pad - 24, 320) + 'px');
+        /* 판 크기에 딱 맞게 도장 칸 크기 정하기 */
+        grid.querySelectorAll('.bd-board').forEach(function (b) {
+          b.classList.remove('sized', 'loose'); b.style.gridTemplateColumns = '';
+          var cs = getComputedStyle(b), W = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+              H = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), n = b.children.length, best = 0, bc = 0;
+          for (var c = 1; c <= n; c++) {
+            var gap = 8, sz = Math.min((W - gap * (c - 1)) / c, 84), rows = Math.ceil(n / c);
+            if (rows * sz + gap * (rows - 1) > H) sz = (H - gap * (rows - 1)) / rows;
+            if (sz > best) { best = sz; bc = c; }
+          }
+          if (best < 28) { b.classList.add('loose'); return; }
+          best = Math.floor(best);
+          b.classList.add('sized'); b.style.setProperty('--c', best + 'px');
+          b.style.gridTemplateColumns = 'repeat(' + bc + ', ' + best + 'px)'; b.style.gap = '8px';
+        });
+      }
+      window.addEventListener('resize', fitGrid);
+      if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fitGrid(); }); [].forEach.call($('bdGrid').parentNode.children, function (c) { if (c.id !== 'bdGrid') ro.observe(c); }); }
       function render() { renderTop(); renderGrid(); if (window.SB_refresh) SB_refresh(); }
 
       /* 공부한 양 기록: 오늘 분량을 막 채우면 도장 쾅 */

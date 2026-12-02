@@ -382,7 +382,7 @@
     .tm-modes button { height: 36px; padding: 0 16px; border: 0; border-radius: 99px; background: none; font-size: 14px; font-weight: 600; color: #777; }
     .tm-modes button.on { background: #fff; color: #141414; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
     .tm-dial { position: relative; width: 300px; height: 300px; margin-top: 22px; }
-    .tm-dial svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .tm-dial > svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .tm-track { fill: none; stroke: #f1f1f1; stroke-width: 14; }
     .tm-ring { fill: none; stroke: var(--main-fill); stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset .3s linear, stroke .3s ease; }
     .tm-dial.rest .tm-ring { stroke: #4fb38a; }
@@ -679,9 +679,8 @@
     /* 거의 다 왔을 때: 조금만 더 버티기 (응원 한마디 + 결승선 + 심장박동) */
     .tm-fire { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
     .tm-dial.fire .tm-fire { opacity: 1; }
-    .tm-goal { position: absolute; left: 50%; top: 0; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -62%); }
+    .tm-goal { position: absolute; left: 50%; top: 0; display: flex; transform: translate(-25%, -85%); }
     .tm-goal svg { width: 30px; height: 30px; }
-    .tm-goal small { margin-top: -2px; padding: 2px 8px; border-radius: 99px; background: #24211d; font-size: 11.5px; font-weight: 800; color: #fff; white-space: nowrap; }
     .tm-cheer { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%); padding: 7px 14px; border-radius: 99px; background: #fff1ee;
                 font-size: 14px; font-weight: 800; color: #d6382a; white-space: nowrap; animation: tm-cheer-in .4s cubic-bezier(.2,1.4,.4,1); }
     @keyframes tm-cheer-in { from { opacity: 0; transform: translate(-50%, 8px) scale(.9); } }
@@ -948,7 +947,7 @@
       if (!st.left) st.left = dur(st.mode);
 
       var R = 2 * Math.PI * 116, ring = $('tmRing');
-      $('tmFire').innerHTML = '<span class="tm-goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4" stroke="#24211d" stroke-width="2" stroke-linecap="round"/><path d="M6 4h12l-3 4 3 4H6" fill="#f24631"/></svg><small>도장까지</small></span><span class="tm-cheer" id="tmCheer"></span>';
+      $('tmFire').innerHTML = '<span class="tm-goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4" stroke="#24211d" stroke-width="2" stroke-linecap="round"/><path d="M6 4h12l-3 4 3 4H6" fill="#f24631"/></svg></span><span class="tm-cheer" id="tmCheer"></span>';
       var CHEER = ['거의 다 왔어요, 조금만 더!', '여기서 멈추면 아까워요', '끝까지 버티면 도장 쾅!', '마지막 스퍼트!'];
       ring.style.strokeDasharray = R;
 

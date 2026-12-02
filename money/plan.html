@@ -567,6 +567,52 @@
     .pl-day.study:hover { box-shadow: inset 0 0 0 1px #e9e9e9; }
     .pl-day.today:hover { box-shadow: inset 0 0 0 2px var(--main-fill); }
     .pl-day.sel:not(.today) { box-shadow: inset 0 0 0 1px #e9e9e9 !important; }
+    /* 달력 다듬기 */
+    .pl-top { margin-top: 16px; }
+    .pl-exs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+    .pl-exs button { flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border: 1px solid #e6e6e6; border-radius: 99px; background: #fff; font: 600 14px 'Pretendard', sans-serif; color: #555; cursor: pointer; }
+    .pl-exs button b { font-size: 12.5px; font-weight: 800; color: #999; }
+    .pl-exs button[aria-selected="true"] { border-color: #24211d; background: #24211d; color: #fff; }
+    .pl-exs button[aria-selected="true"] b { color: #ff8a7a; }
+    .pl-sum { display: grid; grid-template-columns: auto auto auto minmax(160px, 1fr); align-items: center; gap: 0; padding: 14px 6px; border-radius: 18px; background: #faf8f5; box-shadow: inset 0 0 0 1px #f0ece6; }
+    .pl-sum > div { padding: 0 18px; border-left: 1px solid #ebe6df; }
+    .pl-sum > div:first-child { border-left: 0; }
+    .pl-sum small { display: block; font-size: 12px; font-weight: 700; color: #a8a29a; }
+    .pl-sum b { display: block; margin-top: 2px; font-size: 19px; font-weight: 800; letter-spacing: -.5px; color: #141414; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .pl-sum b em { font-size: 13px; font-style: normal; font-weight: 600; letter-spacing: 0; color: #999; }
+    .pl-sum > div:first-child b { color: var(--main-dark); }
+    .pl-pbar { display: block; height: 10px; margin-top: 8px; border-radius: 10px; background: #ebe6df; overflow: hidden; }
+    .pl-pbar i { display: block; height: 100%; border-radius: 10px; background: var(--main-fill); }
+    .pl-cal { position: relative; margin-top: 14px; }
+    .pl-day { cursor: pointer; }
+    .pl-day.study:hover, .pl-day:not(.blank):hover { box-shadow: inset 0 0 0 1.5px #cfcfcf; }
+    .pl-day.today:hover { box-shadow: inset 0 0 0 2px var(--main-fill); }
+    .pl-day.sel, .pl-day.sel:not(.today) { box-shadow: inset 0 0 0 2.5px #24211d !important; }
+    .pl-day .pl-bar { position: relative; z-index: 1; display: block; height: 4px; margin-top: 6px; border-radius: 4px; background: #f0ece6; overflow: hidden; }
+    .pl-day .pl-bar i { display: block; height: 100%; border-radius: 4px; background: #f7a497; }
+    .pl-day.today .pl-bar i { background: var(--main-fill); }
+    .pl-day.study small { color: #a8a29a; }
+    .pl-pop { position: absolute; z-index: 5; width: 240px; padding: 14px 16px; background: #fff; border: 1px solid #ececec; border-radius: 16px; box-shadow: 0 14px 34px rgba(0,0,0,.14); animation: pl-pop .16s cubic-bezier(.2,.8,.2,1); }
+    @keyframes pl-pop { from { opacity: 0; transform: translateY(-4px); } }
+    .pl-pop .d { display: flex; align-items: center; font-size: 14px; font-weight: 800; color: #141414; }
+    .pl-pop .d button { margin-left: auto; width: 26px; height: 26px; border: 0; border-radius: 50%; background: #f3f3f3; font-size: 15px; color: #777; cursor: pointer; }
+    .pl-pop p { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: #444; }
+    .pl-pop p b { color: var(--main-dark); }
+    .pl-pop a { display: inline-block; margin-top: 10px; font-size: 13.5px; font-weight: 700; color: var(--main-dark); }
+    .pl-legend .hint { margin-left: auto; color: #b0aaa2; }
+    @media (max-width: 860px) {
+      .pl-sum { grid-template-columns: 1fr 1fr; gap: 12px 0; }
+      .pl-sum > div:nth-child(3) { border-left: 0; }
+      .pl-legend .hint { margin-left: 0; }
+    }
+    @media (max-width: 640px) {
+      .pl-calp .panel-head { flex-wrap: wrap; gap: 8px; }
+      .pl-calp .panel-head h2 { white-space: nowrap; }
+      .pl-calp .pl-head-r { width: 100%; justify-content: space-between; }
+      .pl-day em span { display: block; font-size: 10.5px; line-height: 1.2; letter-spacing: -.6px; white-space: nowrap; }
+      .pl-legend .hint { display: none; }
+    }
+    @media (max-width: 640px) { .pl-day .pl-bar { margin-top: 3px; height: 3px; } .pl-sum b { font-size: 16px; } }
     @media (max-width: 768px) { .pl-key { gap: 10px 14px; } .pl-key .k > span small { display: none; } }
   </style>
   <link rel="stylesheet" href="./css/sidebar.css?v=20261202">
@@ -743,14 +789,12 @@
         <h2>도장 달력 <span class="cnt" id="cCnt"></span></h2>
         <span class="pl-head-r"><button type="button" class="pl-today-btn" id="cToday">오늘로</button><span class="month"><button type="button" id="cPrev" aria-label="지난달">‹</button><span id="cLabel"></span><button type="button" id="cNext" aria-label="다음 달">›</button></span></span>
       </div>
+      <div class="pl-top" id="plTop"></div>
       <div class="pl-cal" id="plCal" aria-label="시험 계획 달력"></div>
-    </section>
-
-    <section class="panel rise pl-panel">
-      <div class="panel-head"><h2>날짜별 계획 <span class="cnt" id="plCnt"></span></h2><a href="./home.html">오늘 공부 적기 <span aria-hidden="true">→</span></a></div>
-      <ol class="pl-list" id="plList"></ol>
+      <div class="pl-legend" aria-hidden="true"><span><i class="lg-stamp"></i>도장 받은 날</span><span><i class="lg-today"></i>오늘</span><span><i class="lg-study"></i>공부할 날 · 아래 줄 = 그날까지 진도</span><span><i class="lg-review"></i>복습</span><span><i class="lg-exam"></i>시험</span><span class="hint">날짜를 누르면 자세히 보여요</span></div>
       <p class="pl-empty" id="plEmpty" hidden>준비 중인 시험이 없어요. <a href="./home.html">홈에서 시험을 추가</a>해 보세요</p>
     </section>
+
   </main>
 
   <footer class="page-copy">Copyright © 2026. 도장깨기 All rights reserved.</footer>
@@ -773,75 +817,38 @@
         return '<span class="pl-date"><b>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일</b><small>' + WD[d.getDay()] + '요일</small></span>';
       }
 
+      /* 위: 시험 고르기 + 한 줄 요약 */
       function render() {
-        drawCalSoon();
-        var u = E.upcoming(exams), ex = E.cur(exams, focus);
-        if ($('plTabs')) u.forEach(function (e) {
-          var b = document.createElement('button');
-          b.type = 'button'; b.setAttribute('role', 'tab');
-          b.setAttribute('aria-selected', ex && e.id === ex.id ? 'true' : 'false');
-          if (ex && e.id === ex.id) b.className = 'on';
-          b.textContent = e.name;
-          b.addEventListener('click', function () { focus = e.id; E.save(exams, focus); render(); });
-          $('plTabs').appendChild(b);
-        });
+        var u = E.upcoming(exams), ex = E.cur(exams, focus), top = $('plTop');
         $('plEmpty').hidden = !!ex;
-        $('plList').innerHTML = '';
-        if (!ex) { $('plCnt').textContent = ''; return; }
-
-        var d = E.parse(ex.date), L = E.left(ex), plan = E.schedule(ex);
-        var r = ex.log[E.ymd(t)], rest = Math.max(ex.total - (ex.done - (r ? r.a : 0)), 0), S = E.studyDays(ex);
-        $('plCnt').textContent = plan.length + '일';
-
-        /* 주(월~일)마다 묶어서 보여 줘요 */
-        var weeks = [], cur = null, mon0 = E.monday(t);
-        plan.forEach(function (p) {
-          var mon = E.monday(p.date), key = E.ymd(mon);
-          if (!cur || cur.key !== key) { cur = { key: key, mon: mon, rows: [], sum: 0 }; weeks.push(cur); }
-          cur.rows.push(p); if (p.kind === 'study') cur.sum += p.amount;
-        });
-        var h = '', hidden = 0, nShow = weeks[0] && weeks[0].rows.length < 4 ? 2 : 1;
-        weeks.forEach(function (w, wi) {
-          if (!showAll && wi >= nShow) { hidden += w.rows.length; return; }
-          var gap = Math.round((w.mon - mon0) / (7 * E.DAY));
-          var title = gap === 0 ? '이번 주' : gap === 1 ? '다음 주' : (w.mon.getMonth() + 1) + '월 ' + w.mon.getDate() + '일 주';
-          var sun = E.addDays(w.mon, 6);
-          var nStudy = w.rows.filter(function (p) { return p.kind === 'study' && p.amount; }).length;
-          h += '<li class="pl-week"><b>' + title + '</b><span>' + (w.mon.getMonth() + 1) + '.' + w.mon.getDate() + ' ~ ' + (sun.getMonth() + 1) + '.' + sun.getDate() + '</span>' +
-               (w.sum ? '<em>' + nStudy + '일 · ' + fmt(w.sum) + ex.unit + '</em>' : '') + '</li>';
-          w.rows.forEach(function (p) {
-            var isT = +p.date === +t, gapD = Math.round((p.date - t) / E.DAY), cls = 'pl-row ' + p.kind + (isT ? ' today' : '');
-            var when = isT ? '오늘' : gapD === 1 ? '내일' : gapD + '일 뒤';
-            var main = '', sub = '', bar = '', st = '';
-            if (p.kind === 'study') {
-              if (p.amount) {
-                main = '<b class="pl-amt">' + fmt(p.amount) + ex.unit + '</b><span class="pl-rng">' + fmt(p.from) + ' → ' + fmt(p.to) + ex.unit + '</span>';
-                var pct = Math.min(Math.round(p.to / Math.max(ex.total, 1) * 100), 100);
-                bar = '<span class="pl-prog" title="이날까지 하면 ' + pct + '%"><i><em style="width:' + pct + '%"></em></i><small>' + pct + '%</small></span>';
-              } else main = '<b class="pl-amt">쉬어 가는 날</b>';
-              var did = isT && r ? r.a : 0;
-              if (isT && p.amount && did >= p.amount) { cls += ' done'; st = E.stampSvg(-8) + '완료'; }
-              else if (isT) st = did ? fmt(did) + ' / ' + fmt(p.amount) : '오늘';
-            } else if (p.kind === 'review') { main = '<b class="pl-amt">전체 복습</b><span class="pl-rng">틀린 부분 다시 보기</span>'; st = '복습일'; }
-            else { main = '<b class="pl-amt pl-exname"></b>'; st = '시험 날'; }
-            h += '<li class="' + cls + '">' +
-                 '<span class="pl-d"><b>' + p.date.getDate() + '</b><small>' + WD[p.date.getDay()] + '</small></span>' +
-                 '<span class="pl-what">' + main + '<small class="pl-when">' + (p.kind === 'exam' ? 'D-DAY' : when) + '</small></span>' +
-                 bar + '<span class="pl-st">' + st + '</span></li>';
-          });
-        });
-        if (weeks.length > nShow) h += '<li class="pl-more"><button type="button" id="plMore">' + (showAll ? '접기 ▴' : '시험날까지 ' + hidden + '일 더 보기 ▾') + '</button></li>';
-        $('plList').innerHTML = h;
-        /* 시험 이름은 글자로만 넣기 */
-        var examRow = $('plList').querySelector('li.exam .pl-exname');
-        if (examRow) examRow.textContent = ex.name;
+        if (!ex) { top.innerHTML = ''; drawCal(); return; }
+        var L = E.left(ex), plan = E.schedule(ex), p0 = plan[0], rest = Math.max(ex.total - ex.done, 0);
+        var pct = ex.total ? Math.min(Math.round(ex.done / ex.total * 100), 100) : 0;
+        var nStudy = plan.filter(function (p) { return p.kind === 'study' && p.amount; }).length;
+        var h = '';
+        if (u.length > 1) h += '<div class="pl-exs" role="tablist" aria-label="시험 고르기">' + u.map(function (e) {
+          var on = e.id === ex.id, l = E.left(e);
+          return '<button type="button" role="tab" data-ex="' + e.id + '" aria-selected="' + on + '"><b>' + (l === 0 ? 'D-DAY' : 'D-' + l) + '</b><span></span></button>';
+        }).join('') + '</div>';
+        var todayTxt = L === 0 ? '시험 날!' : p0 && p0.kind === 'review' ? '전체 복습' : p0 && p0.amount ? rangeText(ex, p0) : '쉬는 날';
+        h += '<div class="pl-sum">' +
+          '<div><small>시험까지</small><b>' + (L === 0 ? 'D-DAY' : 'D-' + L) + '</b></div>' +
+          '<div><small>오늘 할 범위</small><b>' + todayTxt + '</b></div>' +
+          '<div><small>남은 범위</small><b>' + fmt(rest) + ex.unit + '<em> · ' + nStudy + '일 동안</em></b></div>' +
+          '<div class="pct"><small>진도 ' + pct + '%</small><span class="pl-pbar"><i style="width:' + pct + '%"></i></span></div></div>';
+        top.innerHTML = h;
+        top.querySelectorAll('[data-ex] span').forEach(function (sp) { sp.textContent = exams.filter(function (e) { return e.id === sp.parentNode.dataset.ex; })[0].name; });
+        drawCal();
       }
-
-      var showAll = false;
-      $('plList').addEventListener('click', function (e) { if (e.target.closest('#plMore')) { showAll = !showAll; render(); } });
+      $('plTop').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-ex]'); if (!b) return;
+        focus = b.dataset.ex; E.save(exams, focus);
+        view = new Date(t.getFullYear(), t.getMonth(), 1); sel = null; render();
+      });
 
       /* ---------- 도장 달력 (모든 시험의 도장 · 시험 날 + 고른 시험의 계획) ---------- */
       var view = null, sel = null, cells = {};
+      function esc(v) { var d = document.createElement('div'); d.textContent = v; return d.innerHTML; }
       function rangeText(ex, p) { return p.from === p.to ? fmt(p.from) + ex.unit : fmt(p.from) + '~' + fmt(p.to) + ex.unit; }
       function drawCal() {
         var ex = E.cur(exams, focus), box = $('plCal');
@@ -863,7 +870,7 @@
           if (d.getDay() === 6) cls += ' sat';
           if (mine) { cls += ' exam'; em = '시험'; sm = ex.name; }
           else if (p && p.kind === 'review') { cls += ' review'; em = '복습'; sm = '전체 다시 보기'; }
-          else if (p && p.kind === 'study') { cls += ' study'; em = p.amount ? rangeText(ex, p) : ''; sm = ''; }
+          else if (p && p.kind === 'study') { cls += ' study'; em = p.amount ? rangeText(ex, p) : ''; sm = p.amount ? fmt(p.amount) + ex.unit : '쉬는 날'; }
           else if (d < t && r) { cls += ' past' + (r.g > 0 && r.a < r.g ? ' miss' : ''); em = fmt(r.a) + ex.unit; sm = r.g > 0 && r.a < r.g ? fmt(r.g - r.a) + ex.unit + ' 부족' : '했어요'; }
           if (other.length && !mine) { cls += ' other'; sm = other[0].name + ' 시험'; }
           if (isT) cls += ' today';
@@ -872,6 +879,7 @@
           cells[k] = { d: d, p: p, r: r, st: st, mine: mine, other: other, isT: isT };
           h += '<button type="button" class="' + cls + '" data-k="' + k + '"><span class="n">' + dd + (isT ? '<i>오늘</i>' : '') + '</span>' +
                (em ? '<em></em>' : '') + (sm ? '<small' + (other.length && !mine ? ' class="tag"' : '') + '></small>' : '') +
+               (p && p.kind === 'study' && p.amount ? '<span class="pl-bar"><i style="width:' + Math.min(Math.round(p.to / Math.max(ex.total, 1) * 100), 100) + '%"></i></span>' : '') +
                (st ? E.stampSvg(((dd * 37) % 21) - 10) : '') + '</button>';
         }
         box.innerHTML = h;
@@ -879,46 +887,57 @@
         box.querySelectorAll('.pl-day[data-k]').forEach(function (b) {
           var c = cells[b.dataset.k], e1 = b.querySelector('em'), s1 = b.querySelector('small');
           var dd2 = c.d.getDate(), ex2 = ex;
+          if (e1 && !c.mine && c.p && c.p.kind === 'study' && c.p.amount && c.p.from !== c.p.to) { e1.innerHTML = '<span>' + fmt(c.p.from) + '~</span><span>' + fmt(c.p.to) + esc(ex2.unit) + '</span>'; e1 = null; }
           if (e1) e1.textContent = c.mine ? '시험' : c.p && c.p.kind === 'review' ? '복습' : c.p && c.p.kind === 'study' ? (c.p.amount ? rangeText(ex2, c.p) : '') : c.r ? fmt(c.r.a) + ex2.unit : '';
-          if (s1) s1.textContent = c.other.length && !c.mine ? c.other[0].name + ' 시험' : c.mine ? ex2.name : c.p && c.p.kind === 'review' ? '전체 다시 보기' : c.p && c.p.kind === 'study' ? '' : c.r ? (c.r.g > 0 && c.r.a < c.r.g ? fmt(c.r.g - c.r.a) + ex2.unit + ' 부족' : '했어요') : '';
+          if (s1) s1.textContent = c.other.length && !c.mine ? c.other[0].name + ' 시험' : c.mine ? ex2.name : c.p && c.p.kind === 'review' ? '전체 다시 보기' : c.p && c.p.kind === 'study' ? (c.p.amount ? fmt(c.p.amount) + ex2.unit : '쉬는 날') : c.r ? (c.r.g > 0 && c.r.a < c.r.g ? fmt(c.r.g - c.r.a) + ex2.unit + ' 부족' : '했어요') : '';
           b.setAttribute('aria-label', (c.d.getMonth() + 1) + '월 ' + dd2 + '일 ' + b.innerText.replace(/\s+/g, ' '));
         });
         $('cCnt').textContent = '이번 달 ' + stamps + '개';
-        showDay(sel && cells[sel] ? sel : (cells[E.ymd(t)] ? E.ymd(t) : null));
       }
 
+      /* 날짜를 누르면 그 칸 옆에 작은 설명 카드 */
       function showDay(k) {
-        var info = $('plDayInfo'), c = cells[k], ex = E.cur(exams, focus);
-        if (!info) return;   /* 달력 아래 상세 칸은 뺐어요 */
-        info.innerHTML = '';
-        if (!c || !ex) return;
-        sel = k;
+        var old = $('plPop'); if (old) old.remove();
         document.querySelectorAll('.pl-day.sel').forEach(function (x) { x.classList.remove('sel'); });
-        var cell = document.querySelector('.pl-day[data-k="' + k + '"]'); if (cell) cell.classList.add('sel');
+        var c = cells[k], ex = E.cur(exams, focus);
+        sel = k;
+        if (!c || !ex || k === null) return;
+        var cell = document.querySelector('.pl-day[data-k="' + k + '"]'); if (!cell) return;
+        cell.classList.add('sel');
         var d = c.d, txt = '', link = '';
         if (c.mine) txt = '<b></b> 시험 날이에요. 화이팅!';
-        else if (c.p && c.p.kind === 'review') txt = '<b>복습일</b> · 새 범위 없이 전체를 다시 보고 틀린 부분을 정리해요';
+        else if (c.p && c.p.kind === 'review') txt = '<b>복습일</b><br>새 범위 없이 전체를 다시 보고 틀린 부분을 정리해요';
         else if (c.p && c.p.kind === 'study') {
-          txt = c.p.amount ? '<b>' + rangeText(ex, c.p) + '</b> (' + fmt(c.p.amount) + ex.unit + ')' : '할 분량이 없는 날이에요';
-          if (c.isT) { var did = c.r ? c.r.a : 0; txt += did >= c.p.amount ? ' · 오늘 도장 완료!' : ' · 오늘 ' + fmt(did) + ex.unit + ' 했어요'; link = '홈에서 기록하기'; }
-        } else if (c.r) txt = fmt(c.r.a) + ex.unit + ' 했어요' + (c.r.g ? ' · 목표 ' + fmt(c.r.g) + ex.unit : '') + (c.st ? ' · <b>도장 ✓</b>' : (c.r.g > 0 && c.r.a < c.r.g ? ' · 못 채웠어요' : ''));
-        else if (d < t) txt = c.st ? '다른 시험 공부로 <b>도장 ✓</b>' : '기록이 없는 날이에요';
+          if (c.p.amount) { var pc = Math.min(Math.round(c.p.to / Math.max(ex.total, 1) * 100), 100); txt = '<b>' + rangeText(ex, c.p) + '</b> (' + fmt(c.p.amount) + ex.unit + ')<br>이날까지 하면 진도 ' + pc + '%'; }
+          else txt = '할 분량이 없는 쉬는 날이에요';
+          if (c.isT) { var did = c.r ? c.r.a : 0; txt += c.p.amount && did >= c.p.amount ? '<br>오늘 도장 완료!' : '<br>오늘 ' + fmt(did) + ex.unit + ' 했어요'; link = '홈에서 기록하기'; }
+        } else if (c.r) txt = fmt(c.r.a) + ex.unit + ' 했어요' + (c.r.g ? ' · 목표 ' + fmt(c.r.g) + ex.unit : '') + (c.st ? '<br><b>도장 받았어요</b>' : (c.r.g > 0 && c.r.a < c.r.g ? '<br>목표를 못 채웠어요' : ''));
+        else if (d < t) txt = c.st ? '다른 시험 공부로 <b>도장 받았어요</b>' : '기록이 없는 날이에요';
         else txt = '아직 계획이 없는 날이에요';
-        if (c.other.length && !c.mine) txt += ' · <b></b> 시험 날';
-        info.innerHTML = '<span class="d">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일<small>' + WD[d.getDay()] + '요일' + (c.isT ? ' · 오늘' : '') + '</small></span>' +
-                         '<span class="t">' + txt + '</span>' + (link ? '<a href="./home.html">' + link + '</a>' : '');
-        var bs = info.querySelectorAll('.t b');
+        if (c.other.length && !c.mine) txt += '<br><b class="o"></b> 시험 날';
+        var pop = document.createElement('div'); pop.className = 'pl-pop'; pop.id = 'plPop'; pop.setAttribute('role', 'dialog');
+        pop.innerHTML = '<div class="d">' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()] + '요일' + (c.isT ? ' · 오늘' : '') + '<button type="button" aria-label="닫기">×</button></div>' +
+                        '<p>' + txt + '</p>' + (link ? '<a href="./home.html">' + link + ' →</a>' : '');
+        var bs = pop.querySelectorAll('p b');
         if (c.mine && bs[0]) bs[0].textContent = ex.name;
-        if (c.other.length && !c.mine) bs[bs.length - 1].textContent = c.other.map(function (e) { return e.name; }).join(', ');
+        var o = pop.querySelector('b.o'); if (o) o.textContent = c.other.map(function (e) { return e.name; }).join(', ');
+        var box = $('plCal'); box.appendChild(pop);
+        var cr = cell.getBoundingClientRect(), br = box.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+        var x = cr.left - br.left + cr.width / 2 - pw / 2; x = Math.max(0, Math.min(x, br.width - pw));
+        var y = cr.bottom - br.top + 8; if (y + ph > br.height && cr.top - br.top - ph - 8 >= 0) y = cr.top - br.top - ph - 8;
+        pop.style.left = x + 'px'; pop.style.top = y + 'px';
       }
-
-      $('plCal').addEventListener('click', function (e) { var b = e.target.closest('.pl-day[data-k]'); if (b) showDay(b.dataset.k); });
+      document.addEventListener('click', function (e) { if (!e.target.closest('#plPop') && !e.target.closest('.pl-day[data-k]') && $('plPop')) showDay(null); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('plPop')) showDay(null); });
+      $('plCal').addEventListener('click', function (e) {
+        if (e.target.closest('#plPop button')) { showDay(null); return; }
+        var b = e.target.closest('.pl-day[data-k]'); if (b) showDay(sel === b.dataset.k && $('plPop') ? null : b.dataset.k);
+      });
       $('cPrev').addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); drawCal(); });
       $('cNext').addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); drawCal(); });
       $('cToday').addEventListener('click', function () { view = new Date(t.getFullYear(), t.getMonth(), 1); sel = E.ymd(t); drawCal(); });
 
       $('plPrint').addEventListener('click', function () { window.print(); });
-      function drawCalSoon() { setTimeout(function () { if (typeof drawCal === 'function') drawCal(); }, 0); }
       render();
     })();
   </script>

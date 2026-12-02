@@ -653,7 +653,15 @@
     .sc-foot button { border: 0; background: none; padding: 0; font: 600 13px 'Pretendard', sans-serif; color: #888; cursor: pointer; }
     .sc-foot button:hover { color: #141414; text-decoration: underline; }
     .sc-foot .del:hover { color: #c9483b; }
-    .sc-chart svg { display: block; width: 100%; height: auto; }
+    .sc-chart svg { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; }
+    .sc-tabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .sc-tabs::-webkit-scrollbar { display: none; }
+    .sc-tabs button { flex-shrink: 0; }
+    .sc-sugg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+    .sc-sugg small { margin-right: 2px; font-size: 12.5px; font-weight: 700; color: #aaa; }
+    .sc-sugg button { height: 30px; padding: 0 11px; border: 1px solid #e6e6e6; border-radius: 99px; background: #fff; font: 600 12.5px 'Pretendard', sans-serif; color: #555; cursor: pointer; }
+    .sc-sugg button:hover { border-color: #f24631; color: #c22f1e; }
+    .sc-sugg button[hidden] { display: none; }
     .sc-chart .grid { stroke: #f0eeeb; }
     .sc-chart .ax { font: 600 12px 'Pretendard', sans-serif; fill: #a8a29a; }
     .sc-chart .goal { stroke: #24211d; stroke-dasharray: 5 5; opacity: .55; }
@@ -839,6 +847,8 @@
           <div class="sc-subs-h"><span>과목</span><span>내 점수</span><span>목표</span><span></span></div>
           <div id="sRows"></div>
           <button type="button" class="sc-more" id="sAddRow">+ 과목 추가</button>
+          <div class="sc-sugg" id="sSugg"><small>다른 과목도 눌러서 넣어요</small></div>
+          <datalist id="sSubList"></datalist>
         </div>
         <div class="sc-f-btns">
           <span class="err" id="sErr" role="alert"></span>
@@ -943,7 +953,7 @@
         var vals = pts.map(function (p) { return p.v; }).concat(goal ? [goal] : []);
         var lo = Math.max(0, Math.floor((Math.min.apply(null, vals) - 6) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max.apply(null, vals) + 4) / 10) * 10);
         if (hi - lo < 20) lo = Math.max(0, hi - 20);
-        var W = 760, H = 250, L = 44, Rr = 40, T = 26, B = 56;
+        var W = 760, H = 190, L = 40, Rr = 30, T = 24, B = 44;
         var X = function (i) { return L + (W - L - Rr) * (pts.length === 1 ? .5 : i / (pts.length - 1)); };
         var Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
         var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(line) + ' 점수 변화">';
@@ -954,7 +964,7 @@
           var last = i === pts.length - 1;
           h += '<circle cx="' + X(i) + '" cy="' + Y(p.v) + '" r="' + (last ? 7 : 5.5) + '" class="pt' + (last ? ' last' : '') + '"/>' +
                '<text x="' + X(i) + '" y="' + (Y(p.v) - 13) + '" class="v' + (last ? ' last' : '') + '" text-anchor="middle">' + r1(p.v) + '</text>' +
-               '<text x="' + X(i) + '" y="' + (H - 24) + '" class="ax" text-anchor="middle"></text>';
+               '<text x="' + X(i) + '" y="' + (H - 22) + '" class="ax" text-anchor="middle"></text>';
         });
         $('scChart').innerHTML = h + '</svg>';
         var xs = $('scChart').querySelectorAll('text.ax[text-anchor="middle"]');
@@ -962,14 +972,14 @@
           if (!xs[i]) return;
           var w = p.t.name.split(' '), a = w.length > 2 ? w.slice(0, -1).join(' ') : w[0], b = w.length > 2 ? w[w.length - 1] : w.slice(1).join(' ');
           var t1 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t1.setAttribute('x', xs[i].getAttribute('x')); t1.textContent = a;
-          var t2 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t2.setAttribute('x', xs[i].getAttribute('x')); t2.setAttribute('dy', '15'); t2.textContent = b;
+          var t2 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t2.setAttribute('x', xs[i].getAttribute('x')); t2.setAttribute('dy', '14'); t2.textContent = b;
           xs[i].appendChild(t1); if (b) xs[i].appendChild(t2);
         });
       }
 
       /* ---------- 점수 적기 ---------- */
       function rowHtml(x) {
-        return '<div class="sc-f-row"><input type="text" class="sub" maxlength="12" placeholder="과목" value="' + esc(x.sub || '') + '" aria-label="과목">' +
+        return '<div class="sc-f-row"><input type="text" class="sub" maxlength="12" placeholder="과목" list="sSubList" value="' + esc(x.sub || '') + '" aria-label="과목">' +
           '<input type="text" class="s" inputmode="numeric" maxlength="3" placeholder="점수" value="' + (x.s != null ? x.s : '') + '" aria-label="점수">' +
           '<input type="text" class="g" inputmode="numeric" maxlength="3" placeholder="목표" value="' + (x.g || '') + '" aria-label="목표 점수">' +
           '<button type="button" class="rm" aria-label="이 과목 빼기">×</button></div>';
@@ -981,7 +991,7 @@
         $('sName').value = t ? t.name : '';
         $('sDate').value = t ? t.date : ymd(new Date()); $('sDate').dispatchEvent(new Event('change'));
         var items = t ? t.items : (last ? last.items.map(function (x) { return { sub: x.sub, g: x.g }; }) : BASE.map(function (b) { return { sub: b }; }));
-        $('sRows').innerHTML = items.map(rowHtml).join('');
+        $('sRows').innerHTML = items.map(rowHtml).join(''); syncSugg();
         $('sErr').textContent = '';
         $('scForm').hidden = false;
         $('scForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -995,7 +1005,25 @@
       });
       DP.attach($('sDate'), { quick: [['오늘', 0], ['어제', -1], ['일주일 전', -7]] });
       $('sAddRow').addEventListener('click', function () { $('sRows').insertAdjacentHTML('beforeend', rowHtml({})); $('sRows').lastElementChild.querySelector('.sub').focus(); });
-      $('sRows').addEventListener('click', function (e) { var b = e.target.closest('.rm'); if (b) b.parentNode.remove(); });
+      $('sRows').addEventListener('click', function (e) { var b = e.target.closest('.rm'); if (b) { b.parentNode.remove(); syncSugg(); } });
+      /* 과목은 마음대로 적을 수 있어요. 자주 쓰는 과목은 눌러서 바로 넣기 */
+      var MORE = ['통합사회', '통합과학', '물리학', '화학', '생명과학', '지구과학', '한국지리', '세계사', '윤리와 사상', '경제', '정보', '기술·가정', '일본어', '중국어', '음악', '미술', '체육'];
+      $('sSubList').innerHTML = BASE.concat(MORE).map(function (n) { return '<option value="' + n + '">'; }).join('');
+      MORE.forEach(function (n) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = '+ ' + n; b.dataset.sub = n;
+        b.addEventListener('click', function () {
+          var empty = [].filter.call($('sRows').querySelectorAll('.sub'), function (i) { return !i.value.trim(); })[0];
+          if (empty) empty.value = n; else { $('sRows').insertAdjacentHTML('beforeend', rowHtml({ sub: n })); }
+          syncSugg(); var row = [].filter.call($('sRows').querySelectorAll('.sub'), function (i) { return i.value === n; })[0];
+          if (row) row.parentNode.querySelector('.s').focus();
+        });
+        $('sSugg').appendChild(b);
+      });
+      function syncSugg() {
+        var have = [].map.call($('sRows').querySelectorAll('.sub'), function (i) { return i.value.trim(); });
+        $('sSugg').querySelectorAll('button').forEach(function (b) { b.hidden = have.indexOf(b.dataset.sub) >= 0; });
+      }
+      $('sRows').addEventListener('input', function (e) { if (e.target.classList.contains('sub')) syncSugg(); });
       $('sRows').addEventListener('input', function (e) { if (!e.target.classList.contains('sub')) e.target.value = e.target.value.replace(/[^0-9]/g, ''); $('sErr').textContent = ''; });
       $('scF').addEventListener('submit', function (e) {
         e.preventDefault();
