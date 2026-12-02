@@ -23,8 +23,6 @@ header.nav.sb .nav-menu a:focus:not(:focus-visible) { outline: none; box-shadow:
 .today-bar i { background: var(--sub); }
 .ex-mini i, .sb-today .sb-bar i, .list .share i { background: var(--sub); }
 .tm-ring { stroke: var(--sub); }
-.tm-bar.today i { background: var(--sub); }
-.tm-bar.has i { background: #cfccc7; }
 
 /* D-day 배지 (7일 이내는 빨강 그대로) */
 .hero-dday, .ex-dd:not(.soon), .dday { background: var(--sub-light) !important; color: var(--sub) !important; }

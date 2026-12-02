@@ -579,8 +579,41 @@
     .nav-name, .brand { font-family: 'Black Han Sans', 'Pretendard', sans-serif !important; font-weight: 400 !important; letter-spacing: 0.6px !important; }
     .nav-title .nav-name { font-size: 24px !important; line-height: 1 !important; }
     .brand { font-size: 23px !important; }
+
+    /* ===== 날짜별 계획: 한눈에 (얼마나 · 어디까지 · 언제) ===== */
+    .pl-head-r { display: inline-flex; align-items: center; gap: 12px; }
+    .pl-head-r .pl-today-btn { margin-left: 0; }
+    .pl-list li.pl-week { margin: 24px 0 8px; padding: 0 2px 8px; border-bottom: 1px solid #f0f0f0; border-radius: 0; }
+    .pl-week em { color: #141414 !important; }
+    .pl-row { gap: 18px !important; padding: 10px 16px 10px 10px !important; background: #fff !important; box-shadow: inset 0 0 0 1px #f0f0f0; }
+    .pl-row + .pl-row { margin-top: 6px !important; }
+    .pl-row .pl-d { width: 50px; height: 50px; background: #f6f6f6; box-shadow: none; }
+    .pl-row .pl-what { display: grid !important; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 12px !important; }
+    .pl-amt { font-size: 18px; font-weight: 800; letter-spacing: -.4px; color: #141414; }
+    .pl-rng { font-size: 14px; font-weight: 600; color: #777; font-variant-numeric: tabular-nums; }
+    .pl-row .pl-what .pl-when { grid-column: 1 / -1; font-size: 12.5px; font-weight: 600; color: #aaa; }
+    .pl-prog { display: flex; align-items: center; gap: 10px; flex: 0 0 200px; }
+    .pl-prog i { flex: 1; height: 8px; border-radius: 8px; background: #f0f0f0; overflow: hidden; }
+    .pl-prog em { display: block; height: 100%; border-radius: 8px; background: #c9c6c1; }
+    .pl-prog small { width: 38px; font-size: 13px; font-weight: 700; color: #777; text-align: right; font-variant-numeric: tabular-nums; }
+    .pl-row .pl-st { flex-shrink: 0; min-width: 64px; justify-content: center; }
+    .pl-row .pl-st:empty { visibility: hidden; }
+    .pl-row.today { background: #fff6f4 !important; box-shadow: inset 0 0 0 2px var(--main-fill) !important; }
+    .pl-row.today .pl-when { color: var(--main-fill) !important; font-weight: 800 !important; }
+    .pl-row.today .pl-prog em { background: var(--main-fill); }
+    .pl-row.review { background: #f4f5f9 !important; box-shadow: none; }
+    .pl-row.review .pl-d { background: #fff; }
+    .pl-row.exam { background: var(--main-fill) !important; box-shadow: none; }
+    .pl-row.exam .pl-amt, .pl-row.exam .pl-when { color: #fff !important; }
+    @media (max-width: 768px) {
+      .pl-prog { flex-basis: 110px; }
+      .pl-prog small { display: none; }
+      .pl-amt { font-size: 16px; }
+      .pl-rng { font-size: 13px; }
+    }
+    @media (max-width: 480px) { .pl-prog { display: none; } }
   </style>
-  <link rel="stylesheet" href="./css/accent.css?v=20261202c">
+  <link rel="stylesheet" href="./css/accent.css?v=20261202d">
 </head>
 
 <body>
@@ -705,23 +738,13 @@
     <section class="panel rise pl-calp">
       <div class="panel-head">
         <h2>도장 달력 <span class="cnt" id="cCnt"></span></h2>
-        <span class="month"><button type="button" id="cPrev" aria-label="지난달">‹</button><span id="cLabel"></span><button type="button" id="cNext" aria-label="다음 달">›</button></span>
+        <span class="pl-head-r"><button type="button" class="pl-today-btn" id="cToday">오늘로</button><span class="month"><button type="button" id="cPrev" aria-label="지난달">‹</button><span id="cLabel"></span><button type="button" id="cNext" aria-label="다음 달">›</button></span></span>
       </div>
       <div class="pl-cal" id="plCal" aria-label="시험 계획 달력"></div>
-      <div class="pl-key" aria-label="달력 보는 법">
-        <span class="k"><i class="sw-today"><b>2</b></i><span><b>오늘</b><small>빨간 테두리</small></span></span>
-        <span class="k"><i class="sw-study"><b>13</b></i><span><b>공부할 날</b><small>그날 할 양 · 범위</small></span></span>
-        <span class="k"><i class="sw-past"><b>14</b></i><span><b>지난 날</b><small>실제로 한 양</small></span></span>
-        <span class="k"><i class="sw-stamp"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#ec3e29" stroke-width="3.2"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#ec3e29" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></i><span><b>도장</b><small>하루 분량 다 채운 날</small></span></span>
-        <span class="k"><i class="sw-review"><b>복</b></i><span><b>복습일</b><small>시험 전날</small></span></span>
-        <span class="k"><i class="sw-exam"><b>시</b></i><span><b>시험 날</b><small>D-DAY</small></span></span>
-        <button type="button" class="pl-today-btn" id="cToday">오늘로</button>
-      </div>
     </section>
 
     <section class="panel rise pl-panel">
       <div class="panel-head"><h2>날짜별 계획 <span class="cnt" id="plCnt"></span></h2><a href="./home.html">오늘 공부 적기 <span aria-hidden="true">→</span></a></div>
-      <p class="panel-sub">오늘 분량을 채우면 도장이 찍히고, 밀리면 남은 날에 다시 나눠져요</p>
       <ol class="pl-list" id="plList"></ol>
       <p class="pl-empty" id="plEmpty" hidden>준비 중인 시험이 없어요. <a href="./home.html">홈에서 시험을 추가</a>해 보세요</p>
     </section>
@@ -779,28 +802,34 @@
           var gap = Math.round((w.mon - mon0) / (7 * E.DAY));
           var title = gap === 0 ? '이번 주' : gap === 1 ? '다음 주' : (w.mon.getMonth() + 1) + '월 ' + w.mon.getDate() + '일 주';
           var sun = E.addDays(w.mon, 6);
+          var nStudy = w.rows.filter(function (p) { return p.kind === 'study' && p.amount; }).length;
           h += '<li class="pl-week"><b>' + title + '</b><span>' + (w.mon.getMonth() + 1) + '.' + w.mon.getDate() + ' ~ ' + (sun.getMonth() + 1) + '.' + sun.getDate() + '</span>' +
-               (w.sum ? '<em>합계 ' + fmt(w.sum) + ex.unit + '</em>' : '') + '</li>';
+               (w.sum ? '<em>' + nStudy + '일 · ' + fmt(w.sum) + ex.unit + '</em>' : '') + '</li>';
           w.rows.forEach(function (p) {
-            var isT = +p.date === +t, cls = 'pl-row ' + p.kind + (isT ? ' today' : ''), what = '', amt = '', st = '';
+            var isT = +p.date === +t, gapD = Math.round((p.date - t) / E.DAY), cls = 'pl-row ' + p.kind + (isT ? ' today' : '');
+            var when = isT ? '오늘' : gapD === 1 ? '내일' : gapD + '일 뒤';
+            var main = '', sub = '', bar = '', st = '';
             if (p.kind === 'study') {
-              what = p.amount ? range(ex, p.from, p.to) : '여유 있는 날';
-              amt = p.amount ? fmt(p.amount) + ex.unit : '';
+              if (p.amount) {
+                main = '<b class="pl-amt">' + fmt(p.amount) + ex.unit + '</b><span class="pl-rng">' + fmt(p.from) + ' → ' + fmt(p.to) + ex.unit + '</span>';
+                var pct = Math.min(Math.round(p.to / Math.max(ex.total, 1) * 100), 100);
+                bar = '<span class="pl-prog" title="이날까지 하면 ' + pct + '%"><i><em style="width:' + pct + '%"></em></i><small>' + pct + '%</small></span>';
+              } else main = '<b class="pl-amt">쉬어 가는 날</b>';
               var did = isT && r ? r.a : 0;
               if (isT && p.amount && did >= p.amount) { cls += ' done'; st = E.stampSvg(-8) + '완료'; }
-              else st = isT ? (did ? fmt(did) + ' / ' + fmt(p.amount) : '오늘') : '';
-            } else if (p.kind === 'review') { what = '전체 복습'; amt = '틀린 부분 다시 보기'; st = '복습일'; }
-            else { what = ''; st = '시험 날'; }
+              else if (isT) st = did ? fmt(did) + ' / ' + fmt(p.amount) : '오늘';
+            } else if (p.kind === 'review') { main = '<b class="pl-amt">전체 복습</b><span class="pl-rng">틀린 부분 다시 보기</span>'; st = '복습일'; }
+            else { main = '<b class="pl-amt pl-exname"></b>'; st = '시험 날'; }
             h += '<li class="' + cls + '">' +
                  '<span class="pl-d"><b>' + p.date.getDate() + '</b><small>' + WD[p.date.getDay()] + '</small></span>' +
-                 '<span class="pl-what">' + what + (amt ? '<small>' + amt + '</small>' : '') + '</span>' +
-                 (st ? '<span class="pl-st">' + st + '</span>' : '') + '</li>';
+                 '<span class="pl-what">' + main + '<small class="pl-when">' + (p.kind === 'exam' ? 'D-DAY' : when) + '</small></span>' +
+                 bar + '<span class="pl-st">' + st + '</span></li>';
           });
         });
         $('plList').innerHTML = h;
         /* 시험 이름은 글자로만 넣기 */
-        var examRow = $('plList').querySelector('li.exam .pl-what');
-        if (examRow) examRow.textContent = ex.name + ' 화이팅!';
+        var examRow = $('plList').querySelector('li.exam .pl-exname');
+        if (examRow) examRow.textContent = ex.name;
       }
 
       /* ---------- 도장 달력 (모든 시험의 도장 · 시험 날 + 고른 시험의 계획) ---------- */

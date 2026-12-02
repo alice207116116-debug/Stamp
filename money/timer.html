@@ -596,7 +596,7 @@
     .tm-all-empty { padding: 18px 0; font-size: 14px; color: #999; text-align: center; }
     @media (max-width: 520px) { .tm-all-sum { grid-template-columns: 1fr 1fr; } .tm-all-sum div:first-child { grid-column: 1 / -1; } }
   </style>
-  <link rel="stylesheet" href="./css/accent.css?v=20261202c">
+  <link rel="stylesheet" href="./css/accent.css?v=20261202d">
 </head>
 
 <body>
@@ -741,9 +741,7 @@
         <div class="tm-dots" id="tmDots" aria-label="이번 사이클 집중 횟수"></div>
 
         <div class="tm-ctrl">
-          <button type="button" class="tm-sub" id="tmReset" aria-label="처음으로" title="처음으로 되돌리기"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
           <button type="button" class="tm-play" id="tmPlay"><svg viewBox="0 0 24 24" id="tmPlayIc"><path d="M8 5v14l11-7z"/></svg><span id="tmPlayTx">시작</span></button>
-          <button type="button" class="tm-sub" id="tmSkip" aria-label="다음으로 넘기기" title="지금 시간을 건너뛰고 다음으로 (집중 → 휴식)"><svg viewBox="0 0 24 24"><path d="M5 5v14l10-7z"/><path d="M19 5v14"/></svg></button>
         </div>
 
 
@@ -942,7 +940,7 @@
       }
 
       /* 넘기기: 집중 중이면 지금까지 한 시간만 기록 */
-      $('tmSkip').addEventListener('click', function () {
+      if ($('tmSkip')) $('tmSkip').addEventListener('click', function () {
         if (st.mode === 'focus') {
           var done = Math.floor((dur('focus') - Math.max(leftNow(), 0)) / 60000);
           if (done >= 1) { var ex = record(done); showDone(done, ex); }
@@ -950,7 +948,7 @@
         next();
       });
       $('tmPlay').addEventListener('click', function () { st.running ? pause() : start(); });
-      $('tmReset').addEventListener('click', function () { setMode(st.mode); });
+      if ($('tmReset')) $('tmReset').addEventListener('click', function () { setMode(st.mode); });
       document.querySelectorAll('.tm-modes button').forEach(function (b) {
         b.addEventListener('click', function () { setMode(b.dataset.mode); });
       });

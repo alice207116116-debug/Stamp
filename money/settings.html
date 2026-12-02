@@ -577,7 +577,7 @@
     .nav-title .nav-name { font-size: 24px !important; line-height: 1 !important; }
     .brand { font-size: 23px !important; }
   </style>
-  <link rel="stylesheet" href="./css/accent.css?v=20261202c">
+  <link rel="stylesheet" href="./css/accent.css?v=20261202d">
 </head>
 
 <body>
@@ -721,10 +721,6 @@
     <section class="st-card st-typecard rise" id="type">
       <div class="st-card-head"><h2>나의 유형</h2><small>고르면 시험을 추가할 때 자주 보는 시험을 추천해 드려요</small></div>
       <div class="st-types" id="stTypes" role="radiogroup" aria-label="나의 유형"></div>
-      <div class="st-grade" id="stGrade" hidden>
-        <span class="st-grade-label" id="stGradeLabel">학년</span>
-        <div class="st-grade-list" id="stGradeList" role="radiogroup" aria-label="학년"></div>
-      </div>
     </section>
 
     <div class="st-grid">
@@ -898,7 +894,7 @@
         $('pfMail').value = ls('wolyeoyu-mail');
         $('pfAvatar').textContent = (n || '나').charAt(0);
         $('pfTitle').textContent = n ? n + '님' : '내 정보';
-        var gr = user().grade, grTxt = gr ? (/\d/.test(gr) ? ' ' + gr + '학년' : ' · ' + gr) : '';
+        var grTxt = '';
         $('pfType').textContent = ty ? ty.name + grTxt + ' · 시험 준비 중' : '아래에서 나의 유형을 골라 주세요';
       }
       /* 내 기록: 함께한 날 · 모은 도장 · 최고 연속 · 준비 중인 시험 */
@@ -935,6 +931,7 @@
       var GRADES = { elem: ['1', '2', '3', '4', '5', '6'], mid: ['1', '2', '3'], high: ['1', '2', '3'], univ: ['1', '2', '3', '4', '대학원'] };
       function drawGrade() {
         var u = user(), g = GRADES[u.type], box = $('stGrade'), list = $('stGradeList');
+        if (!box) return;   /* 학년 고르기는 뺐어요 */
         box.hidden = !g; list.innerHTML = '';
         if (!g) return;
         $('stGradeLabel').textContent = (E.typeOf(u.type) || {}).name + ' 학년';
