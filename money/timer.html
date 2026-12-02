@@ -468,9 +468,30 @@
       .tm-modes button { padding: 0 12px; font-size: 13px; }
     }
     @media (prefers-reduced-motion: reduce) { .tm-ring { transition: none; } .tm-done-stamp svg { animation: none; } }
+
+    /* ===== 배치: 타이머는 위, 카드 세 개는 그 아래 ===== */
+    .tm-grid { grid-template-columns: 1fr !important; }
+    .tm-side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .tm-side .tm-card { display: flex; flex-direction: column; }
+    .tm-side .tm-week { margin-top: auto; padding-top: 18px; }
+    .tm-log { max-height: 260px; }
+    @media (max-width: 1100px) { .tm-side { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tm-side .tm-card:last-child { grid-column: 1 / -1; } }
+    @media (max-width: 700px) { .tm-side { grid-template-columns: 1fr; } }
+
+    /* ===== 타이머 카드: 왼쪽 원형 타이머 · 오른쪽 조작 (옆 공백 줄이기) ===== */
+    @media (min-width: 900px) {
+      .tm-main { display: grid; grid-template-columns: 320px minmax(0, 480px); grid-template-areas: "dial modes" "dial dots" "dial ctrl" "dial pick";
+                 justify-content: center; align-content: center; column-gap: 72px; row-gap: 0; padding: 34px 40px; }
+      .tm-modes { grid-area: modes; justify-self: start; }
+      .tm-dial { grid-area: dial; margin-top: 0; width: 320px; height: 320px; }
+      .tm-dots { grid-area: dots; justify-self: start; margin-top: 22px; }
+      .tm-ctrl { grid-area: ctrl; justify-self: start; margin-top: 16px; }
+      .tm-pick { grid-area: pick; margin-top: 22px; padding-top: 18px; text-align: left; }
+      .tm-pick .tm-chips { justify-content: flex-start; }
+    }
   </style>
-  <link rel="stylesheet" href="./css/sidebar.css">
-  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/sidebar.css?v=20261202">
+  <link rel="stylesheet" href="./css/layout.css?v=20261202">
 </head>
 
 <body>
@@ -517,7 +538,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
-  <script src="./js/sidebar.js"></script>
+  <script src="./js/sidebar.js?v=20261202"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -674,8 +695,8 @@
   <footer class="page-copy">Copyright © 2026. 도장깨기 All rights reserved.</footer>
 
 
-  <script src="./js/api.js"></script>
-  <script src="./js/exams.js"></script>
+  <script src="./js/api.js?v=20261202"></script>
+  <script src="./js/exams.js?v=20261202"></script>
   <script>
     /* ===== 공부 타이머 (뽀모도로) ===== */
     (function () {
