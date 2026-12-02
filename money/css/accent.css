@@ -16,7 +16,8 @@
 }
 
 /* 사이드바 메뉴 선택 */
-header.nav.sb .nav-menu a.active { background: var(--sub-light); color: var(--sub); box-shadow: inset 3px 0 0 var(--sub); }
+header.nav.sb .nav-menu a.active { background: var(--sub-light); color: var(--sub); box-shadow: none; }
+header.nav.sb .nav-menu a:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 
 /* 진행 막대 (오늘 분량을 다 채우면 빨강으로 바뀌는 건 그대로) */
 .today-bar i { background: var(--sub); }
