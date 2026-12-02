@@ -391,7 +391,7 @@
     .tm-dial.rest .tm-mode { color: #2f8a5b; }
     .tm-time { font-size: 68px; font-weight: 800; letter-spacing: -2px; line-height: 1; color: #141414; font-variant-numeric: tabular-nums; }
     .tm-for { max-width: 200px; overflow: hidden; font-size: 13.5px; color: #999; white-space: nowrap; text-overflow: ellipsis; }
-    .tm-dots { display: flex; gap: 8px; margin-top: 16px; }
+    .tm-dots { display: none !important; }
     .tm-dots i { width: 10px; height: 10px; border-radius: 50%; background: #e6e6e6; }
     .tm-dots i.on { background: var(--main-fill); }
     .tm-ctrl { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
@@ -738,9 +738,10 @@
           </div>
         </div>
 
-        <div class="tm-dots" id="tmDots" aria-label="이번 사이클 집중 횟수"></div>
+        <div class="tm-dots" id="tmDots" hidden></div>
 
         <div class="tm-ctrl">
+          <button type="button" class="tm-sub" id="tmReset" aria-label="처음으로" title="처음으로 되돌리기"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
           <button type="button" class="tm-play" id="tmPlay"><svg viewBox="0 0 24 24" id="tmPlayIc"><path d="M8 5v14l11-7z"/></svg><span id="tmPlayTx">시작</span></button>
         </div>
 
