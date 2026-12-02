@@ -7,12 +7,12 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
     :root {
-      --main: #ef8172;
-      --main-dark: #e5604f;
-      --main-fill: #e4513f;
-      --main-mid: #f4a99c;
-      --main-light: #fde8e4;
-      --main-bright: #e5604f;
+      --main: #f77b6a;
+      --main-dark: #f25642;
+      --main-fill: #f24631;
+      --main-mid: #faa597;
+      --main-light: #fee7e3;
+      --main-bright: #f25642;
       --bg: #fafafa;
       --line: #e6e6e6;
     }
@@ -258,7 +258,7 @@
     /* ===== 헤더 로고: 작은 점 + 한글(살짝 얇게) + 영문 ===== */
     .nav-title { gap: 9px; font-weight: 700; letter-spacing: -.6px; }
     .nav-title .logo svg { width: 20px; height: 20px; }
-    .nav-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.6px; color: #d9584a; }
+    .nav-en { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: 1.6px; color: #ec4937; }
     @media (max-width: 768px) { .nav-en { display: none; } }
 
     /* ===== 홈 리디자인: 크림 바탕 위 흰 카드 ===== */
@@ -316,8 +316,8 @@
     .ex-prog-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 15px; color: #666; }
     .ex-prog-head b { color: #222; font-weight: 700; }
     .ex-prog-head .left { color: var(--main-dark); font-weight: 600; }
-    .ex-prog.done .today-bar i { background: #d94d3c; }
-    .ex-prog.done .ex-prog-head .left { color: #d9584a; }
+    .ex-prog.done .today-bar i { background: #ec3e29; }
+    .ex-prog.done .ex-prog-head .left { color: #ec4937; }
     .ex-pick { max-width: 170px; border: 0; outline: 0; background: none; font: inherit; font-size: 15px; color: #555; cursor: pointer; }
     .ex-pick[hidden], .q-sep[hidden] { display: none; }
 
@@ -343,7 +343,7 @@
     .ex-list li + li { border-top: 1px solid #eeeeee; }
     .ex-list li:hover { background: #f5f5f5; }
     .ex-list li.on .ex-nm { color: var(--main-dark); font-weight: 700; }
-    .ex-list li.on .ex-nm::before { content: "●"; margin-right: 6px; font-size: 9px; vertical-align: 2px; color: #d9584a; }
+    .ex-list li.on .ex-nm::before { content: "●"; margin-right: 6px; font-size: 9px; vertical-align: 2px; color: #ec4937; }
     .ex-list li.ex-empty { padding: 24px 0; color: #999; cursor: default; }
     .ex-list li.ex-empty:hover { background: none; }
     .ex-info { flex: 1; min-width: 0; }
@@ -352,7 +352,7 @@
     .ex-mini { height: 6px; margin-top: 8px; overflow: hidden; border-radius: 3px; background: #eaeaea; }
     .ex-mini i { display: block; height: 100%; border-radius: 3px; background: var(--main-fill); }
     .ex-dd { flex-shrink: 0; padding: 5px 10px; border-radius: 999px; background: var(--main-light); color: var(--main-dark); font-size: 13px; font-weight: 700; }
-    .ex-dd.soon { background: #d94d3c; color: #fff; }
+    .ex-dd.soon { background: #ec3e29; color: #fff; }
     .ex-del { flex-shrink: 0; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: #aeaeae; font-size: 18px; line-height: 1; cursor: pointer; }
     .ex-del:hover { background: #eeeeee; color: #555; }
 
@@ -396,7 +396,7 @@
   <header class="nav">
     <div class="nav-title">
       <span class="logo">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d94d3c" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d94d3c" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d94d3c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#ec3e29" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#ec3e29" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#ec3e29" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
       </span>
       <span class="nav-name">도장깨기</span>
     </div>
@@ -454,7 +454,7 @@
   <main class="home ex">
     <!-- 가장 가까운 시험 · 오늘 할 분량 -->
     <section class="hero up" style="animation-delay:.1s" id="exHero">
-      <svg class="hero-moon" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".07"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d94d3c" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d94d3c" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d94d3c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      <svg class="hero-moon" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".07"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#ec3e29" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#ec3e29" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#ec3e29" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
       <div class="hero-top">
         <p class="label" id="exName">시험 불러오는 중</p>
         <span class="hero-dday" id="exDday">D-</span>
@@ -790,7 +790,7 @@
       <div class="ft-top">
         <div>
           <span class="ft-brand">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#d94d3c" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#d94d3c" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#d94d3c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#ec3e29" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#ec3e29" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#ec3e29" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
             도장깨기
           </span>
           <p class="ft-desc">시험날까지, 오늘 할 분량만 보면 돼요.<br>범위를 하루치로 나누고, 끝낼 때마다 도장을 찍어요.</p>
