@@ -84,9 +84,10 @@
     var b = today.querySelector('b');
     b.innerHTML = '';
     if (done) { b.appendChild(document.createTextNode('도장 완료 ')); var em = document.createElement('em'); em.textContent = '✓'; b.appendChild(em); }
+    else if (E.free && E.free(ex)) { b.appendChild(document.createTextNode('오늘 도장 ')); var e3 = document.createElement('em'); e3.textContent = '아직'; b.appendChild(e3); }
     else { var e2 = document.createElement('em'); e2.textContent = E.fmt(Math.max(g - did, 0)) + ex.unit; b.appendChild(e2); b.appendChild(document.createTextNode(' 남았어요')); }
     today.querySelector('.sb-bar i').style.width = (g > 0 ? Math.min(did / g * 100, 100) : 100) + '%';
-    today.title = ex.name + ' · 오늘 ' + E.fmt(g) + ex.unit;
+    today.title = ex.name + (E.free && E.free(ex) ? ' · 오늘 공부하고 도장 찍기' : ' · 오늘 ' + E.fmt(g) + ex.unit);
   }
   window.SB_refresh = fill;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill); else fill();

@@ -75,7 +75,10 @@
     var L = left(ex), review = getUser().reviewDay !== false;
     return (review && L >= 2) ? L - 1 : Math.max(L, 1);
   }
+  /* 범위 없이 만든 시험: 하루에 공부하면 도장 1개 */
+  function free(ex) { return !(ex.total > 0); }
   function goal(ex) {
+    if (free(ex)) return 1;
     var r = ex.log[ymd(today())], before = ex.done - (r ? r.a : 0);
     return Math.ceil(Math.max(ex.total - before, 0) / studyDays(ex));
   }
@@ -83,6 +86,12 @@
   function schedule(ex) {
     var t = today(), L = left(ex), r = ex.log[ymd(t)];
     var pos = ex.done - (r ? r.a : 0), rest = Math.max(ex.total - pos, 0), S = studyDays(ex), out = [];
+    if (free(ex)) {
+      for (var j = 0; j < S && j < Math.max(L, 1); j++) out.push({ date: addDays(t, j), kind: 'study', free: true, from: 0, to: 0, amount: 0 });
+      if (S < L) out.push({ date: addDays(t, L - 1), kind: 'review' });
+      if (L >= 1) out.push({ date: addDays(t, L), kind: 'exam' }); else out[0].kind = 'exam';
+      return out;
+    }
     for (var i = 0; i < S && i < Math.max(L, 1); i++) {
       var amt = Math.ceil(rest / (S - i));
       out.push({ date: addDays(t, i), kind: 'study', from: pos + 1, to: pos + amt, amount: amt });
@@ -161,7 +170,7 @@
     var r = ex.log[k] || (ex.log[k] = { a: 0, g: g });
     var was = g > 0 && r.a >= g;
     r.g = g; r.a += v;
-    ex.done = Math.min(ex.done + v, ex.total);
+    if (!free(ex)) ex.done = Math.min(ex.done + v, ex.total);
     return { justDone: !was && g > 0 && r.a >= g };
   }
   /* 공부 시간(분) — 시험별 · 날짜별 */
@@ -185,7 +194,7 @@
   window.EX = {
     addStudy: addStudy, addMinutes: addMinutes, sessions: sessions, addSession: addSession, minsOn: minsOn, hm: hm,
     DAY: DAY, WD: WD, today: today, addDays: addDays, ymd: ymd, parse: parse, left: left, num: num, fmt: fmt, monday: monday,
-    load: load, hasSaved: hasSaved, save: save, getFocus: getFocus, upcoming: upcoming, cur: cur, goal: goal,
+    load: load, hasSaved: hasSaved, save: save, getFocus: getFocus, upcoming: upcoming, cur: cur, goal: goal, free: free,
     studyDays: studyDays, schedule: schedule,
     stampedOn: stampedOn, streak: streak, bestStreak: bestStreak, stampSvg: stampSvg,
     TYPES: TYPES, presets: presets, typeOf: typeOf, getUser: getUser, setUser: setUser

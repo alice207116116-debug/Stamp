@@ -706,7 +706,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
-  <script src="./js/sidebar.js?v=20261202c"></script>
+  <script src="./js/sidebar.js?v=20261203a"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -801,7 +801,7 @@
 
 
   <script src="./js/api.js?v=20261202"></script>
-  <script src="./js/exams.js?v=20261203a"></script>
+  <script src="./js/exams.js?v=20261203b"></script>
   <script>
     /* ===== 계획표 (홈과 같은 데이터) ===== */
     (function () {
@@ -830,12 +830,15 @@
           var on = e.id === ex.id, l = E.left(e);
           return '<button type="button" role="tab" data-ex="' + e.id + '" aria-selected="' + on + '"><b>' + (l === 0 ? 'D-DAY' : 'D-' + l) + '</b><span></span></button>';
         }).join('') + '</div>';
-        var todayTxt = L === 0 ? '시험 날!' : p0 && p0.kind === 'review' ? '전체 복습' : p0 && p0.amount ? rangeText(ex, p0) : '쉬는 날';
+        var fr = E.free(ex), stampN = Object.keys(ex.log).filter(function (k) { var r = ex.log[k]; return r.g > 0 && r.a >= r.g; }).length;
+        var todayTxt = L === 0 ? '시험 날!' : fr && p0 && p0.kind === 'study' ? '공부하고 도장' : p0 && p0.kind === 'review' ? '전체 복습' : p0 && p0.amount ? rangeText(ex, p0) : '쉬는 날';
         h += '<div class="pl-sum">' +
           '<div><small>시험까지</small><b>' + (L === 0 ? 'D-DAY' : 'D-' + L) + '</b></div>' +
           '<div><small>오늘 할 범위</small><b>' + todayTxt + '</b></div>' +
-          '<div><small>남은 범위</small><b>' + fmt(rest) + ex.unit + '<em> · ' + nStudy + '일 동안</em></b></div>' +
-          '<div class="pct"><small>진도 ' + pct + '%</small><span class="pl-pbar"><i style="width:' + pct + '%"></i></span></div></div>';
+          (fr ? '<div><small>모은 도장</small><b>' + stampN + '개<em> · 공부할 날 ' + plan.filter(function (p) { return p.kind === 'study'; }).length + '일</em></b></div>' +
+                '<div class="pct"><small>범위 없이 매일 도장</small><span class="pl-pbar"><i style="width:' + Math.min(Math.round(stampN / Math.max(stampN + plan.filter(function (p) { return p.kind === 'study'; }).length, 1) * 100), 100) + '%"></i></span></div></div>'
+             : '<div><small>남은 범위</small><b>' + fmt(rest) + ex.unit + '<em> · ' + nStudy + '일 동안</em></b></div>' +
+                '<div class="pct"><small>진도 ' + pct + '%</small><span class="pl-pbar"><i style="width:' + pct + '%"></i></span></div></div>');
         top.innerHTML = h;
         top.querySelectorAll('[data-ex] span').forEach(function (sp) { sp.textContent = exams.filter(function (e) { return e.id === sp.parentNode.dataset.ex; })[0].name; });
         drawCal();
@@ -870,7 +873,7 @@
           if (d.getDay() === 6) cls += ' sat';
           if (mine) { cls += ' exam'; em = '시험'; sm = ex.name; }
           else if (p && p.kind === 'review') { cls += ' review'; em = '복습'; sm = '전체 다시 보기'; }
-          else if (p && p.kind === 'study') { cls += ' study'; em = p.amount ? rangeText(ex, p) : ''; sm = p.amount ? fmt(p.amount) + ex.unit : '쉬는 날'; }
+          else if (p && p.kind === 'study') { cls += ' study'; em = p.free ? '공부' : p.amount ? rangeText(ex, p) : ''; sm = p.free ? '도장 찍는 날' : p.amount ? fmt(p.amount) + ex.unit : '쉬는 날'; }
           else if (d < t && r) { cls += ' past' + (r.g > 0 && r.a < r.g ? ' miss' : ''); em = fmt(r.a) + ex.unit; sm = r.g > 0 && r.a < r.g ? fmt(r.g - r.a) + ex.unit + ' 부족' : '했어요'; }
           if (other.length && !mine) { cls += ' other'; sm = other[0].name + ' 시험'; }
           if (isT) cls += ' today';
@@ -888,8 +891,8 @@
           var c = cells[b.dataset.k], e1 = b.querySelector('em'), s1 = b.querySelector('small');
           var dd2 = c.d.getDate(), ex2 = ex;
           if (e1 && !c.mine && c.p && c.p.kind === 'study' && c.p.amount && c.p.from !== c.p.to) { e1.innerHTML = '<span>' + fmt(c.p.from) + '~</span><span>' + fmt(c.p.to) + esc(ex2.unit) + '</span>'; e1 = null; }
-          if (e1) e1.textContent = c.mine ? '시험' : c.p && c.p.kind === 'review' ? '복습' : c.p && c.p.kind === 'study' ? (c.p.amount ? rangeText(ex2, c.p) : '') : c.r ? fmt(c.r.a) + ex2.unit : '';
-          if (s1) s1.textContent = c.other.length && !c.mine ? c.other[0].name + ' 시험' : c.mine ? ex2.name : c.p && c.p.kind === 'review' ? '전체 다시 보기' : c.p && c.p.kind === 'study' ? (c.p.amount ? fmt(c.p.amount) + ex2.unit : '쉬는 날') : c.r ? (c.r.g > 0 && c.r.a < c.r.g ? fmt(c.r.g - c.r.a) + ex2.unit + ' 부족' : '했어요') : '';
+          if (e1) e1.textContent = c.mine ? '시험' : c.p && c.p.kind === 'review' ? '복습' : c.p && c.p.kind === 'study' ? (c.p.free ? '공부' : c.p.amount ? rangeText(ex2, c.p) : '') : c.r ? (E.free(ex2) ? '했어요' : fmt(c.r.a) + ex2.unit) : '';
+          if (s1) s1.textContent = c.other.length && !c.mine ? c.other[0].name + ' 시험' : c.mine ? ex2.name : c.p && c.p.kind === 'review' ? '전체 다시 보기' : c.p && c.p.kind === 'study' ? (c.p.free ? '도장 찍는 날' : c.p.amount ? fmt(c.p.amount) + ex2.unit : '쉬는 날') : c.r ? (c.r.g > 0 && c.r.a < c.r.g ? fmt(c.r.g - c.r.a) + ex2.unit + ' 부족' : '했어요') : '';
           b.setAttribute('aria-label', (c.d.getMonth() + 1) + '월 ' + dd2 + '일 ' + b.innerText.replace(/\s+/g, ' '));
         });
         $('cCnt').textContent = '이번 달 ' + stamps + '개';
@@ -908,10 +911,13 @@
         if (c.mine) txt = '<b></b> 시험 날이에요. 화이팅!';
         else if (c.p && c.p.kind === 'review') txt = '<b>복습일</b><br>새 범위 없이 전체를 다시 보고 틀린 부분을 정리해요';
         else if (c.p && c.p.kind === 'study') {
-          if (c.p.amount) { var pc = Math.min(Math.round(c.p.to / Math.max(ex.total, 1) * 100), 100); txt = '<b>' + rangeText(ex, c.p) + '</b> (' + fmt(c.p.amount) + ex.unit + ')<br>이날까지 하면 진도 ' + pc + '%'; }
+          if (c.p.free) txt = '공부하고 <b>도장 찍는 날</b>이에요';
+          else if (c.p.amount) { var pc = Math.min(Math.round(c.p.to / Math.max(ex.total, 1) * 100), 100); txt = '<b>' + rangeText(ex, c.p) + '</b> (' + fmt(c.p.amount) + ex.unit + ')<br>이날까지 하면 진도 ' + pc + '%'; }
           else txt = '할 분량이 없는 쉬는 날이에요';
-          if (c.isT) { var did = c.r ? c.r.a : 0; txt += c.p.amount && did >= c.p.amount ? '<br>오늘 도장 완료!' : '<br>오늘 ' + fmt(did) + ex.unit + ' 했어요'; link = '홈에서 기록하기'; }
-        } else if (c.r) txt = fmt(c.r.a) + ex.unit + ' 했어요' + (c.r.g ? ' · 목표 ' + fmt(c.r.g) + ex.unit : '') + (c.st ? '<br><b>도장 받았어요</b>' : (c.r.g > 0 && c.r.a < c.r.g ? '<br>목표를 못 채웠어요' : ''));
+          if (c.isT && c.p.free) { txt += c.st ? '<br>오늘 도장 완료!' : '<br>아직 도장 전이에요'; link = '홈에서 도장 찍기'; }
+          else if (c.isT) { var did = c.r ? c.r.a : 0; txt += c.p.amount && did >= c.p.amount ? '<br>오늘 도장 완료!' : '<br>오늘 ' + fmt(did) + ex.unit + ' 했어요'; link = '홈에서 기록하기'; }
+        } else if (c.r && E.free(ex)) txt = c.st ? '<b>도장 받았어요</b>' : '기록이 있어요';
+        else if (c.r) txt = fmt(c.r.a) + ex.unit + ' 했어요' + (c.r.g ? ' · 목표 ' + fmt(c.r.g) + ex.unit : '') + (c.st ? '<br><b>도장 받았어요</b>' : (c.r.g > 0 && c.r.a < c.r.g ? '<br>목표를 못 채웠어요' : ''));
         else if (d < t) txt = c.st ? '다른 시험 공부로 <b>도장 받았어요</b>' : '기록이 없는 날이에요';
         else txt = '아직 계획이 없는 날이에요';
         if (c.other.length && !c.mine) txt += '<br><b class="o"></b> 시험 날';
