@@ -57,7 +57,7 @@ header.nav.sb .nav-menu a svg { width: 22px; height: 22px; flex-shrink: 0; fill:
 .sb-add svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 
 /* 프로필 · 검색 · 알림 */
-header.nav.sb .nav-user { position: relative; display: flex; align-items: center; gap: 6px; padding: 14px 4px 0; border-top: 1px solid #eeeeee; }
+header.nav.sb .nav-user { position: relative; display: flex; align-items: center; gap: 6px; padding: 14px 4px 0; }
 header.nav.sb .nav-sep { display: none !important; }
 header.nav.sb .profile { order: 0; flex: 1; min-width: 0; width: auto !important; height: auto !important; margin: 0 !important;
                          display: flex !important; align-items: center; justify-content: flex-start; gap: 10px; padding: 4px !important;

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
-  <script src="./js/demo.js?v=20261204"></script>
+  <script src="./js/demo.js?v=20261207"></script>
   <title>타이머 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -570,8 +570,10 @@
     .tm-dd-custom button { flex-shrink: 0; height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--main-fill); color: #fff; font: 700 14px 'Pretendard', sans-serif; cursor: pointer; }
     .tm-dd-err { flex-basis: 100%; min-height: 0; margin: 2px 0 0; font-size: 12px; color: #c9483b; }
     .tm-dd-err:empty { display: none; }
+      /* 구분 가로선 없이 (여백으로만 나눠요) */
+    .tm-toggle, .tm-pick, .tm-log li { border-top: 0 !important; }
   </style>
-  <link rel="stylesheet" href="./css/sidebar.css?v=20261202">
+  <link rel="stylesheet" href="./css/sidebar.css?v=20261203">
   <link rel="stylesheet" href="./css/layout.css?v=20261202">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

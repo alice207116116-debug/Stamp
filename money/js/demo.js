@@ -1,6 +1,6 @@
 /* =============================================================
    누가 보느냐에 따라 화면 바꾸기 (고정픽처럼)
-   · 주인 브라우저  : 1.24등급 고2 '서연'이의 기록을 보여 줘요 (메모리 속, 저장 안 함)
+   · 주인 브라우저  : 1.24등급 고2 학생의 연습용 기록을 보여 줘요 (메모리 속, 저장 안 함)
                       주소 끝에 ?owner=1 을 붙여 한 번 열면 켜지고, ?owner=0 이면 꺼져요
    · 로그인한 사람  : 자기 기록 그대로
    · 로그인 안 한 사람: 홈만 빈 화면 + "로그인하면 시험을 등록할 수 있어요", 다른 페이지는 로그인으로 보내요
@@ -42,22 +42,24 @@
   var gs = [7, 8, 5, 7];
   var final = { id: 'd1', name: '고2 2학기 기말고사', date: ymd(add(T, 9)), total: 560, unit: '쪽', done: 0, subs: subs, log: {}, mins: {} };
   for (var i = 14; i >= 1; i--) {
-    var k = ymd(add(T, -i)), s = gs.slice();
-    if (i === 9) s = [7, 8, 3, 4]; /* 딱 하루 못 채운 날 */
+    var k = ymd(add(T, -i));
+    /* 날마다 조금씩 다른 분량 (-3 ~ +3쪽) */
+    var dg = gs.map(function (v, j) { return Math.max(2, v + ((i * 5 + j * 3) % 7) - 3); }), s = dg.slice();
+    if (i === 9) s = [dg[0], dg[1], 3, 4]; /* 딱 하루 못 채운 날 */
     s.forEach(function (v, j) { subs[j].done += v; });
-    final.log[k] = { s: s, gs: gs.slice(), g: 27, a: s.reduce(function (a, v, j) { return a + Math.min(v, gs[j]); }, 0) };
+    final.log[k] = { s: s, gs: dg, g: dg.reduce(function (a, v) { return a + v; }, 0), a: s.reduce(function (a, v, j) { return a + Math.min(v, dg[j]); }, 0) };
     final.mins[k] = 150 + (i * 37) % 90;
   }
   final.done = subs.reduce(function (a, x) { return a + x.done; }, 0);
 
   var mock = { id: 'd2', name: '12월 학력평가', date: ymd(add(T, 16)), total: 12, unit: '회', done: 0, log: {} };
-  [7, 6, 5, 4, 3, 2, 1].forEach(function (b) { mock.log[ymd(add(T, -b))] = { a: 1, g: 1 }; mock.done++; });
+  [7, 6, 5, 4, 3, 2, 1].forEach(function (b) { var n = [1, 2, 1, 1, 2, 1, 2][b - 1]; mock.log[ymd(add(T, -b))] = { a: n, g: n }; mock.done += n; });
 
   var word = { id: 'd3', name: '영어 단어 시험', date: ymd(add(T, 4)), total: 10, unit: '회', done: 0, log: {} };
-  for (var w = 8; w >= 1; w--) { word.log[ymd(add(T, -w))] = { a: 1, g: 1 }; word.done++; }
+  [6, 5, 4, 3, 2, 1].forEach(function (b) { var n = [1, 2, 1, 2, 1, 1][b - 1]; word.log[ymd(add(T, -b))] = { a: n, g: n }; word.done += n; });
 
   var hist = { id: 'd4', name: '한국사능력검정 심화', date: ymd(add(T, 38)), total: 40, unit: '강', done: 0, log: {} };
-  [6, 5, 4, 3, 2, 1].forEach(function (b) { hist.log[ymd(add(T, -b))] = { a: 3, g: 3 }; hist.done += 3; });
+  [6, 5, 4, 3, 2, 1].forEach(function (b) { var n = [2, 4, 3, 2, 4, 3][b - 1]; hist.log[ymd(add(T, -b))] = { a: n, g: n }; hist.done += n; });
   hist.done += 8;
 
   /* ---------- 타이머 기록 (최근 2주, 하루 2~4번) ---------- */
@@ -93,11 +95,11 @@
     'stamp-focus': 'd1',
     'stamp-sessions': JSON.stringify(sessions),
     'stamp-scores': JSON.stringify(scores),
-    'stamp-user': JSON.stringify({ name: '서연', type: 'high' }),
+    'stamp-user': JSON.stringify({ name: '사용자', type: 'high' }),
     'stamp-avatar': null,
     'stamp-timer': null,
     'stamp-timer-state': null,
-    'wolyeoyu-name': '서연',
+    'wolyeoyu-name': '사용자',
     'wolyeoyu-mail': null
   };
   if (mode === 'guest') {

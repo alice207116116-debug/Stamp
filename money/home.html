@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
-  <script src="./js/demo.js?v=20261204"></script>
+  <script src="./js/demo.js?v=20261207"></script>
   <title>홈 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -502,11 +502,11 @@
     .bd-modal .bd-addp { width: 100%; max-width: 640px; margin: auto 0; overflow: visible; box-shadow: 0 24px 60px rgba(0,0,0,.22); animation: bd-pop .2s ease-out; }
     html.bd-lock { overflow: hidden; }
     /* 시험 추가 창: 세로로 넉넉하게 */
-    .bd-modal .bd-addp { padding: 36px 36px 32px; }
-    .bd-modal .ex-form { row-gap: 22px; margin-top: 18px; padding-top: 22px; }
+    .bd-modal .bd-addp { padding: 44px 40px 40px; }
+    .bd-modal .ex-form { row-gap: 30px; margin-top: 28px; padding-top: 0; border-top: 0; }
     .bd-modal .ex-form label, .bd-modal .ex-namef { gap: 9px; font-size: 14px; }
-    .bd-modal .ex-form input, .bd-modal .ex-form select, .bd-modal .n-dd .u-dd-btn, .bd-modal .ex-form .u-dd-btn { height: 52px; }
-    .bd-modal .ex-form > :last-child { margin-top: 10px; }
+    .bd-modal .ex-form input, .bd-modal .ex-form select, .bd-modal .n-dd .u-dd-btn, .bd-modal .ex-form .u-dd-btn { height: 56px; }
+    .bd-modal .ex-form > :last-child { margin-top: 16px; }
     @keyframes bd-fade { from { opacity: 0; } }
     @keyframes bd-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
     @media (max-width: 600px) { .bd-modal { align-items: flex-end; padding: 0; } .bd-modal .bd-addp { margin-bottom: 0; border-radius: 24px 24px 0 0; } }
@@ -544,6 +544,11 @@
     .bd-c.today:not(.got) { border: 2.5px solid #f24631; background: #fff6f4; animation: bd-pulse 2s ease-in-out infinite; }
     .bd-c.today:not(.got) b { color: #f24631; font-weight: 800; }
     @keyframes bd-pulse { 50% { box-shadow: 0 0 0 5px rgba(242,70,49,.12); } }
+    /* 남은 날은 작은 점으로 (동그라미가 줄줄이 있으면 답답해서) */
+    .bd-c:not(.got):not(.today):not(.exam) { border: 0 !important; background: none !important; }
+    .bd-c:not(.got):not(.today):not(.exam) b { display: none; }
+    .bd-c:not(.got):not(.today):not(.exam)::after { content: ''; width: 22%; min-width: 5px; max-width: 8px; aspect-ratio: 1; border-radius: 50%; background: #ddd6cc; }
+    .bd-c.miss::after { background: #ece7e0 !important; }
     .bd-c.thud svg { animation: bd-thud .45s cubic-bezier(.2,1.6,.4,1); }
     @keyframes bd-thud { from { transform: scale(1.8) rotate(-12deg); opacity: 0; } }
 
@@ -580,7 +585,9 @@
     .bd-subs { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 2px; }
     .bd-subs em { display: inline-flex; align-items: baseline; gap: 6px; font-size: 17px; font-style: normal; font-weight: 800; color: #141414; font-variant-numeric: tabular-nums; }
     .bd-subs em i { font-size: 13px; font-style: normal; font-weight: 700; color: #999; }
-    .bd-subs em.ok { color: #c9c2ba; text-decoration: line-through; }
+    .bd-subs em.ok { color: #c9c2ba; }
+    /* 오늘 도장 받으면 오늘 할 범위를 흐리게 (범위 하나든 과목별이든 똑같이) */
+    .bd-card.is-done .bd-today p, .bd-card.is-done .bd-today b, .bd-card.is-done .bd-today span, .bd-card.is-done .bd-subs em, .bd-card.is-done .bd-subs em i { color: #c9c2ba; }
     .bd-part { display: flex; gap: 6px; margin-top: 8px; }
     .bd-part input { flex: 1; min-width: 0; height: 42px; padding: 0 14px; border: 1.5px solid #ececec; border-radius: 12px; font: 500 14.5px 'Pretendard', sans-serif; outline: 0; }
     .bd-part input:focus { border-color: #24211d; }
@@ -608,7 +615,7 @@
       .bd-c b { font-size: 12px; }
     }
   </style>
-  <link rel="stylesheet" href="./css/sidebar.css?v=20261202">
+  <link rel="stylesheet" href="./css/sidebar.css?v=20261203">
   <link rel="stylesheet" href="./css/layout.css?v=20261202">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
