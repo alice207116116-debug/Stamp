@@ -715,7 +715,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
-  <script src="./js/sidebar.js?v=20261203d"></script>
+  <script src="./js/sidebar.js?v=20261203e"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -793,7 +793,6 @@
           h += '<button type="button" class="bd-ex' + (L <= 7 ? ' soon' : '') + '" data-go="' + e.id + '" title="' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일">' +
                '<b>' + dd(L) + '</b><span>' + esc(e.name) + '</span></button>';
         });
-        h += '<button type="button" class="bd-ex bd-ex-add" id="exAddBtn" aria-expanded="false">+ 시험 추가</button>';
         $('bdExams').innerHTML = h;
       }
 

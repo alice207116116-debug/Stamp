@@ -87,18 +87,24 @@
   /* 오늘 분량은 시험 데이터(js/exams.js)가 준비되면 채워요 */
   function fill() {
     var E = window.EX; if (!E) return;
-    var ex = E.cur(E.load(), E.getFocus());
-    if (!ex) { today.hidden = true; return; }
-    var r = ex.log[E.ymd(E.today())], g = E.goal(ex), did = r ? r.a : 0, done = g > 0 && did >= g;
+    /* 오늘 할 게 있는 시험 전부를 세요 (하나만 끝나도 '완료'라고 뜨지 않게) */
+    var k = E.ymd(E.today()), all = [], left = [];
+    E.upcoming(E.load()).forEach(function (ex) {
+      var g = E.goal(ex); if (!(g > 0)) return;
+      var r = ex.log[k], did = r ? r.a : 0;
+      all.push(ex); if (did < g) left.push(ex);
+    });
+    if (!all.length) { today.hidden = true; return; }
+    var done = !left.length, n = all.length - left.length;
     today.hidden = false;
     today.classList.toggle('done', done);
     var b = today.querySelector('b');
     b.innerHTML = '';
     if (done) { b.appendChild(document.createTextNode('도장 완료 ')); var em = document.createElement('em'); em.textContent = '✓'; b.appendChild(em); }
-    else if (E.free && E.free(ex)) { b.appendChild(document.createTextNode('오늘 도장 ')); var e3 = document.createElement('em'); e3.textContent = '아직'; b.appendChild(e3); }
-    else { var e2 = document.createElement('em'); e2.textContent = E.fmt(Math.max(g - did, 0)) + ex.unit; b.appendChild(e2); b.appendChild(document.createTextNode(' 남았어요')); }
-    today.querySelector('.sb-bar i').style.width = (g > 0 ? Math.min(did / g * 100, 100) : 100) + '%';
-    today.title = ex.name + (E.free && E.free(ex) ? ' · 오늘 공부하고 도장 찍기' : ' · 오늘 ' + E.fmt(g) + ex.unit);
+    else if (all.length === 1) { b.appendChild(document.createTextNode('오늘 도장 ')); var e3 = document.createElement('em'); e3.textContent = '아직'; b.appendChild(e3); }
+    else { b.appendChild(document.createTextNode('도장 ')); var e2 = document.createElement('em'); e2.textContent = n + '/' + all.length; b.appendChild(e2); b.appendChild(document.createTextNode(' · ' + left.length + '개 남음')); }
+    today.querySelector('.sb-bar i').style.width = (n / all.length * 100) + '%';
+    today.title = done ? '오늘 시험 ' + all.length + '개 모두 도장 받았어요' : '아직 도장 전: ' + left.map(function (x) { return x.name; }).join(', ');
   }
   window.SB_refresh = fill;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill); else fill();
