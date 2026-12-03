@@ -581,6 +581,11 @@
     .pl-sum b { display: block; margin-top: 2px; font-size: 19px; font-weight: 800; letter-spacing: -.5px; color: #141414; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .pl-sum b em { font-size: 13px; font-style: normal; font-weight: 600; letter-spacing: 0; color: #999; }
     .pl-sum > div:first-child b { color: var(--main-dark); }
+    .pl-exs-wrap .pl-exs { margin-bottom: 14px; }
+    .pl-sum { display: block; padding: 12px 18px; }
+    .pl-sum > .pct { padding: 0; }
+    .pl-sum .pct small { display: flex; align-items: baseline; gap: 6px; font-size: 13px; }
+    .pl-sum .pct small b { display: inline; margin: 0; font-size: 15px; color: var(--main-dark); }
     .pl-pbar { display: block; height: 10px; margin-top: 8px; border-radius: 10px; background: #ebe6df; overflow: hidden; }
     .pl-pbar i { display: block; height: 100%; border-radius: 10px; background: var(--main-fill); }
     .pl-cal { position: relative; margin-top: 14px; }
@@ -706,7 +711,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
-  <script src="./js/sidebar.js?v=20261203b"></script>
+  <script src="./js/sidebar.js?v=20261203c"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -784,6 +789,8 @@
       <button type="button" class="pl-print" id="plPrint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>인쇄하기</button>
     </div>
 
+    <div class="pl-exs-wrap rise" id="plExs"></div>
+
     <section class="panel rise pl-calp">
       <div class="panel-head">
         <h2>도장 달력 <span class="cnt" id="cCnt"></span></h2>
@@ -821,29 +828,23 @@
       function render() {
         var u = E.upcoming(exams), ex = E.cur(exams, focus), top = $('plTop');
         $('plEmpty').hidden = !!ex;
-        if (!ex) { top.innerHTML = ''; drawCal(); return; }
+        if (!ex) { top.innerHTML = ''; $('plExs').innerHTML = ''; drawCal(); return; }
         var L = E.left(ex), plan = E.schedule(ex), p0 = plan[0], rest = Math.max(ex.total - ex.done, 0);
         var pct = ex.total ? Math.min(Math.round(ex.done / ex.total * 100), 100) : 0;
         var nStudy = plan.filter(function (p) { return p.kind === 'study' && p.amount; }).length;
-        var h = '';
-        if (u.length > 1) h += '<div class="pl-exs" role="tablist" aria-label="시험 고르기">' + u.map(function (e) {
+        $('plExs').innerHTML = u.length > 1 ? '<div class="pl-exs" role="tablist" aria-label="시험 고르기">' + u.map(function (e) {
           var on = e.id === ex.id, l = E.left(e);
           return '<button type="button" role="tab" data-ex="' + e.id + '" aria-selected="' + on + '"><b>' + (l === 0 ? 'D-DAY' : 'D-' + l) + '</b><span></span></button>';
-        }).join('') + '</div>';
+        }).join('') + '</div>' : '';
+        $('plExs').querySelectorAll('[data-ex] span').forEach(function (sp) { sp.textContent = exams.filter(function (e) { return e.id === sp.parentNode.dataset.ex; })[0].name; });
         var fr = E.free(ex), stampN = Object.keys(ex.log).filter(function (k) { var r = ex.log[k]; return r.g > 0 && r.a >= r.g; }).length;
-        var todayTxt = L === 0 ? '시험 날!' : fr && p0 && p0.kind === 'study' ? '공부하고 도장' : p0 && p0.kind === 'review' ? '전체 복습' : p0 && p0.amount ? rangeText(ex, p0) : '쉬는 날';
-        h += '<div class="pl-sum">' +
-          '<div><small>시험까지</small><b>' + (L === 0 ? 'D-DAY' : 'D-' + L) + '</b></div>' +
-          '<div><small>오늘 할 범위</small><b>' + todayTxt + '</b></div>' +
-          (fr ? '<div><small>모은 도장</small><b>' + stampN + '개<em> · 공부할 날 ' + plan.filter(function (p) { return p.kind === 'study'; }).length + '일</em></b></div>' +
-                '<div class="pct"><small>범위 없이 매일 도장</small><span class="pl-pbar"><i style="width:' + Math.min(Math.round(stampN / Math.max(stampN + plan.filter(function (p) { return p.kind === 'study'; }).length, 1) * 100), 100) + '%"></i></span></div></div>'
-             : '<div><small>남은 범위</small><b>' + fmt(rest) + ex.unit + '<em> · ' + nStudy + '일 동안</em></b></div>' +
-                '<div class="pct"><small>진도 ' + pct + '%</small><span class="pl-pbar"><i style="width:' + pct + '%"></i></span></div></div>');
+        var nLeft = plan.filter(function (p) { return p.kind === 'study'; }).length;
+        if (fr) pct = Math.min(Math.round(stampN / Math.max(stampN + nLeft, 1) * 100), 100);
+        var h = '<div class="pl-sum"><div class="pct"><small>진도 <b>' + pct + '%</b></small><span class="pl-pbar"><i style="width:' + pct + '%"></i></span></div></div>';
         top.innerHTML = h;
-        top.querySelectorAll('[data-ex] span').forEach(function (sp) { sp.textContent = exams.filter(function (e) { return e.id === sp.parentNode.dataset.ex; })[0].name; });
         drawCal();
       }
-      $('plTop').addEventListener('click', function (e) {
+      $('plExs').addEventListener('click', function (e) {
         var b = e.target.closest('[data-ex]'); if (!b) return;
         focus = b.dataset.ex; E.save(exams, focus);
         view = new Date(t.getFullYear(), t.getMonth(), 1); sel = null; render();
