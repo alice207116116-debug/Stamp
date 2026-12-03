@@ -704,7 +704,7 @@
       <form class="ex-form" id="exForm" novalidate>
         <div class="full ex-namef"><span class="ex-lb" id="fNameLb">시험 이름</span><div class="u-dd n-dd" id="nDd"></div><input id="fName" type="text" maxlength="30" placeholder="시험 이름을 적어 주세요" aria-labelledby="fNameLb" hidden></div>
         <label>시험 날짜<input id="fDate" type="date"></label>
-        <label>범위 <small class="ex-opt">선택 · 비우면 하루 공부 도장만</small><span class="ex-range"><input id="fTotal" type="text" inputmode="numeric" placeholder="280"><select id="fUnit" aria-label="범위 단위" hidden><option>쪽</option><option>단원</option><option>강</option><option>문제</option><option>회</option></select></span></label>
+        <label>범위<span class="ex-range"><input id="fTotal" type="text" inputmode="numeric" placeholder="280"><select id="fUnit" aria-label="범위 단위" hidden><option>쪽</option><option>단원</option><option>강</option><option>문제</option><option>회</option></select></span></label>
         <div class="ex-form-btns">
           <span class="err" id="fErr" role="alert"></span>
           <button type="button" class="ex-cancel" id="fCancel">취소</button>
@@ -978,7 +978,8 @@
         if (!name) { err.textContent = $('fName').hidden ? '시험을 골라 주세요' : '시험 이름을 적어 주세요'; return ($('fName').hidden ? nDd.querySelector('.u-dd-btn') : $('fName')).focus(); }
         if (!date) { err.textContent = '시험 날짜를 골라 주세요'; return $('fDate').focus(); }
         if (parse(date) < today()) { err.textContent = '오늘이나 그 뒤 날짜를 골라 주세요'; return $('fDate').focus(); }
-        var ex = { id: 'e' + Date.now(), name: name, date: date, total: total || 0, unit: total ? $('fUnit').value : '', done: 0, log: {} };
+        if (!total) { err.textContent = '범위를 숫자로 적어 주세요'; return $('fTotal').focus(); }
+        var ex = { id: 'e' + Date.now(), name: name, date: date, total: total, unit: $('fUnit').value, done: 0, log: {} };
         exams.push(ex); focus = ex.id; save();
         addForm.reset(); setUnit('쪽'); setName('');
         openForm(false); render();
