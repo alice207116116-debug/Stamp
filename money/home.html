@@ -461,7 +461,7 @@
     .bd-home { display: flex; flex-direction: column; gap: 18px; }
     .bd-top { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; }
     .bd-date { margin: 0; font-size: 14px; font-weight: 600; color: #999; }
-    .bd-hello h1 { margin: 4px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -1px; color: #141414; }
+    .bd-hello h1 { margin: 4px 0 0; font-size: 36px; font-weight: 800; letter-spacing: -1px; color: #141414; }
     .bd-hello h1 .bd-dday { color: #ec3e29; font-weight: 800; }
     .bd-hello h1 .bd-dname { margin-left: 10px; font-size: .6em; font-weight: 700; letter-spacing: -.4px; color: #8a847c; }
 
@@ -539,7 +539,7 @@
     .bd-empty .bd-stamp { max-width: 280px; margin: 20px auto 0; }
     @media (max-width: 640px) {
       .bd-grid { grid-template-columns: 1fr; }
-      .bd-hello h1 { font-size: 24px; }
+      .bd-hello h1 { font-size: 28px; }
       .bd-card { padding: 20px 16px 18px; border-radius: 22px; }
       .bd-board { gap: 6px; padding: 12px; }
       .bd-c b { font-size: 12px; }
@@ -562,7 +562,7 @@
     .bd-today small { display: block; font-size: 12.5px; font-weight: 700; color: #aaa; }
     .bd-today p { margin: 2px 0 0; font-size: 15px; color: #777; }
     .bd-today.big p { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
-    .bd-today.big p b { font-size: 30px; font-weight: 800; letter-spacing: -1px; color: #141414; font-variant-numeric: tabular-nums; }
+    .bd-today.big p b { font-size: 22px; font-weight: 800; letter-spacing: -.5px; color: #141414; font-variant-numeric: tabular-nums; }
     .bd-today.big p span { font-size: 13.5px; font-weight: 600; color: #999; }
     .bd-board { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin-top: 14px; padding: 10px; border-radius: 16px; }
     .bd-c { border-width: 1px; }
@@ -577,7 +577,7 @@
     .bd-more summary:hover { color: #555; }
     .bd-more[open] summary { color: #555; }
     .bd-more .bd-part { margin-top: 6px; }
-    @media (max-width: 640px) { .bd-today.big p b { font-size: 26px; } }
+    @media (max-width: 640px) { .bd-today.big p b { font-size: 20px; } }
     /* 범위 단위 고르기 (타이머 설정과 같은 모양) */
     .ex-range { position: relative; }
     .u-dd { position: relative; width: 96px; flex-shrink: 0; }
@@ -693,7 +693,7 @@
     <div class="bd-top up">
       <div class="bd-hello">
         <p class="bd-date" id="bdDate"></p>
-        <h1 id="bdTitle">오늘 도장판</h1>
+        <h1 id="bdTitle">오늘의 도장판</h1>
       </div>
       <div class="bd-exams" id="bdExams" aria-label="다가오는 시험"></div>
     </div>
@@ -737,13 +737,7 @@
       function renderTop() {
         var t = today(), u = E.upcoming(exams);
         $('bdDate').textContent = (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + WD[t.getDay()] + '요일';
-        /* 제목: 가장 가까운 시험의 D-day */
-        if (!u.length) $('bdTitle').textContent = '첫 도장판을 만들어 볼까요?';
-        else {
-          var L0 = left(u[0]);
-          $('bdTitle').innerHTML = '<b class="bd-dday">' + dd(L0) + '</b><span class="bd-dname"></span>';
-          $('bdTitle').querySelector('.bd-dname').textContent = u[0].name;
-        }
+        $('bdTitle').textContent = u.length ? '오늘의 도장판' : '첫 도장판을 만들어 볼까요?';
         var h = '';
         u.forEach(function (e) {
           var L = left(e), d = parse(e.date);
