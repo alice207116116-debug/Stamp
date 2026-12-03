@@ -623,18 +623,27 @@
     .rc-hero small { font-size: 13.5px; font-weight: 700; color: #a39d95; }
     .rc-hero b { display: block; margin-top: 2px; font-size: 40px; font-weight: 800; letter-spacing: -1.5px; color: #f24631; }
     .rc-hero p { margin-top: 4px; font-size: 14px; color: #999; }
-    .rc-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; margin-top: 18px; }
-    .rc-card { padding: 20px 22px; border-radius: 20px; background: #fff; border: 1px solid #efefef; }
-    .rc-h { display: flex; justify-content: space-between; align-items: center; margin: 0 0 14px; font-size: 15px; font-weight: 800; color: #222; }
-    .rc-h small { font-size: 12.5px; font-weight: 600; color: #aaa; }
+    .rc-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
+    .rc-card { padding: 28px 30px 24px; border-radius: 26px; background: #fff; border: 1px solid #ededec; box-shadow: 0 1px 2px rgba(28,28,28,.04), 0 12px 32px -20px rgba(28,28,28,.12); }
+    .rc-h { display: flex; justify-content: space-between; align-items: center; margin: 0 0 18px; font-size: 19px; font-weight: 700; letter-spacing: -.4px; color: #141414; }
+    .rc-h small { font-size: 13px; letter-spacing: 0; font-weight: 600; color: #aaa; }
     .rc-mon { display: inline-flex; align-items: center; gap: 4px; }
     .rc-mon b { min-width: 92px; font-size: 15px; font-weight: 800; color: #141414; text-align: center; }
     .rc-mon button { width: 30px; height: 30px; border: 0; border-radius: 9px; background: #f2f2f2; color: #555; font-size: 16px; line-height: 1; cursor: pointer; }
     .rc-mon button:disabled { opacity: .35; cursor: default; }
-    .rc-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .rc-facts > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 16px; border-radius: 16px; background: #fff; border: 1px solid #efefef; }
+    .rc-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .rc-facts > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 18px; border-radius: 22px; background: #fff; border: 1px solid #ededec; box-shadow: 0 1px 2px rgba(28,28,28,.04), 0 12px 32px -20px rgba(28,28,28,.12); }
     .rc-facts > div:first-child { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: space-between; }
-    .rc-facts small { font-size: 12.5px; font-weight: 600; color: #aaa; }
+    .rc-facts i { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-bottom: 4px; border-radius: 10px; }
+    .rc-facts i svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .rc-facts .f1 i { background: #fdecea; color: #d6382a; }
+    .rc-facts .f2 i { background: #eef0f6; color: #5a6280; }
+    .rc-facts .f3 i { background: #fff4dc; color: #b7791f; }
+    .rc-facts .f3 i svg { fill: currentColor; stroke: none; }
+    .rc-facts .f4 i { background: #e8f5ef; color: #2f8a62; }
+    .rc-facts .bar { display: block; height: 6px; margin-top: 6px; border-radius: 6px; background: #f3efea; overflow: hidden; }
+    .rc-facts .bar s { display: block; height: 100%; border-radius: 6px; background: #f24631; text-decoration: none; }
+    .rc-facts small { font-size: 13px; font-weight: 600; color: #aaa; }
     .rc-facts b { overflow: hidden; font-size: 20px; font-weight: 800; letter-spacing: -.5px; color: #141414; white-space: nowrap; text-overflow: ellipsis; }
     .rc-facts b em { margin-left: 2px; font-size: 13px; font-style: normal; font-weight: 700; color: #aaa; letter-spacing: 0; }
     .rc-wd, .rc-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
@@ -675,23 +684,23 @@
     .rc-cal.year .c { padding: 12px 14px; }
     .rc-cal.year .c b { font-size: 14px; }
     .rc-cal.year .c small { font-size: 16px; }
-    .rc-cal.week { grid-template-columns: 1fr; gap: 6px; grid-auto-rows: minmax(44px, 1fr); }
-    .rc-cal.week .r { display: grid; grid-template-columns: 70px minmax(0, 1fr) 96px; align-items: center; gap: 16px; padding: 0 16px; border: 0; border-radius: 12px; background: #faf9f7; font-family: 'Pretendard', sans-serif; text-align: left; cursor: pointer; }
-    .rc-cal.week .r:hover { background: #f4f3f1; }
-    .rc-cal.week .r .d { display: flex; align-items: baseline; gap: 6px; }
-    .rc-cal.week .r .d b { font-size: 15px; font-weight: 800; color: #141414; }
-    .rc-cal.week .r .d small { font-size: 12.5px; font-weight: 700; color: #aaa; }
-    .rc-cal.week .r i { display: block; height: 14px; border-radius: 14px; background: #efedea; overflow: hidden; }
-    .rc-cal.week .r i em { display: block; height: 100%; border-radius: 14px; }
-    .rc-cal.week .r .v { font-size: 15px; font-weight: 800; color: #141414; text-align: right; }
-    .rc-cal.week .r.today .d small { color: #f24631; }
-    .rc-cal.week .r.today { box-shadow: inset 0 0 0 1.5px rgba(36, 33, 29, .45); }
-    .rc-cal.week .r.sel { outline: 3px solid #24211d; outline-offset: 2px; }
+    .rc-grid > div > .rc-card + .rc-card { margin-top: 12px; }
+    .rc-grid > div > .rc-card:not(.rc-wk) { padding: 18px 24px 16px; }
+    .rc-grid > div > .rc-card:not(.rc-wk) .rc-h { margin-bottom: 10px; font-size: 16px; }
+    .rc-grid > div > .rc-wk { flex: none; overflow: visible; padding: 16px 24px 14px; }
+    .rc-wk .rc-h { margin-bottom: 8px; font-size: 16px; }
+    .rc-wkb { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 66px; }
+    .rc-wkb div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+    .rc-wkb i { display: block; width: 100%; max-width: 28px; min-height: 4px; border-radius: 6px 6px 3px 3px; background: #f9c9c1; }
+    .rc-wkb div.top i { background: #f24631; }
+    .rc-wkb span { font-size: 12px; font-weight: 700; color: #aaa; }
+    .rc-wkb div.top span { color: #f24631; }
     .rc-empty { padding: 26px 0; font-size: 14px; color: #999; text-align: center; }
     @media (max-width: 1000px) { .rc-grid { grid-template-columns: 1fr; } }
     @media (max-width: 640px) {
       .rc-hero b { font-size: 32px; }
-      .rc-cal .c { padding: 5px 6px; } .rc-cal:not(.year):not(.week) .c small { display: none; }
+      .rc-card { padding: 24px 20px 20px; }
+      .rc-cal .c { padding: 5px 6px; } .rc-cal:not(.year) .c small { display: none; }
       .rc-grid { height: auto; } .rc-cal { grid-auto-rows: 52px; }
     }
   </style>
@@ -814,7 +823,7 @@
         <div class="rc-hero" id="rcHero"></div>
       </div>
       <div class="rc-tabs" id="rcTabs" role="tablist" aria-label="기간">
-        <button type="button" role="tab" data-p="7">7일</button><button type="button" role="tab" data-p="month" aria-selected="true">한 달</button><button type="button" role="tab" data-p="all">전체</button>
+        <button type="button" role="tab" data-p="month" aria-selected="true">한 달</button><button type="button" role="tab" data-p="all">전체</button>
       </div>
     </div>
     <div class="rc-grid rise">
@@ -829,6 +838,7 @@
       <div>
         <div class="rc-facts" id="rcFacts"></div>
         <section class="rc-card"><div id="rcDay"></div></section>
+        <section class="rc-card rc-wk"><p class="rc-h">요일별 <small id="rcWkSub"></small></p><div class="rc-wkb" id="rcWk"></div></section>
       </div>
     </div>
   </main>
@@ -858,8 +868,7 @@
 
         /* 기간 */
         var y = mon.getFullYear(), mo = mon.getMonth(), last = new Date(y, mo + 1, 0), from, to;
-        if (P === '7') { from = E.addDays(t, -6); to = t; }
-        else if (P === 'month') { from = mon; to = (y === t.getFullYear() && mo === t.getMonth()) ? t : last; }
+        if (P === 'month') { from = mon; to = (y === t.getFullYear() && mo === t.getMonth()) ? t : last; }
         else { from = first ? new Date(first + 'T00:00:00') : t; to = t; }
         var nDays = Math.round((to - from) / E.DAY) + 1;
 
@@ -876,21 +885,28 @@
         var bestWd = wd.indexOf(Math.max.apply(null, wd)), hrK = Object.keys(hr).sort(function (a, b) { return hr[b] - hr[a]; })[0];
         $('rcFacts').innerHTML =
           '<div><small>' + (P === 'all' ? '모두 합쳐' : '공부한 시간') + '</small><b>' + shortHm(tot) + '</b></div>' +
-          '<div><small>공부한 날</small><b>' + days + '<em>/' + nDays + '일</em></b></div>' +
-          '<div><small>하루 평균</small><b>' + (days ? shortHm(Math.round(tot / days)) : '-') + '</b></div>' +
-          '<div><small>최장 연속</small><b>' + longest + '<em>일</em></b></div>' +
-          '<div><small>가장 잘 되는 때</small><b>' + (tot ? E.WD[bestWd] + '요일 ' + hrK : '-') + '</b></div>';
+          '<div class="f1"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><small>공부한 날</small><b>' + days + '<em>/' + nDays + '일</em></b><span class="bar"><s style="width:' + Math.round(days / nDays * 100) + '%"></s></span></div>' +
+          '<div class="f2"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><small>하루 평균</small><b>' + (days ? shortHm(Math.round(tot / days)) : '-') + '</b></div>' +
+          '<div class="f3"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></i><small>최장 연속</small><b>' + longest + '<em>일</em></b></div>' +
+          '<div class="f4"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><small>가장 잘 되는 때</small><b>' + (tot ? E.WD[bestWd] + '요일 ' + hrK : '-') + '</b></div>';
+
+        /* 요일별 (월~일) */
+        var wmx = Math.max.apply(null, wd) || 1;
+        $('rcWk').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(function (n) {
+          return '<div' + (tot && wd[n] === wmx ? ' class="top"' : '') + ' title="' + E.WD[n] + '요일 ' + shortHm(wd[n]) + '"><i style="height:' + (wd[n] ? Math.max(wd[n] / wmx * 46, 6) : 4) + 'px"></i><span>' + E.WD[n] + '</span></div>';
+        }).join('');
+        $('rcWkSub').textContent = tot ? E.WD[bestWd] + '요일에 가장 많이' : '';
 
         /* 위 제목 · 달 넘기기 */
         $('rcMon').hidden = P !== 'month';
-        $('rcWd').hidden = P !== 'month';
-        $('rcTitle').textContent = P === '7' ? '최근 7일' : P === 'all' ? (first ? first.slice(0, 4) + '년 ' + (+first.slice(5, 7)) + '월부터' : '전체') : '공부 달력';
+        $('rcWd').hidden = P === 'all';
+        $('rcTitle').textContent = P === 'all' ? (first ? first.slice(0, 4) + '년 ' + (+first.slice(5, 7)) + '월부터' : '전체') : '공부 달력';
         $('rcMonth').textContent = y + '년 ' + (mo + 1) + '월';
         $('rcNext').disabled = y === t.getFullYear() && mo === t.getMonth();
         $('rcPrev').disabled = !first || first >= E.ymd(mon);
 
         var cal = $('rcCal'), h2 = '';
-        cal.className = 'rc-cal' + (P === '7' ? ' week' : P === 'all' ? ' year' : '');
+        cal.className = 'rc-cal' + (P === 'all' ? ' year' : '');
         if (P === 'all') {
           /* 달마다 한 칸 (최근 12달) */
           var ms = [], mmx = 1;
@@ -903,15 +919,6 @@
             var lbl = (m.d.getMonth() === 0 || m === ms[0] ? m.d.getFullYear() + '년 ' : '') + (m.d.getMonth() + 1) + '월';
             h2 += '<button type="button" class="c l' + lvOf(m.v, mmx) + (m.d.getFullYear() === t.getFullYear() && m.d.getMonth() === t.getMonth() ? ' today' : '') + '" data-mon="' + E.ymd(m.d) + '" aria-label="' + lbl + ' ' + (m.v ? shortHm(m.v) : '기록 없음') + '"><b>' + lbl + '</b>' + (m.v ? '<small>' + shortHm(m.v) + '</small>' : '') + '</button>';
           });
-        } else if (P === '7') {
-          /* 하루 한 줄 · 가로 막대 */
-          for (var w = 6; w >= 0; w--) {
-            var wd0 = E.addDays(t, -w), wk = E.ymd(wd0), wv = sumOf(wk);
-            h2 += '<button type="button" class="r' + (wk === todayK ? ' today' : '') + (wk === sel ? ' sel' : '') + '" data-day="' + wk + '" aria-label="' + label(wk) + ' ' + (wv ? shortHm(wv) : '기록 없음') + '">' +
-              '<span class="d"><b>' + (wd0.getMonth() + 1) + '/' + wd0.getDate() + '</b><small>' + (wk === todayK ? '오늘' : E.WD[wd0.getDay()]) + '</small></span>' +
-              '<i><em class="l' + lvOf(wv, mx) + '" style="width:' + (wv ? Math.max(wv / mx * 100, 4) : 0) + '%"></em></i>' +
-              '<span class="v">' + (wv ? shortHm(wv) : '-') + '</span></button>';
-          }
         } else {
           var start = E.monday(mon), stop = E.addDays(E.monday(last), 6);
           var fK = E.ymd(from), tK = E.ymd(to);
