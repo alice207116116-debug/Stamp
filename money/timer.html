@@ -648,25 +648,6 @@
     .tm-all-hero .hd small { font-size: 13.5px; font-weight: 700; color: #a39d95; }
     .tm-all-hero .hd .big { margin: 2px 0 0; }
     .tm-all-hero .hd .big b { font-size: 40px; letter-spacing: -1.5px; }
-    .tm-all-hero .facts { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px !important; margin-top: 14px !important; }
-    .tm-all-hero .facts > div { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 14px 16px 14px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px #efece8; }
-    .tm-all-hero .facts i { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-bottom: 8px; border-radius: 10px; }
-    .tm-all-hero .facts i svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .tm-all-hero .facts .f1 i { background: #fdecea; color: #d6382a; }
-    .tm-all-hero .facts .f2 i { background: #eef0f6; color: #5a6280; }
-    .tm-all-hero .facts .f3 i { background: #fff4dc; color: #b7791f; }
-    .tm-all-hero .facts .f3 i svg { fill: currentColor; stroke: none; }
-    .tm-all-hero .facts .f4 i { background: #e8f5ef; color: #2f8a62; }
-    .tm-all-hero .facts > div small { font-size: 12.5px; font-weight: 700; color: #a39d95; }
-    .tm-all-hero .facts > div b { overflow: hidden; font-size: 24px; font-weight: 800; letter-spacing: -.6px; color: #141414; white-space: nowrap; text-overflow: ellipsis; }
-    .tm-all-hero .facts > div b em { margin-left: 2px; font-size: 14px; font-style: normal; font-weight: 700; color: #a39d95; letter-spacing: 0; }
-    .tm-all-hero .facts .tip { font-size: 12px; color: #b0aaa2; }
-    .tm-all-hero .facts .bar { display: block; height: 6px; margin-top: 6px; border-radius: 6px; background: #f3efea; overflow: hidden; }
-    .tm-all-hero .facts .bar s { display: block; height: 100%; border-radius: 6px; background: #f24631; text-decoration: none; }
-    .tm-all-hero .facts > div span { padding: 0; border: 0; border-radius: 0; background: none; }
-    .tm-all-hero .facts > div .tip { display: block; }
-    .tm-all-hero .facts > div .bar { display: block; border-radius: 6px; background: #f3efea; }
-    @media (max-width: 760px) { .tm-all-hero .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .tm-all-hero .big { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.8px; color: #333; }
     .tm-all-hero .big b { font-size: 34px; font-weight: 800; color: #f24631; }
     .tm-all-hero .sub { margin: 4px 0 0; font-size: 14px; color: #999; }
@@ -686,7 +667,8 @@
     .tm-hm .l3, .tm-hm-key .l3 { background: #f47d6b; }
     .tm-hm .l4, .tm-hm-key .l4 { background: #f24631; }
     .tm-hm .l3 b, .tm-hm .l3 small, .tm-hm .l4 b, .tm-hm .l4 small { color: #fff; }
-    .tm-hm .c.today { box-shadow: inset 0 0 0 2px #24211d; }
+    .tm-hm .c.today { box-shadow: inset 0 0 0 2.5px #fff; }
+    .tm-hm .c.today.sel { outline: none; }
     .tm-hm .c.sel { outline: 3px solid #24211d; outline-offset: 2px; }
     .tm-hm .c:not(.out):hover { filter: brightness(.96); }
     .tm-hm-key { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 12px; font-size: 12px; color: #aaa; }
@@ -1261,14 +1243,13 @@
         /* 한 문장 요약 */
         var bestWd = wd.indexOf(Math.max.apply(null, wd)), hrK = Object.keys(hr).sort(function (a, b) { return hr[b] - hr[a]; })[0];
         var per = allP === 'all' ? '지금까지' : '최근 ' + nDays + '일';
-        var dayPct = Math.round(dayKeys.length / nDays * 100);
         $('tmAllHero').innerHTML = tot
           ? '<div class="hd"><small>' + per + ' 공부한 시간</small><p class="big"><b>' + shortHm(tot) + '</b></p></div>' +
             '<div class="facts">' +
-              '<div class="f1"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><small>공부한 날</small><b>' + dayKeys.length + '<em>/' + nDays + '일</em></b><span class="bar"><s style="width:' + dayPct + '%"></s></span></div>' +
-              '<div class="f2"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><small>하루 평균</small><b>' + shortHm(Math.round(tot / dayKeys.length)) + '</b><span class="tip">공부한 날 기준</span></div>' +
-              '<div class="f3"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></i><small>최장 연속</small><b>' + longest + '<em>일</em></b><span class="tip">하루도 안 빠지고</span></div>' +
-              '<div class="f4"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><small>가장 잘 되는 때</small><b>' + E.WD[bestWd] + '요일</b><span class="tip">' + hrK + '에 가장 많이</span></div>' +
+              '<span><small>공부한 날</small>' + nDays + '일 중 <b>' + dayKeys.length + '일</b></span>' +
+              '<span><small>하루 평균</small><b>' + shortHm(Math.round(tot / dayKeys.length)) + '</b></span>' +
+              '<span><small>최장 연속</small><b>' + longest + '일</b></span>' +
+              '<span><small>가장 잘 되는 때</small><b>' + E.WD[bestWd] + '요일 ' + hrK + '</b></span>' +
             '</div>'
           : '<div class="hd"><small>' + per + ' 공부한 시간</small><p class="big"><b>0분</b></p><p class="sub">타이머로 집중하면 여기에 쌓여요</p></div>';
 
