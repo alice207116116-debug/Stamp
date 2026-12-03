@@ -462,6 +462,25 @@
     .bd-top { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; }
     .bd-date { margin: 0; font-size: 14px; font-weight: 600; color: #999; }
     .bd-hello h1 { margin: 4px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -1px; color: #141414; }
+    .bd-hello h1 .bd-dday { color: #ec3e29; font-weight: 800; }
+    .bd-hello h1 { display: flex; align-items: center; }
+    .bd-hello h1 .bd-dname { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; padding: 0; border: 0; background: none; font: 700 18px 'Pretendard', sans-serif; letter-spacing: -.4px; color: #8a847c; }
+    .bd-pick { position: relative; }
+    .bd-pick .bd-dname { height: 36px; padding: 0 8px 0 12px; border: 1.5px solid #e6e6e6; border-radius: 12px; background: #fff; color: #444; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+    .bd-pick .bd-dname:hover { border-color: #d0d0d0; }
+    .bd-pick .bd-dname svg { width: 16px; height: 16px; fill: none; stroke: #999; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+    .bd-pick.open .bd-dname { border-color: #f24631; box-shadow: 0 0 0 4px rgba(242,70,49,.12); }
+    .bd-pick.open .bd-dname svg { transform: rotate(180deg); stroke: #c22f1e; }
+    .bd-dlist { position: absolute; left: 10px; top: calc(100% + 8px); z-index: 20; display: none; min-width: 240px; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid #ececec; border-radius: 16px; box-shadow: 0 14px 34px rgba(0,0,0,.12); }
+    .bd-pick.open .bd-dlist { display: block; animation: u-dd-in .18s cubic-bezier(.2,.8,.2,1); }
+    .bd-dlist li { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 10px 0 12px; border-radius: 11px; font-size: 15px; font-weight: 600; letter-spacing: 0; color: #333; white-space: nowrap; cursor: pointer; outline: 0; }
+    .bd-dlist li b { min-width: 44px; font-size: 13px; font-weight: 800; color: #ec3e29; }
+    .bd-dlist li span { flex: 1; }
+    .bd-dlist li:hover, .bd-dlist li:focus { background: #f5f5f5; }
+    .bd-dlist li[aria-selected="true"] { background: #fff1ee; color: #c22f1e; font-weight: 800; }
+    .bd-dlist li svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+    .bd-dlist li[aria-selected="true"] svg { visibility: visible; }
+    @media (max-width: 640px) { .bd-hello h1 .bd-dname { font-size: 15px; } }
     .bd-exams { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .bd-ex-label { margin-right: 4px; font-size: 13px; font-weight: 700; color: #aaa; }
     .bd-ex { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border: 1px solid #ececec; border-radius: 99px;
@@ -621,7 +640,7 @@
   <header class="nav">
     <div class="nav-title">
       <span class="logo">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-10 24 24)" filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#ec3e29" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#ec3e29" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#ec3e29" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#ink)" opacity=".95"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#ec3e29" stroke-width="2.6"/><circle cx="24" cy="24" r="16.8" fill="none" stroke="#ec3e29" stroke-width="1"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#ec3e29" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
       </span>
       <span class="nav-name">도장깨기</span>
     </div>
@@ -721,11 +740,24 @@
 
       /* 위: 날짜 · 다가오는 시험 (작게) */
       function renderTop() {
-        var t = today(), u = E.upcoming(exams), doneN = 0;
-        u.forEach(function (e) { var g = goal(e), r = e.log[ymd(t)]; if (g === 0 || (r && r.a >= g)) doneN++; });
+        var t = today(), u = E.upcoming(exams);
         $('bdDate').textContent = (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + WD[t.getDay()] + '요일';
-        $('bdTitle').textContent = !u.length ? '첫 도장판을 만들어 볼까요?'
-          : doneN === u.length ? '오늘 도장 다 모았어요!' : '오늘 도장 ' + doneN + ' / ' + u.length;
+        /* 제목: 가장 가까운 시험의 D-day */
+        if (!u.length) $('bdTitle').textContent = '첫 도장판을 만들어 볼까요?';
+        else {
+          /* 어떤 시험의 D-day를 볼지 고를 수 있어요 (기본: 가장 가까운 시험) */
+          var pickId = localStorage.getItem('stamp-home-dday'), ex0 = u.filter(function (e) { return e.id === pickId; })[0] || u[0];
+          var CHK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+          var h = '<b class="bd-dday">' + dd(left(ex0)) + '</b>';
+          if (u.length > 1) {
+            h += '<span class="bd-pick"><button type="button" class="bd-dname" aria-haspopup="listbox" aria-expanded="false" title="다른 시험 고르기"><span></span>' +
+                 '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul class="bd-dlist" role="listbox" aria-label="D-day 볼 시험 고르기">' +
+                 u.map(function (e) { return '<li role="option" tabindex="-1" data-dday="' + e.id + '" aria-selected="' + (e.id === ex0.id) + '"><b>' + dd(left(e)) + '</b><span></span>' + CHK + '</li>'; }).join('') + '</ul></span>';
+          } else h += '<span class="bd-dname"><span></span></span>';
+          $('bdTitle').innerHTML = h;
+          $('bdTitle').querySelector('.bd-dname > span').textContent = ex0.name;
+          $('bdTitle').querySelectorAll('[data-dday] span').forEach(function (sp, i) { sp.textContent = u[i].name; });
+        }
         var h = '';
         u.forEach(function (e) {
           var L = left(e), d = parse(e.date);
@@ -735,6 +767,26 @@
         h += '<button type="button" class="bd-ex bd-ex-add" id="exAddBtn" aria-expanded="false">+ 시험 추가</button>';
         $('bdExams').innerHTML = h;
       }
+
+      /* 제목 D-day 시험 고르기 */
+      function ddOpen(v) {
+        var pk = document.querySelector('.bd-pick'); if (!pk) return;
+        pk.classList.toggle('open', v); pk.querySelector('.bd-dname').setAttribute('aria-expanded', v);
+        if (v) { var on = pk.querySelector('[aria-selected="true"]') || pk.querySelector('li'); on.focus(); }
+      }
+      $('bdTitle').addEventListener('click', function (e) {
+        var li = e.target.closest('[data-dday]');
+        if (li) { localStorage.setItem('stamp-home-dday', li.dataset.dday); renderTop(); var b = document.querySelector('.bd-dname'); if (b) b.focus(); return; }
+        if (e.target.closest('.bd-dname')) ddOpen(!document.querySelector('.bd-pick').classList.contains('open'));
+      });
+      $('bdTitle').addEventListener('keydown', function (e) {
+        var pk = document.querySelector('.bd-pick'); if (!pk || !pk.classList.contains('open')) return;
+        var items = [].slice.call(pk.querySelectorAll('li')), i = items.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
+        else if (e.key === 'Enter' || e.key === ' ') { if (i >= 0) { e.preventDefault(); items[i].click(); } }
+        else if (e.key === 'Escape') { ddOpen(false); pk.querySelector('.bd-dname').focus(); }
+      });
+      document.addEventListener('click', function (e) { if (!e.target.closest('.bd-pick')) ddOpen(false); });
 
       /* 시험 하나의 도장판 */
       function board(ex) {
