@@ -79,8 +79,27 @@
   function free(ex) { return !(ex.total > 0); }
   function goal(ex) {
     if (free(ex)) return 1;
+    if (ex.subs) return subGoals(ex).reduce(function (a, b) { return a + b; }, 0);
     var r = ex.log[ymd(today())], before = ex.done - (r ? r.a : 0);
     return Math.ceil(Math.max(ex.total - before, 0) / studyDays(ex));
+  }
+  /* ---------- 과목이 여러 개인 시험 (ex.subs = [{ n: '국어', s: 32, total: 49, done: 0 }]) ---------- */
+  /* 오늘 과목마다 한 양 */
+  function subToday(ex) { var r = ex.log[ymd(today())]; return ex.subs.map(function (x, i) { return r && r.s ? (r.s[i] || 0) : 0; }); }
+  /* 오늘 과목마다 할 양 */
+  function subGoals(ex) {
+    var td = subToday(ex), S = studyDays(ex);
+    return ex.subs.map(function (x, i) { return Math.ceil(Math.max(x.total - (x.done - td[i]), 0) / S); });
+  }
+  /* 과목 하나에 v만큼 공부: 오늘 기록은 '과목마다 할 양까지만' 세서 모두 채워야 도장 */
+  function addSub(ex, i, v) {
+    var k = ymd(today()), gs = subGoals(ex), r = ex.log[k] || (ex.log[k] = { a: 0, g: 0 });
+    r.s = r.s || ex.subs.map(function () { return 0; });
+    var x = ex.subs[i]; v = Math.min(v, x.total - x.done); if (v <= 0) return;
+    r.s[i] += v; x.done += v;
+    r.gs = gs; r.g = gs.reduce(function (a, b) { return a + b; }, 0);
+    r.a = gs.reduce(function (a, g, j) { return a + Math.min(r.s[j], g); }, 0);
+    ex.done = ex.subs.reduce(function (a, y) { return a + y.done; }, 0);
   }
   /* 오늘부터 시험날까지 날짜별 계획: [{ date, kind: 'study'|'review'|'exam', from, to, amount }] */
   function schedule(ex) {
@@ -92,9 +111,23 @@
       if (L >= 1) out.push({ date: addDays(t, L), kind: 'exam' }); else out[0].kind = 'exam';
       return out;
     }
+    if (ex.subs) {
+      /* 과목마다 따로 나눠서, 하루에 과목별 범위를 모아요 */
+      var td = subToday(ex), sp = ex.subs.map(function (x, i) { return x.done - td[i]; }), cum = sp.reduce(function (a, b) { return a + b; }, 0);
+      for (var d = 0; d < S && d < Math.max(L, 1); d++) {
+        var parts = [], sum = 0;
+        ex.subs.forEach(function (x, i) {
+          var rs = Math.max(x.total - sp[i], 0), a = Math.ceil(rs / (S - d));
+          if (a > 0) parts.push({ n: x.n, i: i, from: x.s + sp[i], to: x.s + sp[i] + a - 1, amount: a });
+          sp[i] += a; sum += a;
+        });
+        cum += sum;
+        out.push({ date: addDays(t, d), kind: 'study', parts: parts, amount: sum, cum: cum });
+      }
+    } else
     for (var i = 0; i < S && i < Math.max(L, 1); i++) {
       var amt = Math.ceil(rest / (S - i));
-      out.push({ date: addDays(t, i), kind: 'study', from: pos + 1, to: pos + amt, amount: amt });
+      out.push({ date: addDays(t, i), kind: 'study', from: pos + 1, to: pos + amt, amount: amt, cum: pos + amt });
       pos += amt; rest -= amt;
     }
     if (S < L) out.push({ date: addDays(t, L - 1), kind: 'review' });
@@ -197,7 +230,7 @@
     addStudy: addStudy, addMinutes: addMinutes, sessions: sessions, addSession: addSession, minsOn: minsOn, hm: hm,
     DAY: DAY, WD: WD, today: today, addDays: addDays, ymd: ymd, parse: parse, left: left, num: num, fmt: fmt, monday: monday,
     load: load, hasSaved: hasSaved, save: save, getFocus: getFocus, upcoming: upcoming, cur: cur, goal: goal, free: free,
-    studyDays: studyDays, schedule: schedule,
+    studyDays: studyDays, schedule: schedule, subGoals: subGoals, subToday: subToday, addSub: addSub,
     stampedOn: stampedOn, streak: streak, bestStreak: bestStreak, stampSvg: stampSvg,
     TYPES: TYPES, presets: presets, typeOf: typeOf, getUser: getUser, setUser: setUser
   };
