@@ -685,13 +685,20 @@
     .sc-empty p { margin: 6px 0 18px; }
 
     /* 점수 적기 */
-    .sc-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(20,18,16,.42); animation: sc-fade .18s ease-out; }
+    .sc-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: flex-start; justify-content: center; padding: 24px; overflow-y: auto; background: rgba(20,18,16,.42); animation: sc-fade .18s ease-out; }
     .sc-modal[hidden] { display: none; }
-    .sc-modal .sc-form { width: 100%; max-width: 640px; max-height: calc(100vh - 48px); margin: 0; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,.22); animation: sc-pop .2s ease-out; }
+    /* 창 스크롤바: 얇고 둥글게, 위아래 화살표 없이 */
+    .sc-modal { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.55) transparent; }
+    .sc-modal::-webkit-scrollbar { width: 10px; }
+    .sc-modal::-webkit-scrollbar-track { background: transparent; }
+    .sc-modal::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 99px; background: rgba(255,255,255,.55) padding-box; }
+    .sc-modal::-webkit-scrollbar-thumb:hover { background-color: rgba(255,255,255,.8); }
+    .sc-modal::-webkit-scrollbar-button { display: none; height: 0; }
+    .sc-modal .sc-form { width: 100%; max-width: 640px; margin: auto 0; overflow: visible; box-shadow: 0 24px 60px rgba(0,0,0,.22); animation: sc-pop .2s ease-out; }
     html.sc-lock { overflow: hidden; }
     @keyframes sc-fade { from { opacity: 0; } }
     @keyframes sc-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
-    @media (max-width: 600px) { .sc-modal { align-items: flex-end; padding: 0; } .sc-modal .sc-form { max-height: 92vh; border-radius: 24px 24px 0 0; } }
+    @media (max-width: 600px) { .sc-modal { align-items: flex-end; padding: 0; } .sc-modal .sc-form { margin-bottom: 0; border-radius: 24px 24px 0 0; } }
     .sc-x { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #f2f2f2; font-size: 18px; color: #777; cursor: pointer; }
     .sc-f-top { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .sc-f-top label, .sc-f-top .sc-name { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 13px; font-weight: 600; color: #555; }
@@ -1087,7 +1094,7 @@
         var items = t ? t.items : (last ? last.items.map(function (x) { return { sub: x.sub, g: x.g }; }) : BASE.map(function (b) { return { sub: b }; }));
         $('sRows').innerHTML = items.map(rowHtml).join(''); subPickers(); syncSugg();
         $('sErr').textContent = '';
-        $('scModal').hidden = false; document.documentElement.classList.add('sc-lock'); $('scForm').scrollTop = 0;
+        $('scModal').hidden = false; document.documentElement.classList.add('sc-lock'); $('scModal').scrollTop = 0;
         setTimeout(function () { (t ? $('sRows').querySelector('.s') : namePk.btn).focus(); }, 250);
       }
       function closeForm() { $('scModal').hidden = true; document.documentElement.classList.remove('sc-lock'); editId = null; }

@@ -490,7 +490,26 @@
     .bd-ex.soon b { color: #ec3e29; }
     .bd-ex:hover { border-color: #cfcfcf; }
     .bd-ex-add { border-style: dashed; color: #ec3e29; font-weight: 700; }
-    .bd-addp[hidden] { display: none; }
+    .bd-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: flex-start; justify-content: center; padding: 24px; overflow-y: auto; background: rgba(20,18,16,.42); animation: bd-fade .18s ease-out; }
+    .bd-modal[hidden] { display: none; }
+    /* 창 스크롤바: 얇고 둥글게, 위아래 화살표 없이 */
+    .bd-modal { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.55) transparent; }
+    .bd-modal::-webkit-scrollbar { width: 10px; }
+    .bd-modal::-webkit-scrollbar-track { background: transparent; }
+    .bd-modal::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 99px; background: rgba(255,255,255,.55) padding-box; }
+    .bd-modal::-webkit-scrollbar-thumb:hover { background-color: rgba(255,255,255,.8); }
+    .bd-modal::-webkit-scrollbar-button { display: none; height: 0; }
+    .bd-modal .bd-addp { width: 100%; max-width: 640px; margin: auto 0; overflow: visible; box-shadow: 0 24px 60px rgba(0,0,0,.22); animation: bd-pop .2s ease-out; }
+    html.bd-lock { overflow: hidden; }
+    /* 시험 추가 창: 세로로 넉넉하게 */
+    .bd-modal .bd-addp { padding: 36px 36px 32px; }
+    .bd-modal .ex-form { row-gap: 22px; margin-top: 18px; padding-top: 22px; }
+    .bd-modal .ex-form label, .bd-modal .ex-namef { gap: 9px; font-size: 14px; }
+    .bd-modal .ex-form input, .bd-modal .ex-form select, .bd-modal .n-dd .u-dd-btn, .bd-modal .ex-form .u-dd-btn { height: 52px; }
+    .bd-modal .ex-form > :last-child { margin-top: 10px; }
+    @keyframes bd-fade { from { opacity: 0; } }
+    @keyframes bd-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+    @media (max-width: 600px) { .bd-modal { align-items: flex-end; padding: 0; } .bd-modal .bd-addp { margin-bottom: 0; border-radius: 24px 24px 0 0; } }
     .bd-addp .panel-head .ex-cancel { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: #f2f2f2; font-size: 18px; color: #777; cursor: pointer; }
     .bd-addp .panel-head .ex-cancel:hover { background: #e9e9e9; color: #444; }
 
@@ -643,6 +662,7 @@
     .u-dd.open .u-dd-btn svg { transform: rotate(180deg); stroke: #c22f1e; }
     .u-dd-list { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: none; min-width: 140px; margin: 0; padding: 6px; list-style: none;
                  background: #fff; border: 1px solid #ececec; border-radius: 16px; box-shadow: 0 14px 34px rgba(0,0,0,.12); }
+    .u-dd.up .u-dd-list { top: auto; bottom: calc(100% + 8px); }
     .u-dd.open .u-dd-list { display: block; animation: u-dd-in .18s cubic-bezier(.2,.8,.2,1); }
     @keyframes u-dd-in { from { opacity: 0; transform: translateY(-6px); } }
     .u-dd-list li { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 10px 0 12px; border-radius: 11px;
@@ -661,6 +681,7 @@
     /* 시험이 1~2개면 화면 아래까지 꽉 채우기 */
     .bd-grid.fit { min-height: var(--fit-h, 0); align-items: stretch; }
     .bd-grid.fit.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bd-grid:not(.fit) .bd-board { align-content: center; }
     .bd-grid.fit .bd-board { flex: 1 1 0; min-height: 0; overflow: hidden; align-content: center; justify-content: center; }
     .bd-grid.fit .bd-board.sized { justify-items: center; align-content: space-evenly; }
     .bd-grid.fit .bd-board.sized .bd-c { width: var(--c); height: var(--c); max-width: none; max-height: none; }
@@ -743,8 +764,9 @@
       <div class="bd-exams" id="bdExams" aria-label="다가오는 시험"></div>
     </div>
 
-    <!-- 시험 추가 -->
-    <section class="panel bd-addp" id="bdAdd" hidden>
+    <!-- 시험 추가 (창) -->
+    <div class="bd-modal" id="bdModal" hidden>
+    <section class="panel bd-addp" id="bdAdd" role="dialog" aria-modal="true" aria-label="시험 추가">
       <div class="panel-head"><h2>시험 추가</h2><button type="button" class="ex-cancel" id="fClose" aria-label="닫기">×</button></div>
       <form class="ex-form" id="exForm" novalidate>
         <div class="full ex-namef"><span class="ex-lb" id="fNameLb">시험 이름</span><div class="u-dd n-dd" id="nDd"></div><input id="fName" type="text" maxlength="30" placeholder="시험 이름을 적어 주세요" aria-labelledby="fNameLb" hidden></div>
@@ -761,6 +783,7 @@
         </div>
       </form>
     </section>
+    </div>
 
     <!-- 시험마다 도장판 -->
     <div class="bd-grid" id="bdGrid"></div>
@@ -847,7 +870,7 @@
           '<button type="button" class="bd-del" data-del="' + ex.id + '" aria-label="' + esc(ex.name) + ' 지우기" title="시험 지우기">×</button></div>' +
           '<div class="bd-today' + (p0 && p0.amount && !p0.parts && L > 0 ? ' big' : '') + '"><small>' + (fr ? '오늘 할 일' : '오늘 할 범위') + '</small><p>' + todayTxt + '</p></div>' +
           '<div class="bd-board" aria-label="도장판: ' + got + '개 모음">' + cells + '</div>' +
-          '<div class="bd-meta"><span>도장 <b>' + got + '</b>개</span><span>' + (fr ? '범위 없이 매일 도장' : fmt(ex.done) + ' / ' + fmt(ex.total) + ex.unit + ' · ' + pct + '%') + '</span></div>' +
+          '<div class="bd-meta"><span></span><span>' + (fr ? '범위 없이 매일 도장' : fmt(ex.done) + ' / ' + fmt(ex.total) + ex.unit) + '</span></div>' +
           act + '</section>';
       }
 
@@ -865,8 +888,40 @@
       }
 
       /* 남은 화면 높이만큼 카드를 늘려요 (빈 공간 없이) */
+      /* 옆 카드와 도장판 시작 위치 맞추기: 같은 줄의 '오늘 할 범위' 칸 높이를 가장 큰 쪽에 맞춰요 */
+      function alignRows() {
+        var grid = $('bdGrid');
+        /* 도장판 위(범위 칸)와 도장판 자체 높이를 같은 줄끼리 맞춰서, 도장판·버튼 위치가 나란히 */
+        ['.bd-today', grid.classList.contains('fit') ? null : '.bd-board'].forEach(function (sel) {
+          if (!sel) return;
+          var els = [].slice.call(grid.querySelectorAll('.bd-card ' + sel));
+          els.forEach(function (x) { x.style.minHeight = ''; });
+          var rows = {};
+          els.forEach(function (x) { var k = Math.round(x.closest('.bd-card').getBoundingClientRect().top); (rows[k] = rows[k] || []).push(x); });
+          Object.keys(rows).forEach(function (k) {
+            var r = rows[k]; if (r.length < 2) return;
+            var h = Math.max.apply(null, r.map(function (x) { return x.getBoundingClientRect().height; }));
+            r.forEach(function (x) { x.style.minHeight = h + 'px'; });
+          });
+        });
+        /* 도장 버튼도 나란히: 버튼 아래('조금만 했어요' 등) 높이가 다르면 짧은 쪽 버튼 밑에 여백 */
+        var acts = [].slice.call(grid.querySelectorAll('.bd-card > .bd-stamp, .bd-card > .bd-done'));
+        acts.forEach(function (a) { a.style.marginBottom = ''; });
+        var rows2 = {};
+        acts.forEach(function (a) {
+          var c = a.closest('.bd-card'), cr = c.getBoundingClientRect(), pb = parseFloat(getComputedStyle(c).paddingBottom) || 0;
+          var tail = cr.bottom - pb - a.getBoundingClientRect().bottom;
+          (rows2[Math.round(cr.top)] = rows2[Math.round(cr.top)] || []).push({ a: a, t: tail });
+        });
+        Object.keys(rows2).forEach(function (k) {
+          var r = rows2[k]; if (r.length < 2) return;
+          var m = Math.max.apply(null, r.map(function (o) { return o.t; }));
+          r.forEach(function (o) { if (m - o.t > 1) o.a.style.marginBottom = (m - o.t) + 'px'; });
+        });
+      }
       function fitGrid() {
         var grid = $('bdGrid');
+        alignRows();
         if (!grid.classList.contains('fit')) { grid.style.removeProperty('--fit-h'); return; }
         var top = grid.getBoundingClientRect().top + window.scrollY, pad = parseFloat(getComputedStyle(grid.parentNode).paddingBottom) || 0;
         grid.style.setProperty('--fit-h', Math.max(window.innerHeight - top - pad - 24, 320) + 'px');
@@ -935,7 +990,7 @@
           var card = $('bd-' + b.dataset.go);
           if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); }
         } else if (e.target.closest('#exAddBtn, #bdFirst')) {
-          openForm($('bdAdd').hidden);
+          openForm($('bdModal').hidden);
         }
       });
       document.addEventListener('submit', function (e) {
@@ -993,13 +1048,24 @@
 
       /* 시험 추가 */
       var addForm = $('exForm');
+      document.body.appendChild($('bdModal'));  /* 다른 카드 위로 올라오게 맨 바깥에 */
+      /* 펼친 목록이 화면 아래로 넘치면 위로 열어요 (창을 스크롤하지 않아도 되게) */
+      document.addEventListener('click', function () {
+        setTimeout(function () {
+          document.querySelectorAll('.u-dd.open').forEach(function (dd) {
+            var l = dd.querySelector('.u-dd-list'); dd.classList.remove('up');
+            var r = l.getBoundingClientRect(), b = dd.querySelector('.u-dd-btn').getBoundingClientRect();
+            if (r.bottom > window.innerHeight - 8 && b.top - r.height - 8 > 8) dd.classList.add('up');
+          });
+        }, 0);
+      }, true);
+      $('bdModal').addEventListener('mousedown', function (e) { if (e.target === this) openForm(false); });
       function openForm(v) {
-        $('bdAdd').hidden = !v;
+        $('bdModal').hidden = !v; document.documentElement.classList.toggle('bd-lock', !!v);
         var ab = $('exAddBtn'); if (ab) ab.setAttribute('aria-expanded', v ? 'true' : 'false');
         $('fErr').textContent = '';
         if (v) {
-          if (!$('fDate').value) { $('fDate').value = ymd(addDays(today(), 14)); $('fDate').dispatchEvent(new Event('change')); }
-          $('bdAdd').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          $('bdModal').scrollTop = 0;
           setTimeout(function () { nDd.querySelector('.u-dd-btn').focus(); }, 200);
         }
       }
@@ -1158,7 +1224,7 @@
         history.replaceState(null, '', location.pathname);
       }
       window.addEventListener('hashchange', fromHash);
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('bdAdd').hidden) openForm(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('bdModal').hidden) openForm(false); });
 
       render();
       setTimeout(fromHash, 50);
