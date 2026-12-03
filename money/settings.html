@@ -576,6 +576,8 @@
     .nav-name, .brand { font-family: 'Black Han Sans', 'Pretendard', sans-serif !important; font-weight: 400 !important; letter-spacing: 0.6px !important; }
     .nav-title .nav-name { font-size: 24px !important; line-height: 1 !important; }
     .brand { font-size: 23px !important; }
+    .ty-ic { display: inline-flex !important; align-items: center; justify-content: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px; font-size: 0 !important; }
+    .ty-ic svg { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
 </head>
@@ -621,7 +623,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
-  <script src="./js/sidebar.js?v=20261203c"></script>
+  <script src="./js/sidebar.js?v=20261203d"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -873,7 +875,7 @@
 
 
   <script src="./js/api.js?v=20261202"></script>
-  <script src="./js/exams.js?v=20261203b"></script>
+  <script src="./js/exams.js?v=20261203c"></script>
   <script>
     /* ===== 설정 ===== */
     (function () {
@@ -952,7 +954,7 @@
           var b = document.createElement('button');
           b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', t.id === cur ? 'true' : 'false');
           if (t.id === cur) b.className = 'on';
-          b.innerHTML = '<span aria-hidden="true">' + t.icon + '</span>' + t.name;
+          b.innerHTML = '<span class="ty-ic" aria-hidden="true" style="background:' + t.bg + ';color:' + t.fg + '">' + t.icon + '</span>' + t.name;
           b.title = '추천: ' + E.presets(t.id).map(function (p) { return p[0]; }).join(', ');
           b.setAttribute('aria-label', t.name);
           b.addEventListener('click', function () { var g = user().type === t.id ? user().grade : null; setU({ type: t.id, grade: g }); drawTypes(); drawGrade(); drawMe(); toast(t.name + '(으)로 바꿨어요'); });

@@ -132,16 +132,18 @@
   }
 
   /* ---------- 사용자 유형 · 유형별 자주 보는 시험 ---------- */
+  /* 아이콘: 색 네모 + 선 그림 */
   var TYPES = [
-    { id: 'elem',  name: '초등학생', icon: '🎒' },
-    { id: 'mid',   name: '중학생',   icon: '📘' },
-    { id: 'high',  name: '고등학생', icon: '📗' },
-    { id: 'univ',  name: '대학생',   icon: '🎓' },
-    { id: 'lang',  name: '어학 시험', icon: '🌏' },
-    { id: 'civil', name: '공무원',   icon: '🏛️' },
-    { id: 'cert',  name: '자격증',   icon: '📜' },
-    { id: 'etc',   name: '그 밖에',   icon: '✏️' }
+    { id: 'elem',  name: '초등학생', bg: '#fcebeb', fg: '#a32d2d', icon: '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0v12H6z"/><path d="M9 14h6"/></svg>' },
+    { id: 'mid',   name: '중학생',   bg: '#e6f1fb', fg: '#185fa5', icon: '<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13"/></svg>' },
+    { id: 'high',  name: '고등학생', bg: '#eaf3de', fg: '#3b6d11', icon: '<svg viewBox="0 0 24 24"><path d="M4 19V5l8 4 8-4v14l-8 4z"/><path d="M12 9v14"/></svg>' },
+    { id: 'univ',  name: '대학생',   bg: '#eeedfe', fg: '#534ab7', icon: '<svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>' },
+    { id: 'lang',  name: '어학 시험', bg: '#e1f5ee', fg: '#0f6e56', icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>' },
+    { id: 'civil', name: '공무원',   bg: '#f1efe8', fg: '#5f5e5a', icon: '<svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M3 10l9-6 9 6z"/></svg>' },
+    { id: 'cert',  name: '자격증',   bg: '#faeeda', fg: '#854f0b', icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/></svg>' },
+    { id: 'etc',   name: '그 밖에',   bg: '#fbeaf0', fg: '#993556', icon: '<svg viewBox="0 0 24 24"><path d="M15 4l5 5L9 20H4v-5z"/></svg>' }
   ];
+
   /* 이름 · 단위 · 보통 범위 (고르면 칸이 미리 채워져요, 바꿔도 돼요) */
   var PRESETS = {
     elem:  [['단원평가', '쪽', 40], ['받아쓰기', '회', 10], ['학기말 평가', '쪽', 120], ['수학 익힘책', '쪽', 60]],
