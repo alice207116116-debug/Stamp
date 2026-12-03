@@ -604,6 +604,7 @@
     .bd-grid.fit { min-height: var(--fit-h, 0); align-items: stretch; }
     .bd-grid.fit.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .bd-grid.fit .bd-board { flex: 1 1 0; min-height: 0; overflow: hidden; align-content: center; justify-content: center; }
+    .bd-grid.fit .bd-board.sized { justify-items: center; align-content: space-evenly; }
     .bd-grid.fit .bd-board.sized .bd-c { width: var(--c); height: var(--c); max-width: none; max-height: none; }
     .bd-grid.fit .bd-board.sized .bd-c b { font-size: calc(var(--c) * .3); }
     .bd-grid.fit .bd-board.sized .bd-c.rev b, .bd-grid.fit .bd-board.sized .bd-c.exam b { font-size: calc(var(--c) * .24); }
@@ -704,7 +705,7 @@
 
   <!-- 시험 계획 (이 브라우저에 저장) -->
   <script src="./js/api.js?v=20261202"></script>
-  <script src="./js/exams.js?v=20261202g"></script>
+  <script src="./js/exams.js?v=20261203a"></script>
   <script src="./js/datepick.js?v=20261202"></script>
   <script>
     (function () {
@@ -804,14 +805,14 @@
           var cs = getComputedStyle(b), W = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
               H = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), n = b.children.length, best = 0, bc = 0;
           for (var c = 1; c <= n; c++) {
-            var gap = 8, sz = Math.min((W - gap * (c - 1)) / c, 84), rows = Math.ceil(n / c);
+            var gap = 8, sz = Math.min((W - gap * (c - 1)) / c, 96), rows = Math.ceil(n / c);
             if (rows * sz + gap * (rows - 1) > H) sz = (H - gap * (rows - 1)) / rows;
             if (sz > best) { best = sz; bc = c; }
           }
           if (best < 28) { b.classList.add('loose'); return; }
           best = Math.floor(best);
           b.classList.add('sized'); b.style.setProperty('--c', best + 'px');
-          b.style.gridTemplateColumns = 'repeat(' + bc + ', ' + best + 'px)'; b.style.gap = '8px';
+          b.style.gridTemplateColumns = 'repeat(' + bc + ', minmax(0, 1fr))'; b.style.gap = '8px';
         });
       }
       window.addEventListener('resize', fitGrid);
