@@ -2,8 +2,17 @@ import { Router } from 'express';
 import { supabase } from '../supabase.js';
 import { q1 } from '../db.js';
 import { requireAuth, wrap } from '../middleware/auth.js';
+import { PHONE_RE, onlyDigits, sendCode, verifyCode, useToken } from '../sms.js';
 
 const r = Router();
+
+/** yeoyu@mail.com → ye***@mail.com */
+function maskEmail(m) {
+  const [id, host] = String(m).split('@');
+  if (!host) return m;
+  const keep = id.length <= 2 ? 1 : 2;
+  return id.slice(0, keep) + '*'.repeat(Math.max(id.length - keep, 1)) + '@' + host;
+}
 
 const TAKEN = { error: '이미 가입된 이메일이에요', code: 'email_taken' };
 
@@ -31,10 +40,15 @@ r.post(
   '/register',
   wrap(async (req, res) => {
     const { email, password } = req.body ?? {};
+    const phone = onlyDigits(req.body?.phone);
     if (!email || !password) return res.status(400).json({ error: '이메일과 비밀번호를 입력해 주세요' });
     if (String(password).length < 6) return res.status(400).json({ error: '비밀번호는 6자 이상이에요' });
+    if (!PHONE_RE.test(phone)) return res.status(400).json({ error: '휴대폰 번호를 확인해 주세요' });
+    if (!useToken(req.body?.phone_token, phone, 'signup')) {
+      return res.status(400).json({ error: '휴대폰 인증을 다시 해 주세요', code: 'phone_unverified' });
+    }
 
-    const { data, error } = await supabase().auth.signUp({ email, password });
+    const { data, error } = await supabase().auth.signUp({ email, password, options: { data: { phone }, emailRedirectTo: `${process.env.APP_URL ?? 'http://localhost:4000'}/login.html?verified=1` } });
     if (error) {
       if (/already|registered|exists/i.test(error.message)) return res.status(409).json(TAKEN);
       return res.status(400).json({ error: error.message });
@@ -61,7 +75,12 @@ r.post(
     if (!email || !password) return res.status(400).json({ error: '이메일과 비밀번호를 입력해 주세요' });
 
     const { data, error } = await supabase().auth.signInWithPassword({ email, password });
-    if (error) return res.status(401).json({ error: '이메일 또는 비밀번호가 맞지 않아요' });
+    if (error) {
+      if (/not confirmed/i.test(error.message)) {
+        return res.status(403).json({ error: '메일함에서 인증 링크를 먼저 눌러 주세요', code: 'email_unconfirmed' });
+      }
+      return res.status(401).json({ error: '이메일 또는 비밀번호가 맞지 않아요' });
+    }
 
     await ensureProfile(data.user.id, email);
 
@@ -71,6 +90,70 @@ r.post(
       expires_in: data.session.expires_in,
       user: { id: data.user.id, email },
     });
+  })
+);
+
+/** POST /api/auth/sms/send  { phone, purpose: 'signup' | 'find-id' } → 인증번호 문자 */
+r.post(
+  '/sms/send',
+  wrap(async (req, res) => {
+    const phone = onlyDigits(req.body?.phone);
+    const purpose = req.body?.purpose;
+    if (!PHONE_RE.test(phone)) return res.status(400).json({ error: '휴대폰 번호를 확인해 주세요' });
+    if (!['signup', 'find-id'].includes(purpose)) return res.status(400).json({ error: '잘못된 요청이에요' });
+    const out = await sendCode(phone, purpose);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    res.json(out);
+  })
+);
+
+/** POST /api/auth/sms/verify  { phone, purpose, code } → { phone_token } */
+r.post(
+  '/sms/verify',
+  wrap(async (req, res) => {
+    const phone = onlyDigits(req.body?.phone);
+    const out = verifyCode(phone, req.body?.purpose, req.body?.code);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    res.json({ phone_token: out.token });
+  })
+);
+
+/** POST /api/auth/resend  { email } → 가입 인증 메일 다시 보내기 */
+r.post(
+  '/resend',
+  wrap(async (req, res) => {
+    const email = String(req.body?.email ?? '').trim();
+    if (!email) return res.status(400).json({ error: '이메일을 입력해 주세요' });
+    await supabase()
+      .auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: `${process.env.APP_URL ?? 'http://localhost:4000'}/login.html?verified=1` },
+      })
+      .catch(() => {});
+    res.json({ ok: true });
+  })
+);
+
+/** POST /api/auth/find-id  { phone } → 그 번호로 가입한 이메일(가려서) */
+r.post(
+  '/find-id',
+  wrap(async (req, res) => {
+    const phone = onlyDigits(req.body?.phone);
+    if (!PHONE_RE.test(phone)) return res.status(400).json({ error: '휴대폰 번호를 확인해 주세요' });
+    if (!useToken(req.body?.phone_token, phone, 'find-id')) {
+      return res.status(400).json({ error: '휴대폰 인증을 다시 해 주세요', code: 'phone_unverified' });
+    }
+    const emails = [];
+    for (let page = 1; page <= 50; page++) {
+      const { data, error } = await supabase().auth.admin.listUsers({ page, perPage: 1000 });
+      if (error) return res.status(503).json({ error: '지금은 아이디를 찾을 수 없어요. 잠시 뒤 다시 시도해 주세요' });
+      for (const u of data.users) {
+        if (u.email && onlyDigits(u.user_metadata?.phone) === phone) emails.push(maskEmail(u.email));
+      }
+      if (data.users.length < 1000) break;
+    }
+    res.json({ emails });
   })
 );
 
