@@ -1036,7 +1036,7 @@
       document.addEventListener('click', function (e) { if (!uDd.contains(e.target)) uClose(); });
 
       /* 시험 이름: 목록에서 고르기 (없으면 직접 쓰기) */
-      var NAMES = ['중간고사', '기말고사', '수행평가', '모의고사', '단원평가', '쪽지 시험', '영어 단어 시험', '자격증 시험'], OWN = '직접 쓰기';
+      var NAMES = ['중간고사', '기말고사', '수행평가', '모의고사', '수능', '단원평가', '쪽지 시험', '영어 단어 시험', '자격증 시험'], OWN = '직접 쓰기';
       var nDd = $('nDd');
       nDd.innerHTML = '<button type="button" class="u-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="fNameLb"><b class="ph">시험 고르기</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
         '<ul class="u-dd-list" role="listbox" aria-labelledby="fNameLb">' + NAMES.concat([OWN]).map(function (n) { return '<li role="option" tabindex="-1" data-n="' + n + '"' + (n === OWN ? ' class="own"' : '') + ' aria-selected="false">' + (n === OWN ? '✎ ' : '') + n + CHK + '</li>'; }).join('') + '</ul>';

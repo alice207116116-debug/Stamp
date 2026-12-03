@@ -844,8 +844,13 @@
       function load(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
       function keep(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-      var pref = load(PKEY, { focus: 50, break: 10, long: 15, auto: false, sound: true, v50: 1 });
+      var pref = load(PKEY, { focus: 50, break: 10, long: 30, auto: false, sound: true, v50: 1, l30: 1 });
       var st = load(STKEY, { mode: 'focus', running: false, endAt: 0, left: 0, count: 0, exId: null });
+      /* 긴 휴식 기본 30분: 예전 기본값(15분)을 쓰던 사람만 한 번 바꿔요 */
+      if (!pref.l30) {
+        if (+pref.long === 15) { pref.long = 30; if (!st.running && st.mode === 'long' && st.left === 900000) st.left = 1800000; }
+        pref.l30 = 1; keep(PKEY, pref);
+      }
       /* 기본 집중 시간을 50분으로: 예전 기본값(25분)을 쓰던 사람만 한 번 바꿔요 */
       if (!pref.v50) {
         if (+pref.focus === 25) { pref.focus = 50; if (+pref.break === 5) pref.break = 10; if (!st.running) st.left = 0; }

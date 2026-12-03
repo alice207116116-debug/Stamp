@@ -643,9 +643,9 @@
     .sc-row { padding: 12px 4px; border-top: 1px solid #f2f0ed; }
     .sc-row .nm { overflow: hidden; font-size: 15px; font-weight: 700; color: #222; white-space: nowrap; text-overflow: ellipsis; }
     .sc-row .bar { position: relative; height: 12px; border-radius: 12px; background: #f3f2f0; }
-    .sc-row .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 12px; background: #f24631; }
-    .sc-row.miss .bar i { background: #f7b3a8; }
-    .sc-row .bar em { position: absolute; top: 50%; width: 6px; height: 22px; margin: -11px 0 0 -3px; border-radius: 6px; background: #24211d; box-shadow: 0 0 0 2.5px #fff, 0 2px 6px rgba(0,0,0,.18); }
+    .sc-row .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 12px; background: #f4735e; }
+    .sc-row.miss .bar i { background: #f9bcb0; }
+    .sc-row .bar em { position: absolute; top: 50%; width: 4.5px; height: 22px; margin: -11px 0 0 -2.25px; border-radius: 4px; background: #24211d; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0,0,0,.15); }
     .sc-row .bar em::after { content: attr(data-g); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translate(-50%, 4px); padding: 3px 7px; border-radius: 7px; background: #24211d; color: #fff; font: 700 11px 'Pretendard', sans-serif; font-style: normal; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; }
     .sc-row:hover .bar em::after { opacity: 1; transform: translate(-50%, 0); }
     .sc-row:not(.miss) .bar em { background: #2f8a5b; }
@@ -685,13 +685,34 @@
     .sc-empty p { margin: 6px 0 18px; }
 
     /* 점수 적기 */
-    .sc-form { margin-bottom: 16px; }
-    .sc-form[hidden] { display: none; }
+    .sc-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(20,18,16,.42); animation: sc-fade .18s ease-out; }
+    .sc-modal[hidden] { display: none; }
+    .sc-modal .sc-form { width: 100%; max-width: 640px; max-height: calc(100vh - 48px); margin: 0; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,.22); animation: sc-pop .2s ease-out; }
+    html.sc-lock { overflow: hidden; }
+    @keyframes sc-fade { from { opacity: 0; } }
+    @keyframes sc-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+    @media (max-width: 600px) { .sc-modal { align-items: flex-end; padding: 0; } .sc-modal .sc-form { max-height: 92vh; border-radius: 24px 24px 0 0; } }
     .sc-x { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #f2f2f2; font-size: 18px; color: #777; cursor: pointer; }
     .sc-f-top { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .sc-f-top label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #555; }
+    .sc-f-top label, .sc-f-top .sc-name { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 13px; font-weight: 600; color: #555; }
     .sc-form input[type="text"] { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1.5px solid #e2e2e2; border-radius: 12px; font: 600 15px 'Pretendard', sans-serif; color: #141414; outline: 0; background: #fff; }
     .sc-form input[type="text"]:focus { border-color: #f24631; }
+    .pk { position: relative; min-width: 0; }
+    .pk-btn { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; height: 44px; padding: 0 10px 0 12px; border: 1.5px solid #e2e2e2; border-radius: 12px; background: #fff; font: 600 15px 'Pretendard', sans-serif; color: #141414; text-align: left; cursor: pointer; }
+    .pk-btn b { overflow: hidden; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+    .pk-btn b.ph { font-weight: 500; color: #aaa; }
+    .pk-btn svg { flex-shrink: 0; width: 16px; height: 16px; fill: none; stroke: #999; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+    .pk.open .pk-btn { border-color: #f24631; box-shadow: 0 0 0 4px rgba(242,70,49,.12); }
+    .pk.open .pk-btn svg { transform: rotate(180deg); stroke: #c22f1e; }
+    .pk-list { position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; display: none; width: 100%; min-width: 170px; max-height: 264px; margin: 0; padding: 6px; overflow-y: auto; list-style: none; background: #fff; border: 1px solid #ececec; border-radius: 14px; box-shadow: 0 14px 34px rgba(0,0,0,.14); }
+    .pk.open .pk-list { display: block; }
+    .pk-list li { display: flex; align-items: center; height: 38px; padding: 0 10px; border-radius: 10px; font-size: 14.5px; font-weight: 600; color: #333; cursor: pointer; }
+    .pk-list li:hover, .pk-list li:focus { background: #f5f5f5; outline: 0; }
+    .pk-list li[aria-selected="true"] { background: #fff1ee; color: #c22f1e; font-weight: 800; }
+    .pk-list li.own { margin-top: 4px; border-top: 1px solid #f2f2f2; color: #c22f1e; }
+    .sc-chips[hidden], .sc-sugg[hidden] { display: none; }
+    .pk-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .pk-cell input[hidden], .sc-f-top input[hidden] { display: none; }
     .sc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .sc-chips button { height: 32px; padding: 0 12px; border: 1px solid #e6e6e6; border-radius: 99px; background: #fff; font: 600 13px 'Pretendard', sans-serif; color: #555; cursor: pointer; }
     .sc-chips button:hover { border-color: #f24631; color: #c22f1e; }
@@ -841,20 +862,21 @@
 
     <p class="sc-sample rise" id="scSample" hidden>지금 보이는 건 <b>예시 점수</b>예요. 내 점수를 적으면 예시는 사라져요.</p>
 
-    <!-- 점수 적기 -->
-    <section class="panel sc-form" id="scForm" hidden>
+    <!-- 점수 적기 (창) -->
+    <div class="sc-modal" id="scModal" hidden>
+    <section class="panel sc-form" id="scForm" role="dialog" aria-modal="true" aria-labelledby="scFormTitle">
       <div class="panel-head"><h2 id="scFormTitle">점수 적기</h2><button type="button" class="sc-x" id="scClose" aria-label="닫기">×</button></div>
       <form id="scF" novalidate>
         <div class="sc-f-top">
-          <label>시험 이름<input id="sName" type="text" maxlength="24" placeholder="2학기 기말고사"></label>
+          <div class="sc-name"><span>시험 이름</span><input id="sName" type="text" maxlength="24" placeholder="시험 이름을 적어 주세요" aria-label="시험 이름"></div>
           <label>시험 본 날<input id="sDate" type="date"></label>
         </div>
-        <div class="sc-chips" id="sChips"></div>
+        <div class="sc-chips" id="sChips" hidden></div>
         <div class="sc-subs">
           <div class="sc-subs-h"><span>과목</span><span>내 점수</span><span>목표</span><span></span></div>
           <div id="sRows"></div>
           <button type="button" class="sc-more" id="sAddRow">+ 과목 추가</button>
-          <div class="sc-sugg" id="sSugg"><small>다른 과목도 눌러서 넣어요</small></div>
+          <div class="sc-sugg" id="sSugg" hidden><small>다른 과목도 눌러서 넣어요</small></div>
           <datalist id="sSubList"></datalist>
         </div>
         <div class="sc-f-btns">
@@ -864,6 +886,7 @@
         </div>
       </form>
     </section>
+    </div>
 
     <section class="panel rise sc-card">
       <div class="panel-head"><h2>과목별 점수</h2><div class="sc-tabs" id="scTabs" role="tablist" aria-label="시험 고르기"></div></div>
@@ -994,8 +1017,63 @@
       }
 
       /* ---------- 점수 적기 ---------- */
+      /* 목록에서 고르기 (없으면 직접 쓰기) */
+      var OWN = '직접 쓰기', ARW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+      function picker(input, opts, ph, onPick) {
+        var d = document.createElement('div'); d.className = 'pk';
+        d.innerHTML = '<button type="button" class="pk-btn" aria-haspopup="listbox" aria-expanded="false"><b class="ph"></b>' + ARW + '</button>' +
+          '<ul class="pk-list" role="listbox">' + opts.concat([OWN]).map(function (n) { return '<li role="option" tabindex="-1" data-n="' + esc(n) + '"' + (n === OWN ? ' class="own"' : '') + '>' + (n === OWN ? '✎ ' : '') + esc(n) + '</li>'; }).join('') + '</ul>';
+        input.parentNode.insertBefore(d, input);
+        var btn = d.querySelector('button'), lab = d.querySelector('b');
+        function show(label, own) {
+          lab.textContent = label || ph; lab.classList.toggle('ph', !label);
+          d.querySelectorAll('li').forEach(function (li) { li.setAttribute('aria-selected', li.dataset.n === (own ? OWN : label) ? 'true' : 'false'); });
+          input.hidden = !own;
+        }
+        function set(v) {
+          v = (v || '').trim();
+          if (!v) { input.value = ''; show('', false); }
+          else if (opts.indexOf(v) >= 0) { input.value = v; show(v, false); }
+          else { input.value = v; show(OWN, true); }
+        }
+        function close() { d.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+        btn.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var o = !d.classList.contains('open');
+          document.querySelectorAll('.pk.open').forEach(function (x) { x.classList.remove('open'); });
+          d.classList.toggle('open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false');
+          if (o) (d.querySelector('[aria-selected="true"]') || d.querySelector('li')).focus();
+        });
+        d.querySelector('ul').addEventListener('click', function (e) {
+          var li = e.target.closest('li'); if (!li) return;
+          e.stopPropagation(); close();
+          if (li.dataset.n === OWN) { input.value = opts.indexOf(input.value) >= 0 ? '' : input.value; show(OWN, true); input.focus(); }
+          else { set(li.dataset.n); btn.focus(); }
+          if (onPick) onPick();
+        });
+        d.addEventListener('keydown', function (e) {
+          if (!d.classList.contains('open')) return;
+          var items = [].slice.call(d.querySelectorAll('li')), i = items.indexOf(document.activeElement);
+          if (e.key === 'ArrowDown') { e.preventDefault(); items[Math.min(i + 1, items.length - 1)].focus(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); items[Math.max(i - 1, 0)].focus(); }
+          else if (e.key === 'Enter' && i >= 0) { e.preventDefault(); items[i].click(); }
+          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); btn.focus(); }
+        });
+        input.picker = { set: set, btn: btn };
+        set(input.value);
+        return input.picker;
+      }
+      document.addEventListener('click', function () { document.querySelectorAll('.pk.open').forEach(function (x) { x.classList.remove('open'); x.querySelector('button').setAttribute('aria-expanded', 'false'); }); });
+      /* 중·고등학생이면 학년까지 붙여서 (고1 1학기 중간고사 …) */
+      var TERMS = ['1학기 중간고사', '1학기 기말고사', '2학기 중간고사', '2학기 기말고사'], EXAMS = [];
+      var uType = ''; try { uType = (JSON.parse(localStorage.getItem('stamp-user') || '{}') || {}).type || ''; } catch (e) {}
+      var GR = uType === 'high' ? ['고1', '고2', '고3'] : uType === 'mid' ? ['중1', '중2', '중3'] : [];
+      if (GR.length) GR.forEach(function (g) { TERMS.forEach(function (t) { EXAMS.push(g + ' ' + t); }); }); else EXAMS = TERMS.slice();
+      EXAMS = EXAMS.concat(['모의고사', '수능', '수행평가', '단원평가', '쪽지 시험']);
+      var namePk = picker($('sName'), EXAMS, '시험 고르기');
+      function subPickers() { $('sRows').querySelectorAll('.sub').forEach(function (i) { if (!i.picker) picker(i, BASE.concat(MORE), '과목 고르기', syncSugg); }); }
       function rowHtml(x) {
-        return '<div class="sc-f-row"><input type="text" class="sub" maxlength="12" placeholder="과목" list="sSubList" value="' + esc(x.sub || '') + '" aria-label="과목">' +
+        return '<div class="sc-f-row"><span class="pk-cell"><input type="text" class="sub" maxlength="12" placeholder="과목 이름" value="' + esc(x.sub || '') + '" aria-label="과목"></span>' +
           '<input type="text" class="s" inputmode="numeric" maxlength="3" placeholder="점수" value="' + (x.s != null ? x.s : '') + '" aria-label="점수">' +
           '<input type="text" class="g" inputmode="numeric" maxlength="3" placeholder="목표" value="' + (x.g || '') + '" aria-label="목표 점수">' +
           '<button type="button" class="rm" aria-label="이 과목 빼기">×</button></div>';
@@ -1004,23 +1082,24 @@
         editId = t ? t.id : null;
         $('scFormTitle').textContent = t ? '점수 고치기' : '점수 적기';
         var last = sorted().filter(function (x) { return !x.sample; }).pop();
-        $('sName').value = t ? t.name : '';
+        namePk.set(t ? t.name : '');
         $('sDate').value = t ? t.date : ymd(new Date()); $('sDate').dispatchEvent(new Event('change'));
         var items = t ? t.items : (last ? last.items.map(function (x) { return { sub: x.sub, g: x.g }; }) : BASE.map(function (b) { return { sub: b }; }));
-        $('sRows').innerHTML = items.map(rowHtml).join(''); syncSugg();
+        $('sRows').innerHTML = items.map(rowHtml).join(''); subPickers(); syncSugg();
         $('sErr').textContent = '';
-        $('scForm').hidden = false;
-        $('scForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setTimeout(function () { (t ? $('sRows').querySelector('.s') : $('sName')).focus(); }, 250);
+        $('scModal').hidden = false; document.documentElement.classList.add('sc-lock'); $('scForm').scrollTop = 0;
+        setTimeout(function () { (t ? $('sRows').querySelector('.s') : namePk.btn).focus(); }, 250);
       }
-      function closeForm() { $('scForm').hidden = true; editId = null; }
+      function closeForm() { $('scModal').hidden = true; document.documentElement.classList.remove('sc-lock'); editId = null; }
+      document.body.appendChild($('scModal'));  /* 다른 카드 위로 올라오게 맨 바깥에 */
+      $('scModal').addEventListener('mousedown', function (e) { if (e.target === this) closeForm(); });
       ['1학기 중간고사', '1학기 기말고사', '2학기 중간고사', '2학기 기말고사', '모의고사', '수행평가'].forEach(function (n) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = n;
         b.addEventListener('click', function () { $('sName').value = n; $('sChips').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); });
         $('sChips').appendChild(b);
       });
       DP.attach($('sDate'), { quick: [['오늘', 0], ['어제', -1], ['일주일 전', -7]] });
-      $('sAddRow').addEventListener('click', function () { $('sRows').insertAdjacentHTML('beforeend', rowHtml({})); $('sRows').lastElementChild.querySelector('.sub').focus(); });
+      $('sAddRow').addEventListener('click', function (e) { e.stopPropagation(); $('sRows').insertAdjacentHTML('beforeend', rowHtml({})); subPickers(); $('sRows').lastElementChild.querySelector('.pk-btn').click(); });
       $('sRows').addEventListener('click', function (e) { var b = e.target.closest('.rm'); if (b) { b.parentNode.remove(); syncSugg(); } });
       /* 과목은 마음대로 적을 수 있어요. 자주 쓰는 과목은 눌러서 바로 넣기 */
       var MORE = ['통합사회', '통합과학', '물리학', '화학', '생명과학', '지구과학', '한국지리', '세계사', '윤리와 사상', '경제', '정보', '기술·가정', '일본어', '중국어', '음악', '미술', '체육'];
@@ -1029,7 +1108,7 @@
         var b = document.createElement('button'); b.type = 'button'; b.textContent = '+ ' + n; b.dataset.sub = n;
         b.addEventListener('click', function () {
           var empty = [].filter.call($('sRows').querySelectorAll('.sub'), function (i) { return !i.value.trim(); })[0];
-          if (empty) empty.value = n; else { $('sRows').insertAdjacentHTML('beforeend', rowHtml({ sub: n })); }
+          if (empty) empty.picker.set(n); else { $('sRows').insertAdjacentHTML('beforeend', rowHtml({ sub: n })); subPickers(); }
           syncSugg(); var row = [].filter.call($('sRows').querySelectorAll('.sub'), function (i) { return i.value === n; })[0];
           if (row) row.parentNode.querySelector('.s').focus();
         });
@@ -1044,7 +1123,7 @@
       $('scF').addEventListener('submit', function (e) {
         e.preventDefault();
         var name = $('sName').value.trim(), date = $('sDate').value, items = [], bad = '';
-        if (!name) { $('sErr').textContent = '시험 이름을 적어 주세요'; return $('sName').focus(); }
+        if (!name) { $('sErr').textContent = $('sName').hidden ? '시험을 골라 주세요' : '시험 이름을 적어 주세요'; return ($('sName').hidden ? namePk.btn : $('sName')).focus(); }
         if (!date) { $('sErr').textContent = '시험 본 날을 골라 주세요'; return $('sDate').focus(); }
         $('sRows').querySelectorAll('.sc-f-row').forEach(function (r) {
           var sub = r.querySelector('.sub').value.trim(), sv = r.querySelector('.s').value, gv = r.querySelector('.g').value;
@@ -1076,7 +1155,7 @@
           tests = tests.filter(function (x) { return x !== t; }); selId = null; save(); render();
         } else if (e.target.closest('[data-open]')) openForm(null);
       });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('scForm').hidden) closeForm(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('scModal').hidden) closeForm(); });
       if (location.hash === '#add') openForm(null);
       render();
     })();
