@@ -748,7 +748,7 @@
       <form class="ex-form" id="exForm" novalidate>
         <div class="full ex-namef"><span class="ex-lb" id="fNameLb">시험 이름</span><div class="u-dd n-dd" id="nDd"></div><input id="fName" type="text" maxlength="30" placeholder="시험 이름을 적어 주세요" aria-labelledby="fNameLb" hidden></div>
         <label>시험 날짜<input id="fDate" type="date"></label>
-        <label><span class="ex-lbr">범위 <button type="button" class="ex-subt" id="fSubT" aria-pressed="false">과목별로 나눠 적기</button></span><span class="ex-range"><input id="fTotal" type="text" inputmode="numeric" placeholder="32-120 또는 280"><select id="fUnit" aria-label="범위 단위" hidden><option>쪽</option><option>단원</option><option>강</option><option>문제</option><option>회</option></select></span></label>
+        <label><span class="ex-lbr">범위 <button type="button" class="ex-subt" id="fSubT" aria-pressed="false">과목별로 나눠 적기</button></span><span class="ex-range"><input id="fTotal" type="text" inputmode="numeric"><select id="fUnit" aria-label="범위 단위" hidden><option>쪽</option><option>단원</option><option>강</option><option>문제</option><option>회</option></select></span></label>
         <div class="full ex-subs" id="fSubs" hidden>
           <div class="ex-chips" id="fSubChips"></div>
           <div class="ex-subs-list" id="fSubList"></div>
@@ -1060,7 +1060,7 @@
       }
       function subRow(n) {
         var d = document.createElement('div'); d.className = 'ex-srow';
-        d.innerHTML = '<input class="sn" type="text" maxlength="12" placeholder="과목" aria-label="과목 이름"><input class="sr" type="text" inputmode="numeric" placeholder="32-120" aria-label="범위"><button type="button" class="sx" aria-label="이 과목 빼기">×</button>';
+        d.innerHTML = '<input class="sn" type="text" maxlength="12" placeholder="과목" aria-label="과목 이름"><input class="sr" type="text" inputmode="numeric" aria-label="범위"><button type="button" class="sx" aria-label="이 과목 빼기">×</button>';
         d.querySelector('.sn').value = n || '';
         $('fSubList').appendChild(d);
         return d;
