@@ -87,8 +87,21 @@
     .find { border: 0; background: none; font: inherit; font-size: 14px; color: #8a8f8d; }
     .finds { display: inline-flex; align-items: center; gap: 6px; }
     .finds i { font-style: normal; color: #d0d0d0; }
-    .id-hit { margin-top: 18px; line-height: 1.6; padding: 16px 18px; border-radius: 14px; background: #f6f5f3; font-size: 15px; color: #555; }
-    .id-hit b { display: block; margin-top: 4px; font-size: 18px; font-weight: 800; letter-spacing: -.3px; color: #141414; }
+    .id-hit { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+    .id-hit[hidden] { display: none; }
+    .id-card { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border: 1.5px solid #ececea; border-radius: 16px; background: #faf9f7; }
+    .id-card span { font-size: 13px; font-weight: 600; color: #9a958d; }
+    .id-card b { font-size: 19px; font-weight: 800; letter-spacing: -.4px; color: #141414; word-break: break-all; }
+    .id-card small { font-size: 13px; color: #9a958d; }
+    .id-none { padding: 20px; border-radius: 16px; background: #f6f5f3; font-size: 14.5px; line-height: 1.6; color: #666; text-align: center; word-break: keep-all; }
+    .m-acts { display: flex; gap: 10px; margin-top: 20px; }
+    .m-acts button { height: 50px; border: 0; border-radius: 14px; font: 700 15.5px 'Pretendard', sans-serif; cursor: pointer; }
+    .m-ghost { flex: 0 0 110px; background: #f3f3f2; color: #333; }
+    .m-ghost:hover { background: #ebebea; }
+    .m-ghost.wide { flex-basis: 130px; }
+    .m-main { flex: 1; background: var(--red); color: #fff; }
+    .m-main:hover { filter: brightness(.95); }
+    .m-main:disabled { opacity: .6; cursor: default; }
     .find:hover { color: var(--main-dark); text-decoration: underline; text-underline-offset: 3px; }
 
     .submit { width: 100%; height: 56px; margin-top: 24px; border: 0; border-radius: 16px; background: #141414; color: #fff;
@@ -261,8 +274,8 @@
   <div class="modal" id="idModal" hidden>
     <form class="sheet" id="idForm" role="dialog" aria-modal="true" aria-labelledby="idTitle" novalidate>
       <button type="button" class="x" aria-label="닫기">×</button>
-      <h3 id="idTitle">아이디를 잊으셨나요?</h3>
-      <p>가입할 때 인증한 휴대폰 번호로 아이디(이메일)를 찾아 드려요.</p>
+      <h3 id="idTitle">아이디 찾기</h3>
+      <p id="idDesc">가입할 때 인증한 휴대폰 번호를 넣으면 가입한 이메일을 알려 드려요.</p>
       <div class="f" id="f-idtel">
         <label for="idTel">휴대폰 번호</label>
         <div class="pv-row">
@@ -277,7 +290,10 @@
         <p class="msg" data-pv="msg">휴대폰 번호를 확인해 주세요.</p>
       </div>
       <div class="id-hit" id="idHit" hidden></div>
-      <button type="submit" class="submit" id="idGo">아이디 찾기</button>
+      <div class="m-acts">
+        <button type="button" class="m-ghost" id="idSub">취소</button>
+        <button type="submit" class="m-main" id="idGo">아이디 찾기</button>
+      </div>
     </form>
   </div>
 
@@ -437,11 +453,16 @@
         idFound = false; idPv.reset();
         $('idTel').value = ''; $('f-idtel').hidden = false;
         $('idHit').hidden = true; $('idGo').textContent = '아이디 찾기'; $('idGo').disabled = false;
+        $('idSub').textContent = '취소'; $('idSub').className = 'm-ghost';
+        $('idDesc').textContent = '가입할 때 인증한 휴대폰 번호를 넣으면 가입한 이메일을 알려 드려요.';
         idModal.hidden = false;
         setTimeout(function () { $('idTel').focus(); }, 40);
       }
       function closeId() { idModal.hidden = true; $('idBtn').focus(); }
       $('idBtn').addEventListener('click', openId);
+      $('idSub').addEventListener('click', function () {
+        if (idFound === true) { idModal.hidden = true; openFind(); } else closeId();
+      });
       idModal.querySelector('.x').addEventListener('click', closeId);
       idModal.addEventListener('click', function (e) { if (e.target === idModal) closeId(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !idModal.hidden) closeId(); });
@@ -449,24 +470,40 @@
         var btn = $('idGo'); btn.disabled = true; btn.textContent = '찾는 중…';
         WY.post('/auth/find-id', { phone: idPv.phone(), phone_token: idPv.token() })
           .then(function (d) {
-            var list = (d && d.emails) || [];
+            var list = (d && d.accounts) || ((d && d.emails) || []).map(function (m) { return { email: m }; });
             var hit = $('idHit'); hit.innerHTML = ''; hit.hidden = false;
             btn.disabled = false;
             $('f-idtel').hidden = true;
             idFound = true;
             if (!list.length) {
-              hit.textContent = '이 번호로 가입한 아이디가 없어요. 카카오·구글로 가입했다면 그 버튼으로 로그인해 보세요.';
-              btn.textContent = '닫기';
+              $('idDesc').textContent = '이 번호로 가입한 이메일을 찾지 못했어요.';
+              var n = document.createElement('p'); n.className = 'id-none';
+              n.textContent = '카카오 · 구글로 가입했다면 그 버튼으로 로그인해 보세요.'; hit.appendChild(n);
+              $('idSub').textContent = '닫기'; btn.textContent = '회원가입';
+              idFound = 'none';
               return;
             }
-            hit.appendChild(document.createTextNode('이 번호로 가입한 아이디예요'));
-            list.forEach(function (m) { var b = document.createElement('b'); b.textContent = m; hit.appendChild(b); });
-            btn.textContent = '로그인하러 가기';
+            $('idDesc').textContent = '입력한 정보로 가입된 이메일이에요.';
+            list.forEach(function (a) {
+              var c = document.createElement('div'); c.className = 'id-card';
+              var l = document.createElement('span'); l.textContent = '가입한 이메일';
+              var b = document.createElement('b'); b.textContent = a.email;
+              c.appendChild(l); c.appendChild(b);
+              if (a.joined) {
+                var j = new Date(a.joined), s = document.createElement('small');
+                s.textContent = j.getFullYear() + '년 ' + (j.getMonth() + 1) + '월 ' + j.getDate() + '일 가입';
+                c.appendChild(s);
+              }
+              hit.appendChild(c);
+            });
+            $('idSub').textContent = '비밀번호 찾기'; $('idSub').className = 'm-ghost wide';
+            btn.textContent = '로그인하기';
           })
           .catch(function (err) { idPv.reset(); btn.disabled = false; btn.textContent = '아이디 찾기'; idPv.error(err.message); });
       }
       $('idForm').addEventListener('submit', function (e) {
         e.preventDefault();
+        if (idFound === 'none') { location.href = './signup.html'; return; }
         if (idFound) { closeId(); return $('mail').focus(); }
         if (!idPv.token()) { idPv.error('휴대폰 인증을 먼저 해 주세요.'); return idPv.focus(); }
         findId();

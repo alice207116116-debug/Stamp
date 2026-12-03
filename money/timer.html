@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
+  <script src="./js/demo.js?v=20261203"></script>
   <title>타이머 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -515,6 +516,18 @@
     .tm-side .tm-bar span { font-size: 12.5px; }
     .tm-side .tm-card { padding-bottom: 22px; }
 
+    /* ===== 타이머 화면 세로 더 크게 · 아래 카드 두 개는 살짝 낮게 ===== */
+    @media (min-width: 900px) {
+      .tm-main { padding-top: 30px; padding-bottom: 36px; }
+      .tm-dial { width: 480px; height: 480px; margin-top: 30px; }
+      .tm-time { font-size: 108px; }
+      .tm-side .tm-card { padding-top: 20px; padding-bottom: 16px; }
+      .tm-side .tm-week { height: 108px; padding-top: 8px; }
+      .tm-side .tm-today { margin-top: 2px; }
+      .tm-side .tm-set { margin-top: 10px !important; }
+      .tm-side .tm-toggle { padding-top: 10px; }
+    }
+
     /* ===== 타이머 설정: 예전처럼 세 칸 + 예쁘게 펼쳐지는 목록 ===== */
     .tm-set { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; flex-direction: row; gap: 8px !important; margin-top: 12px !important; }
     .tm-dd-col { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: #888; }
@@ -816,7 +829,7 @@
 
 
   <script src="./js/api.js?v=20261202"></script>
-  <script src="./js/exams.js?v=20261203d"></script>
+  <script src="./js/exams.js?v=20261203e"></script>
   <script>
     /* ===== 공부 타이머 (뽀모도로) ===== */
     (function () {
@@ -885,7 +898,9 @@
         ring.style.strokeDashoffset = R * (1 - Math.min(Math.max(1 - left / total, 0), 1));
         document.querySelectorAll('.tm-modes button').forEach(function (b) {
           b.classList.toggle('on', b.dataset.mode === st.mode); b.setAttribute('aria-selected', b.dataset.mode === st.mode ? 'true' : 'false');
-          b.textContent = LABEL[b.dataset.mode] + ' ' + (b.dataset.mode === 'focus' ? pref.focus : b.dataset.mode === 'break' ? pref.break : pref.long) + '분';
+          b.textContent = b.dataset.mode === 'focus' && st.keepFocus && st.mode !== 'focus'
+            ? '집중 이어서 ' + mmss(st.keepFocus)
+            : LABEL[b.dataset.mode] + ' ' + (b.dataset.mode === 'focus' ? pref.focus : b.dataset.mode === 'break' ? pref.break : pref.long) + '분';
         });
         $('tmPlayTx').textContent = st.running ? '잠깐 멈춤' : (left < total ? '이어서' : '시작');
         $('tmPlayIc').innerHTML = st.running ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M8 5v14l11-7z"/>';
@@ -928,6 +943,16 @@
       function start() { st.running = true; st.endAt = Date.now() + st.left; keep(STKEY, st); loop(); paint(); }
       function pause() { st.left = Math.max(leftNow(), 0); st.running = false; keep(STKEY, st); loop(); paint(); }
       function setMode(m) { st.mode = m; st.running = false; st.left = dur(m); keep(STKEY, st); loop(); paint(); }
+      /* 탭으로 바꿀 때: 하던 집중 시간은 버리지 않고 남겨 뒀다가, 집중으로 돌아오면 이어서 해요 */
+      function switchMode(m) {
+        if (m === st.mode) return;
+        var left = leftNow();
+        if (st.mode === 'focus' && left > 0 && left < dur('focus')) st.keepFocus = left;
+        st.mode = m; st.running = false;
+        if (m === 'focus' && st.keepFocus) { st.left = st.keepFocus; st.keepFocus = 0; }
+        else st.left = dur(m);
+        keep(STKEY, st); loop(); paint();
+      }
 
       /* 집중 시간 기록: 공부 시간(분) + 오늘 기록 목록 */
       function record(mins) {
@@ -950,7 +975,7 @@
         var mode = st.mode, mins = Math.round(dur(mode) / 60000);
         st.running = false; st.left = 0; keep(STKEY, st); loop();
         beep();
-        if (mode === 'focus') { var ex = record(mins); showDone(mins, ex); }
+        if (mode === 'focus') { st.keepFocus = 0; var ex = record(mins); showDone(mins, ex); }
         next();
         if (pref.auto && mode !== 'focus') start();
         else if (pref.auto && mode === 'focus' && $('tmDone').hidden) start();
@@ -967,7 +992,7 @@
       $('tmPlay').addEventListener('click', function () { st.running ? pause() : start(); });
       if ($('tmReset')) $('tmReset').addEventListener('click', function () { setMode(st.mode); });
       document.querySelectorAll('.tm-modes button').forEach(function (b) {
-        b.addEventListener('click', function () { setMode(b.dataset.mode); });
+        b.addEventListener('click', function () { switchMode(b.dataset.mode); });
       });
       document.addEventListener('keydown', function (e) {
         if (e.code !== 'Space' || e.target.closest('input, select, textarea, button')) return;

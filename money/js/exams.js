@@ -127,7 +127,8 @@
     } else
     for (var i = 0; i < S && i < Math.max(L, 1); i++) {
       var amt = Math.ceil(rest / (S - i));
-      out.push({ date: addDays(t, i), kind: 'study', from: pos + 1, to: pos + amt, amount: amt, cum: pos + amt });
+      var st0 = ex.start || 1;
+      out.push({ date: addDays(t, i), kind: 'study', from: st0 + pos, to: st0 + pos + amt - 1, amount: amt, cum: pos + amt });
       pos += amt; rest -= amt;
     }
     if (S < L) out.push({ date: addDays(t, L - 1), kind: 'review' });

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
+  <script src="./js/demo.js?v=20261203"></script>
   <title>점수판 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -644,7 +645,11 @@
     .sc-row .bar { position: relative; height: 12px; border-radius: 12px; background: #f3f2f0; }
     .sc-row .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 12px; background: #f24631; }
     .sc-row.miss .bar i { background: #f7b3a8; }
-    .sc-row .bar em { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1.5px; border-radius: 3px; background: #24211d; }
+    .sc-row .bar em { position: absolute; top: 50%; width: 6px; height: 22px; margin: -11px 0 0 -3px; border-radius: 6px; background: #24211d; box-shadow: 0 0 0 2.5px #fff, 0 2px 6px rgba(0,0,0,.18); }
+    .sc-row .bar em::after { content: attr(data-g); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translate(-50%, 4px); padding: 3px 7px; border-radius: 7px; background: #24211d; color: #fff; font: 700 11px 'Pretendard', sans-serif; font-style: normal; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; }
+    .sc-row:hover .bar em::after { opacity: 1; transform: translate(-50%, 0); }
+    .sc-row:not(.miss) .bar em { background: #2f8a5b; }
+    .sc-row:not(.miss) .bar em::after { background: #2f8a5b; }
     .sc-row b { font-size: 18px; font-weight: 800; color: #141414; text-align: right; font-variant-numeric: tabular-nums; }
     .sc-row .g { font-size: 14px; color: #999; text-align: right; font-variant-numeric: tabular-nums; }
     .sc-row > span:last-child { text-align: right; }
@@ -664,8 +669,10 @@
     .sc-sugg button[hidden] { display: none; }
     .sc-chart .grid { stroke: #f0eeeb; }
     .sc-chart .ax { font: 600 12px 'Pretendard', sans-serif; fill: #a8a29a; }
-    .sc-chart .goal { stroke: #24211d; stroke-dasharray: 5 5; opacity: .55; }
-    .sc-chart .goal-t { font: 700 12px 'Pretendard', sans-serif; fill: #6f6960; }
+    .sc-chart .goal { stroke: #2f8a5b; stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+    .sc-chart .goal-band { fill: #2f8a5b; opacity: .06; }
+    .sc-chart .goal-pill { fill: #2f8a5b; }
+    .sc-chart .goal-t { font: 800 11.5px 'Pretendard', sans-serif; fill: #fff; }
     .sc-chart .ln { fill: none; stroke: #f24631; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
     .sc-chart .pt { fill: #fff; stroke: #f24631; stroke-width: 3; }
     .sc-chart .pt.last { fill: #f24631; }
@@ -875,7 +882,7 @@
 
 
   <script src="./js/api.js?v=20261202"></script>
-  <script src="./js/exams.js?v=20261203d"></script>
+  <script src="./js/exams.js?v=20261203e"></script>
   <script src="./js/datepick.js?v=20261202"></script>
   <script>
     /* ===== 점수판 (이 브라우저에 저장) ===== */
@@ -932,7 +939,7 @@
         $('scRows').innerHTML = cur.items.map(function (x) {
           var p = subIn(prev, x.sub), ok = !x.g || x.s >= x.g;
           return '<div class="sc-row' + (ok ? '' : ' miss') + '"><span class="nm">' + esc(x.sub) + '</span>' +
-            '<span class="bar"><i style="width:' + Math.min(x.s, 100) + '%"></i>' + (x.g ? '<em style="left:' + Math.min(x.g, 100) + '%" title="목표 ' + x.g + '점"></em>' : '') + '</span>' +
+            '<span class="bar"><i style="width:' + Math.min(x.s, 100) + '%"></i>' + (x.g ? '<em style="left:' + Math.min(x.g, 100) + '%" title="목표 ' + x.g + '점" data-g="목표 ' + x.g + '"></em>' : '') + '</span>' +
             '<b>' + x.s + '</b><span class="g">' + (x.g || '–') + '</span>' + (p ? delta(x.s - p.s) : '<span class="dn">–</span>') + '</div>';
         }).join('');
         $('scFoot').innerHTML = '<span>' + cur.date.replace(/-/g, '.') + ' · ' + cur.items.length + '과목</span><button type="button" data-edit="' + cur.id + '">고치기</button><button type="button" class="del" data-del="' + cur.id + '">지우기</button>';
@@ -952,16 +959,22 @@
           var x = subIn(t, line); return x ? { t: t, v: x.s, g: x.g } : null;
         }).filter(Boolean);
         if (pts.length < 2) { $('scChart').innerHTML = '<p class="sc-none">' + (pts.length ? '점수를 한 번 더 적으면 그래프가 그려져요' : '이 과목은 아직 점수가 없어요') + '</p>'; return; }
-        var goal = 0;
+        var goal = pts[pts.length - 1].g || 0;
         var vals = pts.map(function (p) { return p.v; }).concat(goal ? [goal] : []);
         var lo = Math.max(0, Math.floor((Math.min.apply(null, vals) - 6) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max.apply(null, vals) + 4) / 10) * 10);
         if (hi - lo < 20) lo = Math.max(0, hi - 20);
-        var W = Math.max($('scChart').clientWidth || 760, 300), H = 200, L = 40, Rr = 30, T = 24, B = 44;
+        var W = Math.max($('scChart').clientWidth || 760, 300), H = 200, L = 40, Rr = goal ? 84 : 30, T = 24, B = 44;
         var X = function (i) { return L + (W - L - Rr) * (pts.length === 1 ? .5 : i / (pts.length - 1)); };
         var Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
         var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(line) + ' 점수 변화">';
         for (var v = lo; v <= hi; v += 10) h += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="grid"/><text x="' + (L - 10) + '" y="' + (Y(v) + 4) + '" class="ax" text-anchor="end">' + v + '</text>';
-        if (goal) h += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + Y(goal) + '" y2="' + Y(goal) + '" class="goal"/><text x="' + (L + 8) + '" y="' + (Y(goal) - 7) + '" class="goal-t" text-anchor="start">목표 ' + r1(goal) + '점</text>';
+        if (goal) {
+          var gy = Y(goal), gt = '목표 ' + r1(goal), gw = gt.length * 8 + 14, gx = W - Rr + 12;
+          h += '<rect x="' + L + '" y="' + T + '" width="' + (W - L - Rr) + '" height="' + Math.max(0, gy - T) + '" class="goal-band"/>' +
+               '<line x1="' + L + '" x2="' + (gx - 4) + '" y1="' + gy + '" y2="' + gy + '" class="goal"/>' +
+               '<rect x="' + gx + '" y="' + (gy - 11) + '" width="' + gw + '" height="22" rx="11" class="goal-pill"/>' +
+               '<text x="' + (gx + gw / 2) + '" y="' + (gy + 4) + '" class="goal-t" text-anchor="middle">' + gt + '</text>';
+        }
         h += '<polyline class="ln" points="' + pts.map(function (p, i) { return X(i) + ',' + Y(p.v); }).join(' ') + '"/>';
         pts.forEach(function (p, i) {
           var last = i === pts.length - 1;

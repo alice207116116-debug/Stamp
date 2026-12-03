@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
+  <script src="./js/demo.js?v=20261203"></script>
   <title>설정 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -576,8 +577,16 @@
     .nav-name, .brand { font-family: 'Black Han Sans', 'Pretendard', sans-serif !important; font-weight: 400 !important; letter-spacing: 0.6px !important; }
     .nav-title .nav-name { font-size: 24px !important; line-height: 1 !important; }
     .brand { font-size: 23px !important; }
-    .ty-ic { display: inline-flex !important; align-items: center; justify-content: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px; font-size: 0 !important; }
-    .ty-ic svg { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .ty-ic { display: inline-flex !important; align-items: center; justify-content: center; flex-shrink: 0; width: 22px; height: 22px; font-size: 0 !important; }
+    .ty-ic svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    /* 프로필 사진 */
+    .st-avatar { position: relative; cursor: pointer; overflow: visible; }
+    .st-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    .st-cam { position: absolute; right: -2px; bottom: -2px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+              border: 2px solid #fff; border-radius: 50%; background: #252525; color: #fff; transition: transform .15s ease; }
+    .st-cam svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+    .st-avatar:hover .st-cam { transform: scale(1.08); }
+    .st-avatar:focus-within { outline: 3px solid var(--main-light); outline-offset: 3px; }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
 </head>
@@ -696,7 +705,7 @@
     <div class="page-head rise">
       <div>
         <h1>설정</h1>
-        <p>공부 방식과 알림을 내 방식대로 바꿔 보세요. 바꾸면 바로 저장돼요.</p>
+        <p>공부 방식과 알림을 내 방식대로 바꿔 보세요.</p>
       </div>
     </div>
 
@@ -704,7 +713,11 @@
     <div class="st-top">
       <section class="st-card st-mecard rise" id="profile">
         <div class="st-me-head">
-          <span class="st-avatar" id="pfAvatar">나</span>
+          <label class="st-avatar" id="pfAvatarBox" title="프로필 사진 바꾸기">
+            <span id="pfAvatar">나</span><img id="pfPhoto" alt="" hidden>
+            <i class="st-cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i>
+            <input type="file" id="pfFile" accept="image/*" aria-label="프로필 사진 고르기" hidden>
+          </label>
           <span><b class="st-me-name" id="pfTitle">내 정보</b><small id="pfType">유형을 골라 주세요</small></span>
         </div>
         <form class="st-me-form" id="pfForm" novalidate>
@@ -875,7 +888,7 @@
 
 
   <script src="./js/api.js?v=20261202"></script>
-  <script src="./js/exams.js?v=20261203d"></script>
+  <script src="./js/exams.js?v=20261203e"></script>
   <script>
     /* ===== 설정 ===== */
     (function () {
@@ -897,8 +910,31 @@
         $('pfAvatar').textContent = (n || '나').charAt(0);
         $('pfTitle').textContent = n ? n + '님' : '내 정보';
         var grTxt = '';
-        $('pfType').textContent = ty ? ty.name + grTxt + ' · 시험 준비 중' : '아래에서 나의 유형을 골라 주세요';
+        var ex = E.load(), first = null;
+        ex.forEach(function (e) { Object.keys(e.log).forEach(function (k) { if (!first || k < first) first = k; }); });
+        var since = first ? Math.round((E.today() - E.parse(first)) / E.DAY) + 1 : 0;
+        $('pfType').textContent = (ty ? ty.name + ' · ' : '') + (since ? '도장깨기와 함께한 지 ' + since + '일째' : '오늘부터 도장깨기 시작!');
+        var ph = ls('stamp-avatar');
+        $('pfPhoto').hidden = !ph; if (ph) $('pfPhoto').src = ph;
+        $('pfAvatar').hidden = !!ph;
       }
+      /* 프로필 사진: 고르면 동그랗게 잘라 작게 저장해요 */
+      $('pfFile').addEventListener('change', function () {
+        var f = this.files && this.files[0]; this.value = '';
+        if (!f) return;
+        if (!/^image\//.test(f.type)) return toast('사진 파일만 올릴 수 있어요');
+        var img = new Image(), url = URL.createObjectURL(f);
+        img.onload = function () {
+          var S = 240, c = document.createElement('canvas'), x = c.getContext('2d'), m = Math.min(img.width, img.height);
+          c.width = c.height = S;
+          x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+          URL.revokeObjectURL(url);
+          try { localStorage.setItem('stamp-avatar', c.toDataURL('image/jpeg', .85)); } catch (err) { return toast('사진이 너무 커요'); }
+          drawMe(); toast('프로필 사진을 바꿨어요');
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); toast('사진을 열 수 없어요'); };
+        img.src = url;
+      });
       /* 내 기록: 함께한 날 · 모은 도장 · 최고 연속 · 준비 중인 시험 */
       function drawStats() {
         var ex = E.load(), days = {}, first = null;
@@ -954,7 +990,7 @@
           var b = document.createElement('button');
           b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', t.id === cur ? 'true' : 'false');
           if (t.id === cur) b.className = 'on';
-          b.innerHTML = '<span class="ty-ic" aria-hidden="true" style="background:' + t.bg + ';color:' + t.fg + '">' + t.icon + '</span>' + t.name;
+          b.innerHTML = '<span class="ty-ic" aria-hidden="true" style="color:' + t.fg + '">' + t.icon + '</span>' + t.name;
           b.title = '추천: ' + E.presets(t.id).map(function (p) { return p[0]; }).join(', ');
           b.setAttribute('aria-label', t.name);
           b.addEventListener('click', function () { var g = user().type === t.id ? user().grade : null; setU({ type: t.id, grade: g }); drawTypes(); drawGrade(); drawMe(); toast(t.name + '(으)로 바꿨어요'); });

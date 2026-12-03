@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
+  <script src="./js/demo.js?v=20261203"></script>
   <title>홈 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -401,7 +402,12 @@
     .ex-subs { display: flex; flex-direction: column; gap: 8px; }
     .ex-subs[hidden] { display: none; }
     .ex-subs-list { display: flex; flex-direction: column; gap: 8px; }
-    .ex-srow { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 14px minmax(0, 1fr) 36px; align-items: center; gap: 6px; }
+    .ex-srow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 36px; align-items: center; gap: 6px; }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ex-chip { height: 34px; padding: 0 13px; border: 1.5px solid #e6e1d9; border-radius: 999px; background: #fff; font: 700 13.5px 'Pretendard', sans-serif; color: #555; cursor: pointer; }
+    .ex-chip:hover { border-color: var(--main-fill); color: var(--main-dark); }
+    .ex-chip.on { border-color: var(--main-fill); background: var(--main-tint); color: var(--main-dark); }
+    .ex-chip.own { border-style: dashed; }
     .ex-srow i { font-style: normal; color: #aaa; text-align: center; }
     .ex-srow .sx { width: 36px; height: 36px; border: 0; border-radius: 10px; background: #f2f2f2; font-size: 18px; color: #888; cursor: pointer; }
     .ex-subs-add { align-self: flex-start; height: 36px; padding: 0 14px; border: 1.5px dashed #ddd8d1; border-radius: 10px; background: #fff; font: 700 13.5px 'Pretendard', sans-serif; color: #666; cursor: pointer; }
@@ -660,7 +666,8 @@
     .bd-grid.fit .bd-board.sized .bd-c b { font-size: calc(var(--c) * .3); }
     .bd-grid.fit .bd-board.sized .bd-c.rev b, .bd-grid.fit .bd-board.sized .bd-c.exam b { font-size: calc(var(--c) * .24); }
     .bd-grid.fit .bd-board.loose { flex: none; overflow: visible; }
-    @media (max-width: 860px) { .bd-grid.fit.n2 { grid-template-columns: 1fr; } }
+    .bd-grid.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+    @media (max-width: 860px) { .bd-grid.fit.n2, .bd-grid.pair { grid-template-columns: 1fr; } }
     @media (max-width: 640px) { .bd-grid { grid-template-columns: 1fr; } .bd-grid.fit { min-height: 0; } }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
@@ -741,10 +748,10 @@
       <form class="ex-form" id="exForm" novalidate>
         <div class="full ex-namef"><span class="ex-lb" id="fNameLb">시험 이름</span><div class="u-dd n-dd" id="nDd"></div><input id="fName" type="text" maxlength="30" placeholder="시험 이름을 적어 주세요" aria-labelledby="fNameLb" hidden></div>
         <label>시험 날짜<input id="fDate" type="date"></label>
-        <label><span class="ex-lbr">범위 <button type="button" class="ex-subt" id="fSubT" aria-pressed="false">과목별로 나눠 적기</button></span><span class="ex-range"><input id="fTotal" type="text" inputmode="numeric" placeholder="280"><select id="fUnit" aria-label="범위 단위" hidden><option>쪽</option><option>단원</option><option>강</option><option>문제</option><option>회</option></select></span></label>
+        <label><span class="ex-lbr">범위 <button type="button" class="ex-subt" id="fSubT" aria-pressed="false">과목별로 나눠 적기</button></span><span class="ex-range"><input id="fTotal" type="text" inputmode="numeric" placeholder="32-120 또는 280"><select id="fUnit" aria-label="범위 단위" hidden><option>쪽</option><option>단원</option><option>강</option><option>문제</option><option>회</option></select></span></label>
         <div class="full ex-subs" id="fSubs" hidden>
+          <div class="ex-chips" id="fSubChips"></div>
           <div class="ex-subs-list" id="fSubList"></div>
-          <button type="button" class="ex-subs-add" id="fSubAdd">+ 과목 추가</button>
         </div>
         <div class="ex-form-btns">
           <span class="err" id="fErr" role="alert"></span>
@@ -760,7 +767,7 @@
 
   <!-- 시험 계획 (이 브라우저에 저장) -->
   <script src="./js/api.js?v=20261202"></script>
-  <script src="./js/exams.js?v=20261203d"></script>
+  <script src="./js/exams.js?v=20261203e"></script>
   <script src="./js/datepick.js?v=20261202"></script>
   <script>
     (function () {
@@ -862,7 +869,7 @@
             '<button type="button" class="bd-stamp" id="bdFirst">+ 첫 시험 추가하기</button></section>';
           return;
         }
-        grid.classList.toggle('fit', u.length <= 2); grid.classList.toggle('n1', u.length === 1); grid.classList.toggle('n2', u.length === 2);
+        grid.classList.toggle('fit', u.length <= 2); grid.classList.toggle('n1', u.length === 1); grid.classList.toggle('n2', u.length === 2); grid.classList.toggle('pair', u.length > 2 && u.length % 2 === 0);
         grid.innerHTML = u.map(board).join('');
         fitGrid();
       }
@@ -962,7 +969,8 @@
           var p = E.schedule(rx)[0], lg = rx.log[ymd(today())], dd0 = lg ? lg.a : 0, at = p.from - 1 + dd0;
           var bad = function (m) { er.textContent = m; rf.classList.remove('shake'); void rf.offsetWidth; rf.classList.add('shake'); ri.focus(); };
           if (!rv) return bad('어디까지 했는지 숫자로 적어 주세요');
-          if (rv > rx.total) return bad('전체 범위는 ' + fmt(rx.total) + rx.unit + '까지예요');
+          var endP = (rx.start || 1) + rx.total - 1;
+          if (rv > endP) return bad('전체 범위는 ' + fmt(endP) + rx.unit + '까지예요');
           if (rv <= at) return bad(rv < p.from ? '오늘은 ' + fmt(p.from) + rx.unit + '부터 시작이에요' : '이미 ' + fmt(at) + rx.unit + '까지 적었어요');
           addStudy(rx, rv - at);
           if (rv < p.to) {
@@ -1034,11 +1042,25 @@
       var nDd = $('nDd');
       nDd.innerHTML = '<button type="button" class="u-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="fNameLb"><b class="ph">시험 고르기</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
         '<ul class="u-dd-list" role="listbox" aria-labelledby="fNameLb">' + NAMES.concat([OWN]).map(function (n) { return '<li role="option" tabindex="-1" data-n="' + n + '"' + (n === OWN ? ' class="own"' : '') + ' aria-selected="false">' + (n === OWN ? '✎ ' : '') + n + CHK + '</li>'; }).join('') + '</ul>';
-      /* 과목별 범위 (중간·기말고사처럼 과목이 여러 개) */
-      var subOn = false, subTouched = false;
+      /* 과목별 범위: 과목 버튼을 누르면 그 과목 칸이 생겨요 */
+      var subOn = false, SUBJ = ['국어', '수학', '영어', '사회', '과학', '한국사'];
+      function rng(v) {
+        var n = String(v || '').match(/\d[\d,]*/g) || [];
+        n = n.map(function (x) { return num(x); });
+        if (n.length >= 2) return { s: Math.min(n[0], n[1]), t: Math.max(n[0], n[1]) };
+        if (n.length === 1 && n[0] > 0) return { s: 1, t: n[0] };
+        return null;
+      }
+      function drawChips() {
+        var have = {};
+        $('fSubList').querySelectorAll('.sn').forEach(function (x) { have[x.value.trim()] = 1; });
+        $('fSubChips').innerHTML = SUBJ.map(function (n) {
+          return '<button type="button" class="ex-chip' + (have[n] ? ' on' : '') + '" data-subj="' + n + '">' + (have[n] ? '✓ ' : '+ ') + n + '</button>';
+        }).join('') + '<button type="button" class="ex-chip own" data-subj="">+ 직접</button>';
+      }
       function subRow(n) {
         var d = document.createElement('div'); d.className = 'ex-srow';
-        d.innerHTML = '<input class="sn" type="text" maxlength="12" placeholder="과목" aria-label="과목 이름"><input class="sf" type="text" inputmode="numeric" placeholder="시작" aria-label="시작"><i>~</i><input class="st" type="text" inputmode="numeric" placeholder="끝" aria-label="끝"><button type="button" class="sx" aria-label="이 과목 빼기">×</button>';
+        d.innerHTML = '<input class="sn" type="text" maxlength="12" placeholder="과목" aria-label="과목 이름"><input class="sr" type="text" inputmode="numeric" placeholder="32-120" aria-label="범위"><button type="button" class="sx" aria-label="이 과목 빼기">×</button>';
         d.querySelector('.sn').value = n || '';
         $('fSubList').appendChild(d);
         return d;
@@ -1048,15 +1070,28 @@
         $('fSubT').setAttribute('aria-pressed', on ? 'true' : 'false');
         $('fSubT').textContent = on ? '하나로 적기' : '과목별로 나눠 적기';
         $('fSubs').hidden = !on; $('fTotal').hidden = on;
-        if (on && !$('fSubList').children.length) { subRow('국어'); subRow('수학'); subRow('영어'); }
+        if (on) drawChips();
       }
-      $('fSubT').addEventListener('click', function () { subTouched = true; setSubs(!subOn); if (subOn) $('fSubList').querySelector('.sf').focus(); });
-      $('fSubAdd').addEventListener('click', function () { subRow('').querySelector('.sn').focus(); });
-      $('fSubList').addEventListener('click', function (e) { var x = e.target.closest('.sx'); if (x) { x.parentNode.remove(); if (!$('fSubList').children.length) setSubs(false); } });
-      $('fSubList').addEventListener('input', function (e) { if (e.target.matches('.sf, .st')) { var v = num(e.target.value); e.target.value = v ? fmt(v) : ''; } });
+      $('fSubT').addEventListener('click', function () { setSubs(!subOn); if (subOn) $('fSubChips').querySelector('button').focus(); });
+      $('fSubChips').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-subj]'); if (!b) return;
+        var n = b.dataset.subj;
+        if (n) {
+          var ex0 = Array.prototype.find.call($('fSubList').querySelectorAll('.sn'), function (x) { return x.value.trim() === n; });
+          if (ex0) { ex0.parentNode.remove(); drawChips(); return; }
+          var r = subRow(n); drawChips(); r.querySelector('.sr').focus();
+        } else { subRow('').querySelector('.sn').focus(); }
+      });
+      $('fSubList').addEventListener('click', function (e) { var x = e.target.closest('.sx'); if (x) { x.parentNode.remove(); drawChips(); } });
+      $('fSubList').addEventListener('input', function (e) { if (e.target.matches('.sn')) drawChips(); });
+      $('fSubList').addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || !e.target.matches('.sr')) return;
+        e.preventDefault();
+        var rows = $('fSubList').querySelectorAll('.sr'), k = Array.prototype.indexOf.call(rows, e.target);
+        if (rows[k + 1]) rows[k + 1].focus(); else addForm.querySelector('.ex-save').focus();
+      });
 
       function setName(v) {
-        if (!subTouched) setSubs(/중간고사|기말고사/.test(v || ''));
         var own = v === OWN, b = nDd.querySelector('b');
         b.textContent = v || '시험 고르기'; b.classList.toggle('ph', !v);
         nDd.querySelectorAll('li').forEach(function (li) { li.setAttribute('aria-selected', li.dataset.n === v ? 'true' : 'false'); });
@@ -1084,15 +1119,14 @@
       });
       document.addEventListener('click', function (e) { if (!nDd.contains(e.target)) nClose(); });
       setName('');
-      $('fName').addEventListener('input', function () { if (!subTouched) setSubs(/중간고사|기말고사/.test(this.value)); });
 
       DP.attach($('fDate'), { future: true, dday: true, quick: [['1주 뒤', 7], ['2주 뒤', 14], ['3주 뒤', 21], ['한 달 뒤', 30]] });
       $('fCancel').addEventListener('click', function () { openForm(false); });
       $('fClose').addEventListener('click', function () { openForm(false); });
-      $('fTotal').addEventListener('input', function () { var v = num(this.value); this.value = v ? fmt(v) : ''; });
+      $('fTotal').addEventListener('input', function () { this.value = this.value.replace(/[^\d\-~ ,]/g, ''); });
       addForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        var name = $('fName').value.trim(), date = $('fDate').value, total = num($('fTotal').value), err = $('fErr');
+        var name = $('fName').value.trim(), date = $('fDate').value, one = rng($('fTotal').value), total = one ? one.t - one.s + 1 : 0, err = $('fErr');
         if (!name) { err.textContent = $('fName').hidden ? '시험을 골라 주세요' : '시험 이름을 적어 주세요'; return ($('fName').hidden ? nDd.querySelector('.u-dd-btn') : $('fName')).focus(); }
         if (!date) { err.textContent = '시험 날짜를 골라 주세요'; return $('fDate').focus(); }
         if (parse(date) < today()) { err.textContent = '오늘이나 그 뒤 날짜를 골라 주세요'; return $('fDate').focus(); }
@@ -1101,23 +1135,21 @@
           subs = [];
           var rows = $('fSubList').querySelectorAll('.ex-srow');
           for (var i = 0; i < rows.length; i++) {
-            var rn = rows[i].querySelector('.sn'), rf = rows[i].querySelector('.sf'), rt = rows[i].querySelector('.st');
-            var sn = rn.value.trim(), sf = num(rf.value), st = num(rt.value);
-            if (!sn && !sf && !st) continue;
+            var rn = rows[i].querySelector('.sn'), rr = rows[i].querySelector('.sr');
+            var sn = rn.value.trim(), r = rng(rr.value);
+            if (!sn && !rr.value.trim()) continue;
             if (!sn) { err.textContent = '과목 이름을 적어 주세요'; return rn.focus(); }
-            if (!sf) { err.textContent = sn + ' 시작 쪽을 적어 주세요'; return rf.focus(); }
-            if (!st) { err.textContent = sn + ' 끝 쪽을 적어 주세요'; return rt.focus(); }
-            if (st < sf) { err.textContent = sn + ' 끝이 시작보다 앞이에요'; return rt.focus(); }
-            subs.push({ n: sn, s: sf, total: st - sf + 1, done: 0 });
+            if (!r) { err.textContent = sn + ' 범위를 32-120처럼 적어 주세요'; return rr.focus(); }
+            subs.push({ n: sn, s: r.s, total: r.t - r.s + 1, done: 0 });
           }
-          if (!subs.length) { err.textContent = '과목과 범위를 적어 주세요'; return $('fSubList').querySelector('.sn').focus(); }
+          if (!subs.length) { err.textContent = '과목을 골라 범위를 적어 주세요'; return ($('fSubList').querySelector('.sr') || $('fSubChips').querySelector('button')).focus(); }
           total = subs.reduce(function (a, x) { return a + x.total; }, 0);
         }
-        if (!total) { err.textContent = '범위를 숫자로 적어 주세요'; return $('fTotal').focus(); }
+        if (!total) { err.textContent = '범위를 32-120처럼 적어 주세요'; return $('fTotal').focus(); }
         var ex = { id: 'e' + Date.now(), name: name, date: date, total: total, unit: $('fUnit').value, done: 0, log: {} };
-        if (subs) ex.subs = subs;
+        if (subs) ex.subs = subs; else if (one && one.s > 1) ex.start = one.s;
         exams.push(ex); focus = ex.id; save();
-        addForm.reset(); setUnit('쪽'); $('fSubList').innerHTML = ''; subTouched = false; setName('');
+        addForm.reset(); setUnit('쪽'); $('fSubList').innerHTML = ''; setSubs(false); setName('');
         openForm(false); render();
         var card = $('bd-' + ex.id); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });

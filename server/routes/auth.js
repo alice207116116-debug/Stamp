@@ -144,16 +144,16 @@ r.post(
     if (!useToken(req.body?.phone_token, phone, 'find-id')) {
       return res.status(400).json({ error: '휴대폰 인증을 다시 해 주세요', code: 'phone_unverified' });
     }
-    const emails = [];
+    const accounts = [];
     for (let page = 1; page <= 50; page++) {
       const { data, error } = await supabase().auth.admin.listUsers({ page, perPage: 1000 });
       if (error) return res.status(503).json({ error: '지금은 아이디를 찾을 수 없어요. 잠시 뒤 다시 시도해 주세요' });
       for (const u of data.users) {
-        if (u.email && onlyDigits(u.user_metadata?.phone) === phone) emails.push(maskEmail(u.email));
+        if (u.email && onlyDigits(u.user_metadata?.phone) === phone) accounts.push({ email: maskEmail(u.email), joined: u.created_at });
       }
       if (data.users.length < 1000) break;
     }
-    res.json({ emails });
+    res.json({ accounts, emails: accounts.map((a) => a.email) });
   })
 );
 
