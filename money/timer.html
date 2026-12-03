@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
-  <title>공부 타이머 | 도장깨기</title>
+  <title>타이머 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
     :root {
@@ -728,7 +728,7 @@
 
     <div class="page-head rise">
       <div>
-        <h1>공부 타이머</h1>
+        <h1>타이머</h1>
         <p>집중이 끝나면 공부 시간이 자동으로 기록돼요</p>
       </div>
     </div>
@@ -889,7 +889,7 @@
         $('tmPlayIc').innerHTML = st.running ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M8 5v14l11-7z"/>';
         var dots = ''; for (var i = 0; i < 4; i++) dots += '<i class="' + (i < st.count % 4 ? 'on' : '') + '"></i>';
         $('tmDots').innerHTML = dots;
-        document.title = st.running ? mmss(left) + ' · ' + LABEL[st.mode] + ' | 도장깨기' : '공부 타이머 | 도장깨기';
+        document.title = st.running ? mmss(left) + ' · ' + LABEL[st.mode] + ' | 도장깨기' : '타이머 | 도장깨기';
       }
 
       /* 오늘 · 이번 주 · 기록 */

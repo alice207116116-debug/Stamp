@@ -633,6 +633,7 @@
     .rc-mon button:disabled { opacity: .35; cursor: default; }
     .rc-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     .rc-facts > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 16px; border-radius: 16px; background: #fff; border: 1px solid #efefef; }
+    .rc-facts > div:first-child { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: space-between; }
     .rc-facts small { font-size: 12.5px; font-weight: 600; color: #aaa; }
     .rc-facts b { overflow: hidden; font-size: 20px; font-weight: 800; letter-spacing: -.5px; color: #141414; white-space: nowrap; text-overflow: ellipsis; }
     .rc-facts b em { margin-left: 2px; font-size: 13px; font-style: normal; font-weight: 700; color: #aaa; letter-spacing: 0; }
@@ -648,7 +649,7 @@
     .rc-cal .l4, .rc-key .l4 { background: #f24631; }
     .rc-cal .l3 b, .rc-cal .l3 small, .rc-cal .l4 b, .rc-cal .l4 small { color: #fff; }
     .rc-cal .c.today { box-shadow: inset 0 0 0 1.5px rgba(36, 33, 29, .45); }
-    .rc-cal .c.sel:not(.today) { outline: 3px solid #24211d; outline-offset: 2px; }
+    .rc-cal .c.sel { outline: 3px solid #24211d; outline-offset: 2px; }
     .rc-cal .c:not(.out):hover { filter: brightness(.96); }
     .rc-key { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 12px; font-size: 12px; color: #aaa; }
     .rc-key i { width: 14px; height: 14px; border-radius: 4px; }
@@ -659,11 +660,29 @@
     .rc-list li + li { border-top: 1px dashed #eee; }
     .rc-list time { width: 44px; color: #aaa; font-variant-numeric: tabular-nums; }
     .rc-list b { margin-left: auto; color: #333; }
+    .rc-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #efedea; }
+    .rc-tabs button { height: 34px; padding: 0 16px; border: 0; border-radius: 9px; background: none; font: 700 14px 'Pretendard', sans-serif; color: #888; cursor: pointer; }
+    .rc-tabs button[aria-selected="true"] { background: #fff; color: #141414; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    .rc-mon[hidden], .rc-wd[hidden] { display: none; }
+    /* 화면에 맞추기 */
+    .rc-grid { height: var(--fit-h, auto); }
+    .rc-grid > section { display: flex; flex-direction: column; min-height: 0; }
+    .rc-grid > div { display: flex; flex-direction: column; min-height: 0; }
+    .rc-grid > div > .rc-card { flex: 1; min-height: 0; overflow-y: auto; }
+    .rc-cal { flex: 1; min-height: 0; grid-auto-rows: minmax(46px, 1fr); }
+    .rc-cal .c { height: auto; }
+    .rc-cal.year { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .rc-cal.year .c { padding: 12px 14px; }
+    .rc-cal.year .c b { font-size: 14px; }
+    .rc-cal.year .c small { font-size: 16px; }
+    .rc-cal.week .c b { font-size: 14px; }
+    .rc-cal.week .c small { font-size: 16px; }
     .rc-empty { padding: 26px 0; font-size: 14px; color: #999; text-align: center; }
     @media (max-width: 1000px) { .rc-grid { grid-template-columns: 1fr; } }
     @media (max-width: 640px) {
       .rc-hero b { font-size: 32px; }
-      .rc-cal .c { height: 46px; padding: 5px 6px; } .rc-cal .c small { display: none; }
+      .rc-cal .c { padding: 5px 6px; } .rc-cal:not(.year):not(.week) .c small { display: none; }
+      .rc-grid { height: auto; } .rc-cal { grid-auto-rows: 52px; }
     }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
@@ -784,13 +803,16 @@
         <h1>공부 기록</h1>
         <div class="rc-hero" id="rcHero"></div>
       </div>
+      <div class="rc-tabs" id="rcTabs" role="tablist" aria-label="기간">
+        <button type="button" role="tab" data-p="7">7일</button><button type="button" role="tab" data-p="month" aria-selected="true">한 달</button><button type="button" role="tab" data-p="all">전체</button>
+      </div>
     </div>
     <div class="rc-grid rise">
       <section class="rc-card">
-        <div class="rc-h">공부 달력
-          <span class="rc-mon"><button type="button" id="rcPrev" aria-label="지난달">‹</button><b id="rcMonth"></b><button type="button" id="rcNext" aria-label="다음 달">›</button></span>
+        <div class="rc-h"><span id="rcTitle">공부 달력</span>
+          <span class="rc-mon" id="rcMon"><button type="button" id="rcPrev" aria-label="지난달">‹</button><b id="rcMonth"></b><button type="button" id="rcNext" aria-label="다음 달">›</button></span>
         </div>
-        <div class="rc-wd"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+        <div class="rc-wd" id="rcWd"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
         <div class="rc-cal" id="rcCal"></div>
         <div class="rc-key"><span>적게</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>많이</span></div>
       </section>
@@ -813,7 +835,8 @@
       function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
       function shortHm(m) { if (m < 60) return m + '분'; var h = Math.floor(m / 60), r = m % 60; return h + '시간' + (r ? ' ' + r + '분' : ''); }
       var t = E.today(), todayK = E.ymd(t);
-      var mon = new Date(t.getFullYear(), t.getMonth(), 1), sel = todayK;
+      var P = 'month', mon = new Date(t.getFullYear(), t.getMonth(), 1), sel = todayK;
+      function lvOf(v, mx) { return !v ? 0 : v / mx > .75 ? 4 : v / mx > .5 ? 3 : v / mx > .25 ? 2 : 1; }
 
       function draw() {
         var all = E.sessions(), byDay = {};
@@ -821,23 +844,20 @@
         var sumOf = function (k) { return byDay[k] ? byDay[k].reduce(function (a, x) { return a + (+x.mins || 0); }, 0) : 0; };
         var first = Object.keys(byDay).sort()[0];
 
-        /* 오늘 */
-        var todayM = sumOf(todayK);
-        $('rcHero').innerHTML = '<small>오늘 공부한 시간</small><b>' + shortHm(todayM) + '</b>' + (all.length ? '' : '<p>타이머로 집중하면 여기에 쌓여요</p>');
+        $('rcHero').innerHTML = '<small>오늘 공부한 시간</small><b>' + shortHm(sumOf(todayK)) + '</b>' + (all.length ? '' : '<p>타이머로 집중하면 여기에 쌓여요</p>');
 
-        /* 이번 달 */
-        var y = mon.getFullYear(), mo = mon.getMonth(), last = new Date(y, mo + 1, 0);
-        var isNow = y === t.getFullYear() && mo === t.getMonth();
-        var end = isNow ? t : last, nDays = end.getDate();
-        $('rcMonth').textContent = y + '년 ' + (mo + 1) + '월';
-        $('rcNext').disabled = isNow;
-        $('rcPrev').disabled = !first || first >= E.ymd(mon);
+        /* 기간 */
+        var y = mon.getFullYear(), mo = mon.getMonth(), last = new Date(y, mo + 1, 0), from, to;
+        if (P === '7') { from = E.addDays(t, -6); to = t; }
+        else if (P === 'month') { from = mon; to = (y === t.getFullYear() && mo === t.getMonth()) ? t : last; }
+        else { from = first ? new Date(first + 'T00:00:00') : t; to = t; }
+        var nDays = Math.round((to - from) / E.DAY) + 1;
 
         var tot = 0, days = 0, run = 0, longest = 0, wd = [0, 0, 0, 0, 0, 0, 0], hr = { '새벽': 0, '오전': 0, '오후': 0, '저녁': 0, '밤': 0 }, mx = 1;
-        for (var i = 1; i <= nDays; i++) {
-          var k = E.ymd(new Date(y, mo, i)), v = sumOf(k);
-          if (v) { days++; tot += v; run++; longest = Math.max(longest, run); mx = Math.max(mx, v); } else run = 0;
-          (byDay[k] || []).forEach(function (x) {
+        for (var d0 = from; d0 <= to; d0 = E.addDays(d0, 1)) {
+          var k0 = E.ymd(d0), v0 = sumOf(k0);
+          if (v0) { days++; tot += v0; run++; longest = Math.max(longest, run); mx = Math.max(mx, v0); } else run = 0;
+          (byDay[k0] || []).forEach(function (x) {
             var m = +x.mins || 0, h = parseInt((x.time || '12').split(':')[0], 10);
             wd[new Date(x.day + 'T00:00:00').getDay()] += m;
             hr[h < 6 ? '새벽' : h < 12 ? '오전' : h < 18 ? '오후' : h < 22 ? '저녁' : '밤'] += m;
@@ -845,20 +865,44 @@
         }
         var bestWd = wd.indexOf(Math.max.apply(null, wd)), hrK = Object.keys(hr).sort(function (a, b) { return hr[b] - hr[a]; })[0];
         $('rcFacts').innerHTML =
+          '<div><small>' + (P === 'all' ? '모두 합쳐' : '공부한 시간') + '</small><b>' + shortHm(tot) + '</b></div>' +
           '<div><small>공부한 날</small><b>' + days + '<em>/' + nDays + '일</em></b></div>' +
           '<div><small>하루 평균</small><b>' + (days ? shortHm(Math.round(tot / days)) : '-') + '</b></div>' +
           '<div><small>최장 연속</small><b>' + longest + '<em>일</em></b></div>' +
           '<div><small>가장 잘 되는 때</small><b>' + (tot ? E.WD[bestWd] + '요일 ' + hrK : '-') + '</b></div>';
 
-        /* 달력 */
-        var h2 = '', start = E.monday(mon), stop = E.addDays(E.monday(last), 6);
-        for (var d = start; d <= stop; d = E.addDays(d, 1)) {
-          var dk = E.ymd(d), dv = sumOf(dk), out = d.getMonth() !== mo || dk > todayK;
-          var lv = !dv ? 0 : dv / mx > .75 ? 4 : dv / mx > .5 ? 3 : dv / mx > .25 ? 2 : 1;
-          h2 += out ? '<span class="c out"><b>' + d.getDate() + '</b></span>'
-            : '<button type="button" class="c l' + lv + (dk === todayK ? ' today' : '') + (dk === sel ? ' sel' : '') + '" data-day="' + dk + '" aria-label="' + label(dk) + ' ' + (dv ? shortHm(dv) : '기록 없음') + '"><b>' + d.getDate() + '</b>' + (dv ? '<small>' + dv + '분</small>' : '') + '</button>';
+        /* 위 제목 · 달 넘기기 */
+        $('rcMon').hidden = P !== 'month';
+        $('rcWd').hidden = P === 'all';
+        $('rcTitle').textContent = P === '7' ? '최근 7일' : P === 'all' ? (first ? first.slice(0, 4) + '년 ' + (+first.slice(5, 7)) + '월부터' : '전체') : '공부 달력';
+        $('rcMonth').textContent = y + '년 ' + (mo + 1) + '월';
+        $('rcNext').disabled = y === t.getFullYear() && mo === t.getMonth();
+        $('rcPrev').disabled = !first || first >= E.ymd(mon);
+
+        var cal = $('rcCal'), h2 = '';
+        cal.className = 'rc-cal' + (P === '7' ? ' week' : P === 'all' ? ' year' : '');
+        if (P === 'all') {
+          /* 달마다 한 칸 (최근 12달) */
+          var ms = [], mmx = 1;
+          for (var i = 11; i >= 0; i--) {
+            var md = new Date(t.getFullYear(), t.getMonth() - i, 1), ml = new Date(md.getFullYear(), md.getMonth() + 1, 0), sm = 0;
+            for (var dd = md; dd <= ml; dd = E.addDays(dd, 1)) sm += sumOf(E.ymd(dd));
+            ms.push({ d: md, v: sm }); mmx = Math.max(mmx, sm);
+          }
+          ms.forEach(function (m) {
+            var lbl = (m.d.getMonth() === 0 || m === ms[0] ? m.d.getFullYear() + '년 ' : '') + (m.d.getMonth() + 1) + '월';
+            h2 += '<button type="button" class="c l' + lvOf(m.v, mmx) + (m.d.getFullYear() === t.getFullYear() && m.d.getMonth() === t.getMonth() ? ' today' : '') + '" data-mon="' + E.ymd(m.d) + '" aria-label="' + lbl + ' ' + (m.v ? shortHm(m.v) : '기록 없음') + '"><b>' + lbl + '</b>' + (m.v ? '<small>' + shortHm(m.v) + '</small>' : '') + '</button>';
+          });
+        } else {
+          var start = P === '7' ? E.monday(from) : E.monday(mon), stop = P === '7' ? E.addDays(E.monday(t), 6) : E.addDays(E.monday(last), 6);
+          var fK = E.ymd(from), tK = E.ymd(to);
+          for (var d = start; d <= stop; d = E.addDays(d, 1)) {
+            var dk = E.ymd(d), dv = sumOf(dk), out = dk < fK || dk > tK;
+            h2 += out ? '<span class="c out"><b>' + d.getDate() + '</b></span>'
+              : '<button type="button" class="c l' + lvOf(dv, mx) + (dk === todayK ? ' today' : '') + (dk === sel ? ' sel' : '') + '" data-day="' + dk + '" aria-label="' + label(dk) + ' ' + (dv ? shortHm(dv) : '기록 없음') + '"><b>' + (P === '7' ? (d.getMonth() + 1) + '/' + d.getDate() : d.getDate()) + '</b>' + (dv ? '<small>' + dv + '분' + '</small>' : '') + '</button>';
+          }
         }
-        $('rcCal').innerHTML = h2;
+        cal.innerHTML = h2;
 
         /* 고른 날 */
         var l = byDay[sel] || [];
@@ -866,17 +910,36 @@
           (l.length ? '<p class="rc-tot">' + shortHm(sumOf(sel)) + '</p><ul class="rc-list">' +
             l.slice().reverse().map(function (x) { return '<li><time>' + esc(x.time || '') + '</time><span>' + esc(x.name || '집중 공부') + '</span><b>' + (+x.mins || 0) + '분</b></li>'; }).join('') + '</ul>'
             : '<p class="rc-empty">이날은 기록이 없어요</p>');
+        fit();
       }
       function label(k) { var d = new Date(k + 'T00:00:00'); return (k === todayK ? '오늘 · ' : '') + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + E.WD[d.getDay()] + '요일'; }
+      function setP(p) {
+        P = p;
+        document.querySelectorAll('#rcTabs button').forEach(function (x) { x.setAttribute('aria-selected', x.dataset.p === p ? 'true' : 'false'); });
+        draw();
+      }
       function go(n) {
         mon = new Date(mon.getFullYear(), mon.getMonth() + n, 1);
         var isNow = mon.getFullYear() === t.getFullYear() && mon.getMonth() === t.getMonth();
         sel = isNow ? todayK : E.ymd(new Date(mon.getFullYear(), mon.getMonth() + 1, 0));
         draw();
       }
+      /* 화면 높이에 맞추기 */
+      function fit() {
+        var g = document.querySelector('.rc-grid');
+        if (window.innerWidth <= 1000) { g.style.removeProperty('--fit-h'); return; }
+        var top = g.getBoundingClientRect().top + window.scrollY, pad = parseFloat(getComputedStyle(g.parentNode).paddingBottom) || 0;
+        g.style.setProperty('--fit-h', Math.max(window.innerHeight - top - pad - 24, 420) + 'px');
+      }
+      window.addEventListener('resize', fit);
+      document.querySelectorAll('#rcTabs button').forEach(function (b) { b.addEventListener('click', function () { setP(b.dataset.p); }); });
       $('rcPrev').addEventListener('click', function () { go(-1); });
       $('rcNext').addEventListener('click', function () { go(1); });
-      $('rcCal').addEventListener('click', function (e) { var b = e.target.closest('[data-day]'); if (b) { sel = b.dataset.day; draw(); } });
+      $('rcCal').addEventListener('click', function (e) {
+        var m = e.target.closest('[data-mon]');
+        if (m) { mon = new Date(m.dataset.mon + 'T00:00:00'); go(0); setP('month'); return; }
+        var b = e.target.closest('[data-day]'); if (b) { sel = b.dataset.day; draw(); }
+      });
       draw();
     })();
   </script>
