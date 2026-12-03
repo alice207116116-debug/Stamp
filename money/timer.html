@@ -383,6 +383,11 @@
     .tm-modes button { height: 36px; padding: 0 16px; border: 0; border-radius: 99px; background: none; font-size: 14px; font-weight: 600; color: #777; }
     .tm-modes button.on { background: #fff; color: #141414; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
     .tm-dial { position: relative; width: 300px; height: 300px; margin-top: 22px; }
+    #tmAway { position: fixed; left: 50%; top: 24px; z-index: 300; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); padding: 8px 8px 8px 20px; border-radius: 999px; background: #24211d; color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.18); animation: tm-away-in .25s ease-out; }
+    #tmAway[hidden] { display: none; }
+    #tmAway button { flex-shrink: 0; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: #f24631; font: 700 14px 'Pretendard', sans-serif; color: #fff; cursor: pointer; }
+    @keyframes tm-away-in { from { opacity: 0; transform: translate(-50%, -10px); } }
+    @media (max-width: 600px) { #tmAway { gap: 10px; padding-left: 16px; font-size: 13.5px; } }
     .tm-dial > svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .tm-track { fill: none; stroke: #f1f1f1; stroke-width: 14; }
     .tm-ring { fill: none; stroke: var(--main-fill); stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset .3s linear, stroke .3s ease; }
@@ -913,7 +918,10 @@
       function drawStats() {
         var t = E.today(), k = E.ymd(t), today = E.minsOn(k), list = E.sessions().filter(function (s) { return s.day === k; });
         $('tmToday').textContent = E.hm(today);
-        $('tmTodaySub').textContent = list.length ? '집중 ' + list.length + '번 · 이번 주 ' + E.hm(weekMins()) : '시작을 누르면 공부 시간이 쌓여요';
+        /* 집중률: 공부한 시간 ÷ (공부한 시간 + 자리 비운 시간) */
+        var fm = 0, aw = 0; list.forEach(function (s) { fm += s.mins; aw += s.away || 0; });
+        var rate = fm ? Math.round(fm / (fm + aw) * 100) : 0;
+        $('tmTodaySub').textContent = list.length ? '집중 ' + list.length + '번 · 집중률 ' + rate + '% · 이번 주 ' + E.hm(weekMins()) : '시작을 누르면 공부 시간이 쌓여요';
         var mon = E.monday(t), max = 1, vals = [];
         for (var i = 0; i < 7; i++) { var v = E.minsOn(E.ymd(E.addDays(mon, i))); vals.push(v); if (v > max) max = v; }
         $('tmWeek').innerHTML = vals.map(function (v, i) {
@@ -938,7 +946,11 @@
       function loop() {
         clearInterval(timer);
         if (!st.running) return;
-        timer = setInterval(function () { if (leftNow() <= 0) finish(); else paint(); }, 250);
+        timer = setInterval(function () {
+          if (leftNow() <= 0) return finish();
+          paint();
+          if (Date.now() - (st.seenAt || 0) > 15000) { st.seenAt = Date.now(); keep(STKEY, st); }  /* 마지막으로 본 시각 */
+        }, 250);
       }
       function start() { st.running = true; st.endAt = Date.now() + st.left; keep(STKEY, st); loop(); paint(); }
       function pause() { st.left = Math.max(leftNow(), 0); st.running = false; keep(STKEY, st); loop(); paint(); }
@@ -960,7 +972,8 @@
         /* 시험 구분 없이 하루 합계로만 쌓아요 */
         var now = new Date(), target = null;
         E.addSession({ day: E.ymd(E.today()), time: ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2),
-                       exId: null, name: '집중 공부', mins: mins });
+                       exId: null, name: '집중 공부', mins: mins, away: Math.round((st.awayMs || 0) / 60000), leaves: st.leaves || 0 });
+        st.awayMs = 0; st.leaves = 0; keep(STKEY, st);
         drawStats();
         return target;
       }
@@ -1134,9 +1147,63 @@
       $('tmZen').addEventListener('click', function () { zen(!document.documentElement.classList.contains('tm-zen')); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.documentElement.classList.contains('tm-zen') ) zen(false); });
 
+      /* ---------- 딴짓 막기: 집중 중에 다른 탭·앱으로 가면 멈춰요 ---------- */
+      var AWAY_GRACE = 10000, AWAY_CAP = 10 * 60000;  /* 다른 창은 10초까지 봐줘요 · 한 번 비운 시간은 10분까지만 셈 */
+      var away = null, unloading = false;
+      function goAway() {
+        if (away || unloading || !st.running || st.mode !== 'focus') return;
+        away = { at: Date.now(), left: leftNow(), paused: false };
+        away.t = setTimeout(stopAway, document.hidden ? 0 : AWAY_GRACE);
+      }
+      function stopAway() {
+        if (!away || away.paused || !st.running) return;
+        away.paused = true;
+        st.running = false; st.left = Math.max(away.left, 0); st.leaves = (st.leaves || 0) + 1;
+        keep(STKEY, st); loop(); paint();
+      }
+      function comeBack() {
+        if (!away) return;
+        clearTimeout(away.t);
+        var a = away; away = null;
+        if (!a.paused) return;  /* 잠깐(10초 안) 다녀온 건 그냥 넘어가요 */
+        var gone = Date.now() - a.at;
+        st.awayMs = (st.awayMs || 0) + Math.min(gone, AWAY_CAP); keep(STKEY, st);
+        showAway(gone);
+      }
+      function showAway(gone) {
+        var box = $('tmAway');
+        if (!box) {
+          box = document.createElement('div'); box.id = 'tmAway'; box.setAttribute('role', 'status');
+          box.innerHTML = '<span></span><button type="button">이어서 하기</button>';
+          box.querySelector('button').addEventListener('click', function () { box.hidden = true; if (!st.running) start(); });
+          document.body.appendChild(box);
+        }
+        var s = Math.round(gone / 1000), m = Math.floor(s / 60);
+        box.querySelector('span').textContent = '딴 데 갔다 와서 멈췄어요 · ' + (m ? m + '분 ' : '') + (s % 60) + '초 빠졌어요';
+        box.hidden = false;
+        clearTimeout(showAway.t); showAway.t = setTimeout(function () { box.hidden = true; }, 8000);
+        drawStats();
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { if (away) { clearTimeout(away.t); stopAway(); } else { goAway(); } }
+        else if (document.hasFocus()) comeBack();
+      });
+      window.addEventListener('blur', goAway);
+      window.addEventListener('focus', comeBack);
+      document.addEventListener('pointerdown', comeBack);
+      $('tmPlay').addEventListener('click', function () { var b = $('tmAway'); if (b) b.hidden = true; });
+
+      /* 도장깨기 안의 다른 페이지로 갈 때는 그대로 이어서, 창을 닫고 오래 비웠으면 멈춰요 */
+      var lastSeen = st.seenAt || 0;
       drawExams(); drawStats(); paint();
+      if (st.running && st.mode === 'focus' && lastSeen && Date.now() - lastSeen > 60000) {
+        var gone0 = Date.now() - lastSeen;
+        st.left = Math.max(st.endAt - lastSeen, 0); st.running = false;
+        st.leaves = (st.leaves || 0) + 1; st.awayMs = (st.awayMs || 0) + Math.min(gone0, AWAY_CAP);
+        keep(STKEY, st); paint(); showAway(gone0);
+      }
       if (st.running) { if (leftNow() <= 0) finish(); else loop(); }
-      window.addEventListener('beforeunload', function () { keep(STKEY, st); });
+      window.addEventListener('beforeunload', function () { unloading = true; st.seenAt = Date.now(); keep(STKEY, st); });
     })();
   </script>
 

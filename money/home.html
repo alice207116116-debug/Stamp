@@ -837,21 +837,11 @@
           act = '<div class="bd-done">' + stampSvg(-8) + '<span>오늘 도장 받았어요</span>' + (ex.undo && ex.undo.k === tk ? '<button type="button" class="bd-undo" data-undo="' + ex.id + '">되돌리기</button>' : '') + '</div>';
         } else if (g > 0 && fr) {
           act = '<button type="button" class="bd-stamp" data-stamp="' + ex.id + '">' + stampSvg(0) + '오늘 공부 끝, 도장 찍기</button>';
-        } else if (g > 0 && p0 && p0.parts) {
-          /* 과목마다 어디까지 했는지 적기 · 다 채우면 도장 */
-          var tdA = E.subToday(ex), gA = E.subGoals(ex);
-          act = '<form class="bd-reach multi" data-reach="' + ex.id + '" novalidate>' + p0.parts.map(function (q) {
-            var at = q.from - 1 + tdA[q.i];
-            if (tdA[q.i] >= gA[q.i]) return '<div class="srow ok"><b>' + esc(q.n) + '</b><span class="okt">' + fmt(q.to) + ex.unit + '까지 다 했어요</span></div>';
-            return '<div class="srow"><b>' + esc(q.n) + '</b><label class="in"><input type="text" inputmode="numeric" data-si="' + q.i + '" placeholder="' + fmt(q.to) + '까지 하면 끝' + (tdA[q.i] ? ' · 지금 ' + fmt(at) : '') + '" aria-label="' + esc(q.n) + ' 어디까지 했는지"><span>' + ex.unit + '까지</span></label></div>';
-          }).join('') + '<button type="submit">' + stampSvg(0) + '적고 도장 받기</button><p class="err" aria-live="polite"></p></form>';
         } else if (g > 0) {
-          /* 어디까지 했는지 적어야 도장 (오늘 범위 끝까지 가면 찍혀요) */
-          var upto = p0.from - 1 + did;
-          act = '<form class="bd-reach" data-reach="' + ex.id + '" novalidate>' +
-                '<p class="hint">오늘 <b>' + fmt(p0.to) + ex.unit + '</b>까지 하면 도장' + (did ? ' · 지금 ' + fmt(upto) + ex.unit + '까지' : '') + '</p>' +
-                '<div class="row"><label class="in"><input type="text" inputmode="numeric" placeholder="어디까지 했어요?" aria-label="' + esc(ex.name) + ' 오늘 어디까지 했는지"><span>' + ex.unit + '까지</span></label>' +
-                '<button type="submit">' + stampSvg(0) + '도장 찍기</button></div><p class="err" aria-live="polite"></p></form>';
+          /* 쉬운 버전: 누르면 오늘 분량 끝 → 도장 (조금만 했으면 양만 적기) */
+          act = '<button type="button" class="bd-stamp" data-stamp="' + ex.id + '">' + stampSvg(0) + '오늘 분량 끝, 도장 찍기</button>' + (ex.subs ? '' :
+                '<details class="bd-more"><summary>조금만 했어요</summary>' +
+                '<form class="bd-part" data-part="' + ex.id + '" novalidate><input type="text" inputmode="numeric" placeholder="몇 ' + ex.unit + ' 했어요?" aria-label="' + esc(ex.name) + ' 오늘 공부한 양"><button type="submit">적기</button></form></details>');
         }
         return '<section class="bd-card up' + (doneToday ? ' is-done' : '') + (L <= 7 ? ' is-soon' : '') + '" id="bd-' + ex.id + '">' +
           '<div class="bd-head"><h2>' + esc(ex.name) + '</h2><span class="bd-dd">' + dd(L) + '</span>' +
@@ -921,6 +911,13 @@
         var b;
         if ((b = e.target.closest('[data-stamp]'))) {
           var ex = byId(b.dataset.stamp); if (!ex) return;
+          if (ex.subs) {
+            /* 과목마다 오늘 남은 분량을 한 번에 채워요 */
+            var tdS2 = E.subToday(ex), gS2 = E.subGoals(ex), list2 = [];
+            gS2.forEach(function (gv, i) { if (gv > tdS2[i]) list2.push([i, gv - tdS2[i]]); });
+            if (list2.length) addStudy(ex, list2);
+            return;
+          }
           var r = ex.log[ymd(today())], rest = goal(ex) - (r ? r.a : 0);
           if (rest > 0) addStudy(ex, rest);
         } else if ((b = e.target.closest('[data-undo]'))) {
