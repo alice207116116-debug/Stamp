@@ -666,6 +666,14 @@
     .sc-row b { font-size: 18px; font-weight: 800; color: #141414; text-align: right; font-variant-numeric: tabular-nums; }
     .sc-row .g { font-size: 14px; color: #999; text-align: right; font-variant-numeric: tabular-nums; }
     .sc-row > span:last-child { text-align: right; }
+    /* 등급 (적은 과목이 하나라도 있을 때만 칸이 생겨요) */
+    .sc-rows-h .rkh, .sc-row .rk { display: none; }
+    .has-rk .sc-rows-h, .has-rk .sc-row { grid-template-columns: 90px minmax(0, 1fr) 56px 96px 56px 64px; }
+    .has-rk .sc-rows-h .rkh, .has-rk .sc-row .rk { display: block; text-align: center; }
+    .has-rk .sc-row .bar { margin-right: 24px; }
+    .sc-row .rk i { display: inline-block; padding: 3px 7px; border-radius: 8px; background: #fff1ee; color: #c22f1e; font: 800 12.5px 'Pretendard', sans-serif; font-style: normal; white-space: nowrap; }
+    .sc-row .rk i.top { background: #e8f5ee; color: #2f8a5b; }
+    .sc-row .rk i.no { background: none; color: #c4c4c4; font-weight: 600; }
     .sc-foot { display: flex; align-items: center; gap: 14px; padding: 14px 4px 0; border-top: 1px solid #f2f0ed; font-size: 13px; color: #aaa; }
     .sc-foot span { margin-right: auto; }
     .sc-foot button { border: 0; background: none; padding: 0; font: 600 13px 'Pretendard', sans-serif; color: #888; cursor: pointer; }
@@ -738,10 +746,12 @@
     .sc-chips button:hover { border-color: #f24631; color: #c22f1e; }
     .sc-chips button.on { border-color: #f24631; background: #fff1ee; color: #c22f1e; font-weight: 700; }
     .sc-subs { margin-top: 18px; }
-    .sc-subs-h, .sc-f-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 36px; gap: 8px; align-items: center; }
+    .sc-subs-h, .sc-f-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr) 36px; gap: 8px; align-items: center; }
     .sc-subs-h { padding: 0 2px 6px; font-size: 12.5px; font-weight: 700; color: #aaa; }
     .sc-f-row + .sc-f-row { margin-top: 6px; }
-    .sc-f-row .s, .sc-f-row .g { text-align: right; }
+    .sc-f-row .s, .sc-f-row .g, .sc-f-row .r { text-align: right; }
+    .sc-f-row .r.auto { background: #fff7f5; color: #c22f1e; }
+    .sc-rk-tip { margin: 8px 2px 0; font-size: 12px; color: #aaa; }
     .sc-f-row .rm { width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; font-size: 18px; color: #c4c4c4; cursor: pointer; }
     .sc-f-row .rm:hover { background: #f5f5f5; color: #777; }
     .sc-more { margin-top: 8px; height: 38px; padding: 0 14px; border: 1px dashed #ddd8d1; border-radius: 12px; background: #fff; font: 700 13.5px 'Pretendard', sans-serif; color: #777; cursor: pointer; }
@@ -754,7 +764,9 @@
     @media (max-width: 760px) {
       .sc-kpi { grid-template-columns: 1fr; }
       .sc-rows-h, .sc-row { grid-template-columns: 64px minmax(0, 1fr) 40px 56px; gap: 10px; }
-      .sc-rows-h span:nth-child(4), .sc-row .g { display: none; }
+      .sc-rows-h .gh, .sc-row .g { display: none; }
+      .has-rk .sc-rows-h, .has-rk .sc-row { grid-template-columns: 56px minmax(0, 1fr) 34px 56px 52px; gap: 8px; }
+      .has-rk .sc-row .bar { margin-right: 0; }
       .sc-f-top { grid-template-columns: 1fr; }
       .sc-page .page-head { align-items: flex-start; flex-direction: column; }
     }
@@ -878,11 +890,12 @@
         </div>
         <div class="sc-chips" id="sChips" hidden></div>
         <div class="sc-subs">
-          <div class="sc-subs-h"><span>과목</span><span>내 점수</span><span>목표</span><span></span></div>
+          <div class="sc-subs-h"><span>과목</span><span>내 점수</span><span>목표</span><span>등급</span><span></span></div>
           <div id="sRows"></div>
           <button type="button" class="sc-more" id="sAddRow">+ 과목 추가</button>
           <div class="sc-sugg" id="sSugg" hidden><small>다른 과목도 눌러서 넣어요</small></div>
           <datalist id="sSubList"></datalist>
+          <p class="sc-rk-tip">등급은 적고 싶을 때만 적어요. 수능·모의고사 영어와 한국사는 점수로 알아서 채워 드려요.</p>
         </div>
         <div class="sc-f-btns">
           <span class="err" id="sErr" role="alert"></span>
@@ -893,9 +906,9 @@
     </section>
     </div>
 
-    <section class="panel rise sc-card">
+    <section class="panel rise sc-card" id="scBoard">
       <div class="panel-head"><h2>과목별 점수</h2><div class="sc-tabs" id="scTabs" role="tablist" aria-label="시험 고르기"></div></div>
-      <div class="sc-rows-h"><span>과목</span><span>점수 <small>세로줄 = 목표</small></span><span>점수</span><span>목표</span><span>지난번</span></div>
+      <div class="sc-rows-h"><span>과목</span><span>점수 <small>세로줄 = 목표</small></span><span>점수</span><span class="rkh">등급</span><span class="gh">목표</span><span>지난번</span></div>
       <div id="scRows"></div>
       <div class="sc-foot" id="scFoot"></div>
     </section>
@@ -967,11 +980,12 @@
         /* 시험 고르기 */
         $('scTabs').innerHTML = s.slice(-4).map(function (t) { return '<button type="button" role="tab" data-t="' + t.id + '" aria-selected="' + (t.id === cur.id) + '">' + esc(t.name) + '</button>'; }).join('');
         /* 과목별 줄 */
+        $('scBoard').classList.toggle('has-rk', cur.items.some(function (x) { return x.r; }));
         $('scRows').innerHTML = cur.items.map(function (x) {
           var p = subIn(prev, x.sub), ok = !x.g || x.s >= x.g;
           return '<div class="sc-row' + (ok ? '' : ' miss') + '"><span class="nm">' + esc(x.sub) + '</span>' +
             '<span class="bar"><i style="width:' + Math.min(x.s, 100) + '%"></i>' + (x.g ? '<em style="left:' + Math.min(x.g, 100) + '%" title="목표 ' + x.g + '점" data-g="목표 ' + x.g + '"></em>' : '') + '</span>' +
-            '<b>' + x.s + '</b><span class="g">' + (x.g || '–') + '</span>' + (p ? delta(x.s - p.s) : '<span class="dn">–</span>') + '</div>';
+            '<b>' + x.s + '</b><span class="rk">' + (x.r ? '<i' + (x.r <= 2 ? ' class="top"' : '') + '>' + x.r + '등급</i>' : '<i class="no">–</i>') + '</span><span class="g">' + (x.g || '–') + '</span>' + (p ? delta(x.s - p.s) : '<span class="dn">–</span>') + '</div>';
         }).join('');
         $('scFoot').innerHTML = '<span>' + cur.date.replace(/-/g, '.') + ' · ' + cur.items.length + '과목</span><button type="button" data-edit="' + cur.id + '">고치기</button><button type="button" class="del" data-del="' + cur.id + '">지우기</button>';
         /* 그래프 */
@@ -1024,9 +1038,14 @@
         });
         $('scChart').innerHTML = h + '</svg>';
         var xs = $('scChart').querySelectorAll('text.ax[text-anchor="middle"]');
+        /* 칸이 좁으면(휴대폰) 이름을 줄이고, 그래도 겹치면 몇 개 건너뛰어 써요 */
+        var gap = pts.length > 1 ? (W - L - Rr) / (pts.length - 1) : W, short = gap < 56;
+        var step = Math.max(1, Math.ceil((short ? 36 : 56) / gap)), n = pts.length - 1;
         pts.forEach(function (p, i) {
           if (!xs[i]) return;
+          if (i !== n && (i % step || n - i < step)) return;
           var w = p.t.name.split(' '), a = w.length > 2 ? w.slice(0, -1).join(' ') : w[0], b = w.length > 2 ? w[w.length - 1] : w.slice(1).join(' ');
+          if (short) { a = a.replace(/학기/g, ''); b = b.replace(/고사$/, ''); }
           var t1 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t1.setAttribute('x', xs[i].getAttribute('x')); t1.textContent = a;
           var t2 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t2.setAttribute('x', xs[i].getAttribute('x')); t2.setAttribute('dy', '14'); t2.textContent = b;
           xs[i].appendChild(t1); if (b) xs[i].appendChild(t2);
@@ -1088,12 +1107,28 @@
       var GR = uType === 'high' ? ['고1', '고2', '고3'] : uType === 'mid' ? ['중1', '중2', '중3'] : [];
       if (GR.length) GR.forEach(function (g) { TERMS.forEach(function (t) { EXAMS.push(g + ' ' + t); }); }); else EXAMS = TERMS.slice();
       EXAMS = EXAMS.concat(['모의고사', '수능', '수행평가', '단원평가', '쪽지 시험']);
-      var namePk = picker($('sName'), EXAMS, '시험 고르기');
-      function subPickers() { $('sRows').querySelectorAll('.sub').forEach(function (i) { if (!i.picker) picker(i, BASE.concat(MORE), '과목 고르기', syncSugg); }); }
+      var namePk = picker($('sName'), EXAMS, '시험 고르기', function () { autoAll(); });
+      /* 수능·모의고사 영어(100점)와 한국사(50점)는 점수만으로 등급이 정해져요 */
+      function autoRank(name, sub, s) {
+        if (s === '' || s == null || !/수능|모의|학력평가/.test(name || '')) return 0;
+        s = +s;
+        if (/^영어/.test(sub)) return Math.min(9, Math.max(1, 10 - Math.floor(s / 10)));
+        if (/^한국사/.test(sub)) return Math.min(9, Math.max(1, 9 - Math.floor(s / 5)));
+        return 0;
+      }
+      function autoRow(row) {
+        var ri = row.querySelector('.r'); if (!ri || ri.dataset.man === '1') return;
+        var k = autoRank($('sName').value, row.querySelector('.sub').value.trim(), row.querySelector('.s').value);
+        ri.value = k || ''; ri.classList.toggle('auto', !!k); ri.title = k ? '점수로 알아서 채웠어요' : '';
+      }
+      function autoAll() { $('sRows').querySelectorAll('.sc-f-row').forEach(autoRow); }
+      $('sName').addEventListener('input', autoAll);
+      function subPickers() { $('sRows').querySelectorAll('.sub').forEach(function (i) { if (!i.picker) picker(i, BASE.concat(MORE), '과목 고르기', function () { syncSugg(); autoRow(i.closest('.sc-f-row')); }); }); }
       function rowHtml(x) {
         return '<div class="sc-f-row"><span class="pk-cell"><input type="text" class="sub" maxlength="12" placeholder="과목 이름" value="' + esc(x.sub || '') + '" aria-label="과목"></span>' +
           '<input type="text" class="s" inputmode="numeric" maxlength="3" placeholder="점수" value="' + (x.s != null ? x.s : '') + '" aria-label="점수">' +
           '<input type="text" class="g" inputmode="numeric" maxlength="3" placeholder="목표" value="' + (x.g || '') + '" aria-label="목표 점수">' +
+          '<input type="text" class="r" inputmode="numeric" maxlength="1" placeholder="등급" value="' + (x.r || '') + '" aria-label="등급 (1~9)"' + (x.r ? ' data-man="1"' : '') + '>' +
           '<button type="button" class="rm" aria-label="이 과목 빼기">×</button></div>';
       }
       function openForm(t) {
@@ -1103,7 +1138,7 @@
         namePk.set(t ? t.name : '');
         $('sDate').value = t ? t.date : ymd(new Date()); $('sDate').dispatchEvent(new Event('change'));
         var items = t ? t.items : (last ? last.items.map(function (x) { return { sub: x.sub, g: x.g }; }) : BASE.map(function (b) { return { sub: b }; }));
-        $('sRows').innerHTML = items.map(rowHtml).join(''); subPickers(); syncSugg();
+        $('sRows').innerHTML = items.map(rowHtml).join(''); subPickers(); syncSugg(); autoAll();
         $('sErr').textContent = '';
         $('scModal').hidden = false; document.documentElement.classList.add('sc-lock'); $('scModal').scrollTop = 0;
         setTimeout(function () { (t ? $('sRows').querySelector('.s') : namePk.btn).focus(); }, 250);
@@ -1137,19 +1172,25 @@
         $('sSugg').querySelectorAll('button').forEach(function (b) { b.hidden = have.indexOf(b.dataset.sub) >= 0; });
       }
       $('sRows').addEventListener('input', function (e) { if (e.target.classList.contains('sub')) syncSugg(); });
-      $('sRows').addEventListener('input', function (e) { if (!e.target.classList.contains('sub')) e.target.value = e.target.value.replace(/[^0-9]/g, ''); $('sErr').textContent = ''; });
+      $('sRows').addEventListener('input', function (e) {
+        var t = e.target, row = t.closest('.sc-f-row');
+        if (!t.classList.contains('sub')) t.value = t.value.replace(/[^0-9]/g, '');
+        if (t.classList.contains('r')) { t.value = t.value.replace(/[^1-9]/g, ''); if (t.value) { t.dataset.man = '1'; t.classList.remove('auto'); } else delete t.dataset.man; }
+        if (row) autoRow(row);
+        $('sErr').textContent = '';
+      });
       $('scF').addEventListener('submit', function (e) {
         e.preventDefault();
         var name = $('sName').value.trim(), date = $('sDate').value, items = [], bad = '';
         if (!name) { $('sErr').textContent = $('sName').hidden ? '시험을 골라 주세요' : '시험 이름을 적어 주세요'; return ($('sName').hidden ? namePk.btn : $('sName')).focus(); }
         if (!date) { $('sErr').textContent = '시험 본 날을 골라 주세요'; return $('sDate').focus(); }
         $('sRows').querySelectorAll('.sc-f-row').forEach(function (r) {
-          var sub = r.querySelector('.sub').value.trim(), sv = r.querySelector('.s').value, gv = r.querySelector('.g').value;
+          var sub = r.querySelector('.sub').value.trim(), sv = r.querySelector('.s').value, gv = r.querySelector('.g').value, rv = r.querySelector('.r').value;
           if (!sub && !sv) return;
           if (!sub) bad = bad || '과목 이름을 적어 주세요';
           else if (sv === '') bad = bad || sub + ' 점수를 적어 주세요';
           else if (+sv > 100 || +gv > 100) bad = bad || '점수는 100점까지 적을 수 있어요';
-          items.push({ sub: sub, s: +sv, g: gv ? +gv : 0 });
+          items.push({ sub: sub, s: +sv, g: gv ? +gv : 0, r: rv ? +rv : 0 });
         });
         if (bad) { $('sErr').textContent = bad; return; }
         if (!items.length) { $('sErr').textContent = '과목을 하나 이상 적어 주세요'; return; }

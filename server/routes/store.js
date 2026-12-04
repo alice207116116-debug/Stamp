@@ -62,6 +62,20 @@ function seedHigh() {
   const word = simple('d3', '영어 단어 시험', 4, 10, '회', [6, 5, 4, 3, 2, 1], [1, 1, 2, 1, 2, 1]);
   const hist = simple('d4', '한국사능력검정 심화', 38, 40, '강', [6, 5, 4, 3, 2, 1], [3, 4, 2, 3, 4, 2], 8);
 
+  return {
+    'stamp-exams': JSON.stringify([final, mock, word, hist]),
+    'stamp-focus': 'd1',
+    'stamp-scores': JSON.stringify(seedScores()),
+    'stamp-user': JSON.stringify({ name: '테스트', type: 'high', goalMins: 180 }),
+    'wolyeoyu-name': '테스트',
+    'stamp-sessions': '[]', // 아래에서 시험별로 다시 채워요
+  };
+}
+/* 테스트 계정 점수: 내신 7번, 등급까지 */
+function seedScores() {
+  const { d: now, ymd } = seoulNow();
+  const T = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const add = (n) => ymd(new Date(T.getTime() + n * 86400000));
   const SUB = ['국어', '수학', '영어', '한국사', '과학', '사회'], GOAL = [95, 95, 98, 95, 95, 95];
   const rows = [
     ['고1 1학기 중간고사', 620, [92, 89, 96, 94, 90, 93]],
@@ -72,16 +86,20 @@ function seedHigh() {
     ['고2 1학기 기말고사', 160, [97, 94, 100, 98, 96, 97]],
     ['고2 2학기 중간고사', 60, [98, 97, 99, 100, 97, 98]],
   ];
-  const scores = rows.map((r, i) => ({ id: 'ds' + i, name: r[0], date: ymd(add(-r[1])),
-    items: SUB.map((b, j) => ({ sub: b, s: r[2][j], g: GOAL[j] })) }));
-  return {
-    'stamp-exams': JSON.stringify([final, mock, word, hist]),
-    'stamp-focus': 'd1',
-    'stamp-scores': JSON.stringify(scores),
-    'stamp-user': JSON.stringify({ name: '테스트', type: 'high', goalMins: 180 }),
-    'wolyeoyu-name': '테스트',
-    'stamp-sessions': '[]', // 아래에서 시험별로 다시 채워요
-  };
+  const school = rows.map((r, i) => ({ id: 'ds' + i, name: r[0], date: add(-r[1]),
+    items: SUB.map((b, j) => ({ sub: b, s: r[2][j], g: GOAL[j], r: r[2][j] >= 92 ? 1 : 2 })) }));
+  return school;
+}
+/* 예전 예시 점수(등급 없음)면 새 예시로 바꿔요. 직접 적은 점수는 그대로 둬요 */
+function needScores(data) {
+  let list = [];
+  try { list = JSON.parse(data['stamp-scores'] || '[]'); } catch { list = []; }
+  if (!Array.isArray(list)) return null;
+  const ds = list.filter((t) => /^ds/.test(t.id || ''));
+  const old = list.some((t) => /^dm/.test(t.id || '')) || ds.some((t) => (t.items || []).some((x) => !x.r));
+  if (!old) return null;
+  const own = list.filter((t) => !/^d[sm]/.test(t.id || ''));
+  return JSON.stringify(own.concat(seedScores()));
 }
 /* 시험이 없거나 다 지났으면 예시로 다시 채워요 */
 function needSeed(data) {
@@ -126,6 +144,8 @@ r.get(
     const p = await q1('SELECT setup_completed_at, is_test FROM public.profiles WHERE user_id = $1', [req.userId]);
     if (p?.is_test) {
       let patch = needSeed(row?.data ?? {}) ? seedHigh() : null;
+      const scores = patch ? null : needScores(row?.data ?? {});
+      if (scores) patch = { 'stamp-scores': scores };
       const sessions = fillTest({ ...(row?.data ?? {}), ...(patch ?? {}) });
       if (sessions) patch = { ...(patch ?? {}), 'stamp-sessions': sessions };
       if (patch) {
