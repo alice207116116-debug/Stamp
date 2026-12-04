@@ -20,3 +20,10 @@ export function supabase() {
   });
   return _client;
 }
+
+/** 한 번 쓰고 버리는 클라이언트 (토큰 갱신처럼 세션이 붙는 일은 공용 관리자 클라이언트와 섞이지 않게) */
+export function freshClient() {
+  return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}

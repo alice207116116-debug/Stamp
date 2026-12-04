@@ -238,7 +238,7 @@
         <form id="loginForm" novalidate>
           <div class="f" id="f-mail">
             <label for="mail">이메일</label>
-            <input class="in" id="mail" type="email" placeholder="yeoyu@mail.com" autocomplete="email" maxlength="60">
+            <input class="in" id="mail" type="email" placeholder="study@mail.com" autocomplete="email" maxlength="60">
             <p class="msg">이메일 형식을 확인해 주세요.</p>
           </div>
           <div class="f" id="f-pw">
@@ -307,7 +307,7 @@
       <p>가입한 이메일을 적어 주시면 비밀번호를 다시 정할 수 있는 링크를 보내 드려요.</p>
       <div class="f" id="f-find">
         <label for="findMail">이메일</label>
-        <input class="in" id="findMail" type="email" placeholder="yeoyu@mail.com" autocomplete="email">
+        <input class="in" id="findMail" type="email" placeholder="study@mail.com" autocomplete="email">
         <p class="msg">이메일 형식을 확인해 주세요.</p>
       </div>
       <button type="submit" class="submit">링크 보내기</button>
@@ -316,7 +316,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="./js/api.js?v=20261202"></script>
+  <script src="./js/api.js?v=20261215"></script>
   <script src="./js/phone-verify.js?v=20261203"></script>
   <script>
     (function () {
@@ -364,7 +364,7 @@
         history.replaceState(null, '', location.pathname);
         if (!at) { setTimeout(function () { showToast('로그인을 취소했거나 실패했어요'); }, 50); return; }
         var btn = $('submitBtn'); btn.disabled = true; btn.textContent = '로그인 중…';
-        WY.setToken(at, true);
+        WY.setToken(at, true); WY.setRefresh(h.get('refresh_token'));
         WY.post('/auth/oauth/finish', { access_token: at })
           .then(function (d) {
             var mail = (d && d.user && d.user.email) || '';
@@ -400,7 +400,7 @@
 
         WY.post('/auth/login', { email: mail, password: pw })
           .then(function (data) {
-            WY.setToken(data.access_token, keep);
+            WY.setToken(data.access_token, keep); WY.setRefresh(data.refresh_token);
             try {
               localStorage.setItem('wolyeoyu-mail', mail);
               if (!get('wolyeoyu-name')) localStorage.setItem('wolyeoyu-name', mail.split('@')[0]);

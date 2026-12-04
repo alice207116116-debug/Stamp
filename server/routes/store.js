@@ -1,0 +1,166 @@
+import { Router } from 'express';
+import { q1 } from '../db.js';
+import { requireAuth, wrap } from '../middleware/auth.js';
+
+/**
+ * 도장깨기 화면 데이터(시험·공부 기록·점수·설정)를 계정별로 저장해요
+ * GET /api/store → { data, updated_at, setup_done, is_test }
+ * PUT /api/store { data } → { ok, updated_at }
+ */
+const r = Router();
+r.use(requireAuth);
+
+/* 화면이 쓰는 키만 받아요 */
+const KEYS = ['stamp-exams', 'stamp-focus', 'stamp-sessions', 'stamp-scores', 'stamp-user', 'stamp-avatar',
+  'stamp-timer', 'wolyeoyu-name'];
+
+/* ---------- 테스트 계정(profiles.is_test): 지난 180일 공부 기록이 날마다 저절로 쌓여요 ---------- */
+function seoulNow() {
+  const d = new Date(Date.now() + 9 * 3600 * 1000); // 한국 시간
+  const pad = (n) => String(n).padStart(2, '0');
+  return { d, ymd: (x) => `${x.getUTCFullYear()}-${pad(x.getUTCMonth() + 1)}-${pad(x.getUTCDate())}`, pad };
+}
+function rnd(seed) {
+  let x = 2166136261;
+  for (let i = 0; i < seed.length; i++) x = Math.imul(x ^ seed.charCodeAt(i), 16777619) >>> 0;
+  return () => {
+    x = (x + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(x ^ (x >>> 15), 1 | x);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/* 테스트 계정 예시: 1.24등급 고2 학생 (오늘 날짜 기준으로 만들어요) */
+function seedHigh() {
+  const { d: now, ymd } = seoulNow();
+  const T = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const add = (n) => new Date(T.getTime() + n * 86400000);
+  const subs = [
+    { n: '국어', s: 1, total: 150, done: 0 },
+    { n: '수학', s: 1, total: 160, done: 0 },
+    { n: '영어', s: 1, total: 110, done: 0 },
+    { n: '과학', s: 1, total: 140, done: 0 },
+  ];
+  const gs = [7, 8, 5, 7];
+  const final = { id: 'd1', name: '고2 2학기 기말고사', date: ymd(add(9)), total: 560, unit: '쪽', done: 0, subs, log: {}, mins: {} };
+  for (let i = 14; i >= 1; i--) {
+    const k = ymd(add(-i));
+    const dg = gs.map((v, j) => Math.max(2, v + ((i * 5 + j * 3) % 7) - 3));
+    let st = dg.slice();
+    if (i === 9) st = [dg[0], dg[1], 3, 4]; // 딱 하루 못 채운 날
+    st.forEach((v, j) => { subs[j].done += v; });
+    final.log[k] = { s: st, gs: dg, g: dg.reduce((a, v) => a + v, 0), a: st.reduce((a, v, j) => a + Math.min(v, dg[j]), 0) };
+    final.mins[k] = 150 + ((i * 37) % 90);
+  }
+  final.done = subs.reduce((a, x) => a + x.done, 0);
+  const simple = (id, name, inDays, total, unit, backs, ns, extra = 0) => {
+    const ex = { id, name, date: ymd(add(inDays)), total, unit, done: extra, log: {} };
+    backs.forEach((b, i) => { const n = ns[i]; ex.log[ymd(add(-b))] = { a: n, g: n }; ex.done += n; });
+    return ex;
+  };
+  const mock = simple('d2', '12월 학력평가', 16, 12, '회', [7, 6, 5, 4, 3, 2, 1], [2, 1, 2, 1, 1, 2, 1]);
+  const word = simple('d3', '영어 단어 시험', 4, 10, '회', [6, 5, 4, 3, 2, 1], [1, 1, 2, 1, 2, 1]);
+  const hist = simple('d4', '한국사능력검정 심화', 38, 40, '강', [6, 5, 4, 3, 2, 1], [3, 4, 2, 3, 4, 2], 8);
+
+  const SUB = ['국어', '수학', '영어', '한국사', '과학', '사회'], GOAL = [95, 95, 98, 95, 95, 95];
+  const rows = [
+    ['고1 1학기 중간고사', 620, [92, 89, 96, 94, 90, 93]],
+    ['고1 1학기 기말고사', 560, [94, 91, 97, 96, 92, 94]],
+    ['고1 2학기 중간고사', 430, [93, 94, 98, 95, 93, 95]],
+    ['고1 2학기 기말고사', 370, [95, 92, 97, 98, 94, 96]],
+    ['고2 1학기 중간고사', 220, [96, 95, 98, 97, 95, 96]],
+    ['고2 1학기 기말고사', 160, [97, 94, 100, 98, 96, 97]],
+    ['고2 2학기 중간고사', 60, [98, 97, 99, 100, 97, 98]],
+  ];
+  const scores = rows.map((r, i) => ({ id: 'ds' + i, name: r[0], date: ymd(add(-r[1])),
+    items: SUB.map((b, j) => ({ sub: b, s: r[2][j], g: GOAL[j] })) }));
+  return {
+    'stamp-exams': JSON.stringify([final, mock, word, hist]),
+    'stamp-focus': 'd1',
+    'stamp-scores': JSON.stringify(scores),
+    'stamp-user': JSON.stringify({ name: '사용자', type: 'high', goalMins: 180 }),
+    'wolyeoyu-name': '사용자',
+    'stamp-sessions': '[]', // 아래에서 시험별로 다시 채워요
+  };
+}
+/* 시험이 없거나 다 지났으면 예시로 다시 채워요 */
+function needSeed(data) {
+  let ex = [];
+  try { ex = JSON.parse(data['stamp-exams'] || '[]'); } catch { ex = []; }
+  const today = seoulNow().ymd(seoulNow().d);
+  return !ex.length || ex.every((e) => !e.date || e.date < today);
+}
+
+function fillTest(data) {
+  let list = [], exams = [];
+  try { list = JSON.parse(data['stamp-sessions'] || '[]'); } catch { list = []; }
+  try { exams = JSON.parse(data['stamp-exams'] || '[]'); } catch { exams = []; }
+  const have = new Set(list.map((x) => `${x.day} ${x.time}`));
+  const { d: now, ymd, pad } = seoulNow();
+  const today = ymd(now), nowHm = `${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}`;
+  let added = 0;
+  for (let back = 180; back >= 0; back--) {
+    const day = new Date(now.getTime() - back * 86400000), k = ymd(day), r = rnd(k);
+    if (r() < 0.15) continue; // 가끔 쉬는 날
+    const n = 2 + Math.floor(r() * 4);
+    let h = 8 + Math.floor(r() * 4);
+    for (let i = 0; i < n && h < 24; i++) {
+      const mins = 25 + Math.floor(r() * 8) * 5, time = `${pad(h)}:${pad(Math.floor(r() * 4) * 15)}`;
+      h += 1 + Math.floor(r() * 3);
+      if (k === today && time > nowHm) break;
+      if (have.has(`${k} ${time}`)) continue;
+      const ex = exams.length ? exams[Math.floor(r() * exams.length)] : null;
+      list.push({ day: k, time, exId: ex ? ex.id : null, name: ex ? ex.name : '집중 공부', mins, away: 0, leaves: 0 });
+      added++;
+    }
+  }
+  if (!added) return null;
+  list.sort((a, b) => (a.day + a.time < b.day + b.time ? -1 : 1));
+  return JSON.stringify(list.slice(-2000));
+}
+
+r.get(
+  '/',
+  wrap(async (req, res) => {
+    let row = await q1('SELECT data, updated_at FROM public.app_store WHERE user_id = $1', [req.userId]);
+    const p = await q1('SELECT setup_completed_at, is_test FROM public.profiles WHERE user_id = $1', [req.userId]);
+    if (p?.is_test) {
+      let patch = needSeed(row?.data ?? {}) ? seedHigh() : null;
+      const sessions = fillTest({ ...(row?.data ?? {}), ...(patch ?? {}) });
+      if (sessions) patch = { ...(patch ?? {}), 'stamp-sessions': sessions };
+      if (patch) {
+        row = await q1(
+          `INSERT INTO public.app_store (user_id, data, updated_at) VALUES ($1, $2, now())
+           ON CONFLICT (user_id) DO UPDATE SET data = public.app_store.data || EXCLUDED.data, updated_at = now()
+           RETURNING data, updated_at`,
+          [req.userId, patch]
+        );
+      }
+    }
+    res.json({
+      data: row?.data ?? null,
+      updated_at: row?.updated_at ?? null,
+      setup_done: !!p?.setup_completed_at,
+      is_test: !!p?.is_test,
+    });
+  })
+);
+
+r.put(
+  '/',
+  wrap(async (req, res) => {
+    const src = req.body?.data;
+    if (!src || typeof src !== 'object') return res.status(400).json({ error: '저장할 내용이 없어요' });
+    const data = {};
+    for (const k of KEYS) if (typeof src[k] === 'string' || src[k] === null) data[k] = src[k];
+    const row = await q1(
+      `INSERT INTO public.app_store (user_id, data, updated_at) VALUES ($1, $2, now())
+       ON CONFLICT (user_id) DO UPDATE SET data = public.app_store.data || EXCLUDED.data, updated_at = now()
+       RETURNING updated_at`,
+      [req.userId, data]
+    );
+    res.json({ ok: true, updated_at: row.updated_at });
+  })
+);
+
+export default r;

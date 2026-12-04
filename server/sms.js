@@ -47,7 +47,9 @@ export async function sendCode(phone, purpose) {
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   codes.set(key, { code, exp: now + CODE_TTL, tries: 0, sentAt: now });
 
-  const text = `[도장깨기] 인증번호 ${code} (3분 안에 입력해 주세요)`;
+  const text = purpose === 'guardian'
+    ? `[도장깨기] 자녀 회원가입 보호자 동의 인증번호 ${code} (3분 안에 입력해 주세요)`
+    : `[도장깨기] 인증번호 ${code} (3분 안에 입력해 주세요)`;
   if (hasSolapi()) {
     try {
       await sendSolapi(phone, text);

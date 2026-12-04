@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
+  <script src="./js/demo.js?v=20261215"></script>
+  <script src="./js/sync.js?v=20261216"></script>
   <title>시작하기 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -181,7 +183,18 @@
     </section>
   </main>
 
+  <script src="./js/api.js?v=20261215"></script>
   <script src="./js/exams.js?v=20261205"></script>
+  <script>
+    /* 이미 시험을 넣어 둔 계정이면 (예전에 첫 설정을 끝낸 사람) 서버에 표시하고 홈으로 */
+    (function () {
+      var acct = window.STAMP_ACCT || {}, list = [];
+      try { list = JSON.parse(localStorage.getItem('stamp-exams') || '[]'); } catch (e) {}
+      if (!acct.id || !(acct.setup || list.length)) return;
+      if (!acct.setup && window.WY) WY.put('/profile', { setupDone: true }).catch(function () {});
+      location.replace('./home.html');
+    })();
+  </script>
   <script>
     (function () {
       var E = window.EX, $ = function (id) { return document.getElementById(id); };
@@ -282,6 +295,8 @@
                      unit: $('exUnit').value, done: 0, log: {} };
           list.push(ex);
           E.save(list, ex.id);
+          /* 첫 설정 끝: 서버에 남겨서 다음 로그인부터는 이 화면을 건너뛰어요 */
+          if (window.WY && WY.token()) WY.put('/profile', { name: state.name, setupDone: true }).catch(function () {});
 
           var p = plan();
           $('doneStamp').innerHTML = E.stampSvg(-12);

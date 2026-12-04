@@ -14,6 +14,7 @@ import goalRoutes from './routes/goals.js';
 import assetRoutes from './routes/assets.js';
 import notificationRoutes from './routes/notifications.js';
 import supportRoutes from './routes/support.js';
+import storeRoutes from './routes/store.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -39,6 +40,7 @@ app.use('/api/goals', goalRoutes);
 app.use('/api/assets', assetRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/support', supportRoutes);
+app.use('/api/store', storeRoutes);
 
 /** 프론트(money 폴더)를 그대로 서빙 → http://localhost:4000/home.html */
 app.use(express.static(path.join(__dirname, '..', 'money')));

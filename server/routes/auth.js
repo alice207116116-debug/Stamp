@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { supabase } from '../supabase.js';
+import { supabase, freshClient } from '../supabase.js';
 import { q1 } from '../db.js';
 import { requireAuth, wrap } from '../middleware/auth.js';
 import { PHONE_RE, onlyDigits, sendCode, verifyCode, useToken } from '../sms.js';
@@ -44,8 +44,20 @@ r.post(
     if (!email || !password) return res.status(400).json({ error: '이메일과 비밀번호를 입력해 주세요' });
     if (String(password).length < 6) return res.status(400).json({ error: '비밀번호는 6자 이상이에요' });
     if (!PHONE_RE.test(phone)) return res.status(400).json({ error: '휴대폰 번호를 확인해 주세요' });
+    /* 만 14세 미만: 보호자 이름 + 보호자 휴대폰 인증 + 동의가 있어야 가입 */
+    const under14 = req.body?.under14 === true;
+    const g = req.body?.guardian ?? {};
+    const gName = String(g.name ?? '').trim().slice(0, 20);
+    const gPhone = onlyDigits(g.phone);
+    if (under14) {
+      if (!gName) return res.status(400).json({ error: '보호자 이름을 적어 주세요' });
+      if (!PHONE_RE.test(gPhone) || gPhone === phone) return res.status(400).json({ error: '보호자 휴대폰 번호를 확인해 주세요' });
+    }
     if (!useToken(req.body?.phone_token, phone, 'signup')) {
       return res.status(400).json({ error: '휴대폰 인증을 다시 해 주세요', code: 'phone_unverified' });
+    }
+    if (under14 && !useToken(g.phone_token, gPhone, 'guardian')) {
+      return res.status(400).json({ error: '보호자 휴대폰 인증을 다시 해 주세요', code: 'guardian_unverified' });
     }
 
     const { data, error } = await supabase().auth.signUp({ email, password, options: { data: { phone }, emailRedirectTo: `${process.env.APP_URL ?? 'http://localhost:4000'}/login.html?verified=1` } });
@@ -56,6 +68,17 @@ r.post(
     // 이메일 확인을 켜 둔 프로젝트는 이미 있는 이메일이어도 에러 없이 identities 가 빈 채로 와요
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
       return res.status(409).json(TAKEN);
+    }
+
+    if (under14 && data.user?.id) {
+      await ensureProfile(data.user.id, email);
+      const u = await q1('SELECT id FROM public.users WHERE auth_uid = $1', [data.user.id]);
+      await q1(
+        `INSERT INTO public.guardian_consents (user_id, guardian_name, guardian_phone) VALUES ($1, $2, $3)
+         ON CONFLICT (user_id) DO UPDATE SET guardian_name = EXCLUDED.guardian_name, guardian_phone = EXCLUDED.guardian_phone, consented_at = now()`,
+        [u.id, gName, gPhone]
+      );
+      await q1('UPDATE public.profiles SET under14 = true WHERE user_id = $1', [u.id]);
     }
 
     res.status(201).json({
@@ -93,6 +116,22 @@ r.post(
   })
 );
 
+/** POST /api/auth/refresh  { refresh_token } → 새 access_token (로그인 1시간이 지나도 계속 쓰게) */
+r.post(
+  '/refresh',
+  wrap(async (req, res) => {
+    const refresh_token = String(req.body?.refresh_token ?? '');
+    if (!refresh_token) return res.status(400).json({ error: '다시 로그인해 주세요' });
+    const { data, error } = await freshClient().auth.refreshSession({ refresh_token });
+    if (error || !data?.session) return res.status(401).json({ error: '로그인 정보가 만료됐어요. 다시 로그인해 주세요' });
+    res.json({
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token,
+      expires_in: data.session.expires_in,
+    });
+  })
+);
+
 /** POST /api/auth/sms/send  { phone, purpose: 'signup' | 'find-id' } → 인증번호 문자 */
 r.post(
   '/sms/send',
@@ -100,7 +139,7 @@ r.post(
     const phone = onlyDigits(req.body?.phone);
     const purpose = req.body?.purpose;
     if (!PHONE_RE.test(phone)) return res.status(400).json({ error: '휴대폰 번호를 확인해 주세요' });
-    if (!['signup', 'find-id'].includes(purpose)) return res.status(400).json({ error: '잘못된 요청이에요' });
+    if (!['signup', 'find-id', 'guardian'].includes(purpose)) return res.status(400).json({ error: '잘못된 요청이에요' });
     const out = await sendCode(phone, purpose);
     if (out.error) return res.status(out.status).json({ error: out.error });
     res.json(out);
