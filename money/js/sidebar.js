@@ -118,9 +118,49 @@
       if (st && st.running && st.mode === 'focus' && Date.now() - (st.seenAt || 0) < 60000) { st.seenAt = Date.now(); localStorage.setItem('stamp-timer-state', JSON.stringify(st)); }
     } catch (e) {}
   }
+  /* 다른 페이지에 있을 때도 다른 탭·사이트로 10초 넘게 갔다 오면 타이머를 멈추고 알려 줘요 (타이머 페이지와 똑같이) */
+  var TK = 'stamp-timer-state', GRACE = 10000, CAP = 10 * 60000;
+  function rd() { try { return JSON.parse(localStorage.getItem(TK) || 'null'); } catch (e) { return null; } }
+  function wr(st) { try { localStorage.setItem(TK, JSON.stringify(st)); } catch (e) {} }
+  function goneTxt(ms) {
+    var s = Math.max(Math.round(ms / 1000), 1), m = Math.floor(s / 60), h = Math.floor(m / 60);
+    if (h) return h + '시간' + (m % 60 ? ' ' + m % 60 + '분' : '');
+    if (m) return m + '분' + (s % 60 ? ' ' + s % 60 + '초' : '');
+    return s + '초';
+  }
+  function toast(ms) {
+    var box = document.getElementById('sbAway');
+    if (!box) {
+      var css = document.createElement('style');
+      css.textContent = '#sbAway{position:fixed;left:50%;top:24px;z-index:300;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:8px 8px 8px 20px;border-radius:999px;background:#24211d;color:#fff;font-size:15px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.18)}' +
+        '#sbAway[hidden]{display:none}#sbAway a{flex-shrink:0;display:flex;align-items:center;height:38px;padding:0 16px;border-radius:999px;background:#f24631;font-size:14px;font-weight:700;color:#fff;text-decoration:none}' +
+        '@media (max-width:600px){#sbAway{gap:10px;padding-left:16px;font-size:13.5px}}';
+      document.head.appendChild(css);
+      box = document.createElement('div'); box.id = 'sbAway'; box.setAttribute('role', 'status');
+      box.innerHTML = '<span></span><a href="./timer.html">타이머로</a>';
+      document.body.appendChild(box);
+    }
+    box.querySelector('span').textContent = '딴 데 갔다 와서 멈췄어요 · ' + goneTxt(ms) + ' 빠졌어요';
+    box.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(function () { box.hidden = true; }, 8000);
+  }
+  function hide() {
+    var st = rd();
+    if (st && st.running && st.mode === 'focus') { st.awayAt = Date.now(); st.seenAt = Date.now(); wr(st); }
+  }
+  function back() {
+    var st = rd(); if (!st || !st.awayAt) return;
+    var at = st.awayAt, g = Date.now() - at; delete st.awayAt;
+    if (st.running && st.mode === 'focus' && g >= GRACE) {
+      st.left = Math.max(st.endAt - at, 0); st.running = false;
+      st.leaves = (st.leaves || 0) + 1; st.awayMs = (st.awayMs || 0) + Math.min(g, CAP);
+      wr(st); toast(g);
+    } else { st.seenAt = Date.now(); wr(st); }
+  }
   if (!/timer\.html$/.test(location.pathname)) {
-    beat(); setInterval(beat, 15000);
-    document.addEventListener('visibilitychange', beat);
+    back(); beat(); setInterval(beat, 15000);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) hide(); else { back(); beat(); } });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { back(); beat(); } });
     window.addEventListener('pagehide', beat);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill); else fill();

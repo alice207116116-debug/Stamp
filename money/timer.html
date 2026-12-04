@@ -677,7 +677,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
-  <script src="./js/sidebar.js?v=20261204"></script>
+  <script src="./js/sidebar.js?v=20261226"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -820,7 +820,7 @@
 
 
   <script src="./js/api.js?v=20261215"></script>
-  <script src="./js/exams.js?v=20261218"></script>
+  <script src="./js/exams.js?v=20261227"></script>
   <script>
     /* ===== 공부 타이머 (뽀모도로) ===== */
     (function () {
@@ -832,6 +832,7 @@
 
       var pref = load(PKEY, { focus: 50, break: 10, long: 30, auto: false, sound: true, v50: 1, l30: 1 });
       var st = load(STKEY, { mode: 'focus', running: false, endAt: 0, left: 0, count: 0, exId: null });
+      delete st.awayAt;   /* 다른 페이지에서 잠깐 남긴 '비운 시각'은 여기선 안 써요 (마지막으로 본 시각으로 따져요) */
       /* 긴 휴식 기본 30분: 예전 기본값(15분)을 쓰던 사람만 한 번 바꿔요 */
       if (!pref.l30) {
         if (+pref.long === 15) { pref.long = 30; if (!st.running && st.mode === 'long' && st.left === 900000) st.left = 1800000; }
@@ -1161,6 +1162,13 @@
         st.awayMs = (st.awayMs || 0) + Math.min(gone, AWAY_CAP); keep(STKEY, st);
         showAway(gone);
       }
+      /* 비운 시간: 1시간이 넘으면 '2시간 5분', 넘지 않으면 '5분 30초' */
+      function goneTxt(ms) {
+        var s = Math.max(Math.round(ms / 1000), 1), m = Math.floor(s / 60), h = Math.floor(m / 60);
+        if (h) return h + '시간' + (m % 60 ? ' ' + m % 60 + '분' : '');
+        if (m) return m + '분' + (s % 60 ? ' ' + s % 60 + '초' : '');
+        return s + '초';
+      }
       function showAway(gone) {
         var box = $('tmAway');
         if (!box) {
@@ -1169,8 +1177,7 @@
           box.querySelector('button').addEventListener('click', function () { box.hidden = true; if (!st.running) start(); });
           document.body.appendChild(box);
         }
-        var s = Math.round(gone / 1000), m = Math.floor(s / 60);
-        box.querySelector('span').textContent = '딴 데 갔다 와서 멈췄어요 · ' + (m ? m + '분 ' : '') + (s % 60) + '초 빠졌어요';
+        box.querySelector('span').textContent = '딴 데 갔다 와서 멈췄어요 · ' + goneTxt(gone) + ' 빠졌어요';
         box.hidden = false;
         clearTimeout(showAway.t); showAway.t = setTimeout(function () { box.hidden = true; }, 8000);
         drawStats();
@@ -1195,6 +1202,20 @@
       }
       if (st.running) { if (leftNow() <= 0) finish(); else loop(); }
       window.addEventListener('beforeunload', function () { unloading = true; st.seenAt = Date.now(); keep(STKEY, st); });
+      /* 뒤로 가기로 이 페이지에 돌아오면(브라우저가 페이지를 그대로 꺼내 줘요) 다시 지켜봐요 */
+      window.addEventListener('pageshow', function (e) {
+        unloading = false;
+        if (!e.persisted) return;
+        var s0 = st.seenAt || 0;
+        try { st = JSON.parse(localStorage.getItem(STKEY) || 'null') || st; } catch (x) {}
+        if (st.running && st.mode === 'focus' && s0 && Date.now() - s0 > AWAY_GRACE) {
+          var g = Date.now() - s0;
+          st.left = Math.max(st.endAt - s0, 0); st.running = false;
+          st.leaves = (st.leaves || 0) + 1; st.awayMs = (st.awayMs || 0) + Math.min(g, AWAY_CAP);
+          keep(STKEY, st); showAway(g);
+        }
+        paint(); if (st.running) loop();
+      });
     })();
   </script>
 

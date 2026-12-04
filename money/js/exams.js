@@ -226,6 +226,8 @@
 
   window.EX = {
     addStudy: addStudy, addMinutes: addMinutes, sessions: sessions, addSession: addSession, minsOn: minsOn, hm: hm,
+    uOf: function (ex, i) { return (ex.subs && ex.subs[i] && ex.subs[i].u) || ex.unit; },   /* 과목·인강·문제집마다 단위가 다를 수 있어요 */
+    mixed: function (ex) { return !!(ex.subs && ex.subs.some(function (x) { return (x.u || ex.unit) !== ex.unit; })); },
     DAY: DAY, WD: WD, today: today, addDays: addDays, ymd: ymd, parse: parse, left: left, num: num, fmt: fmt, monday: monday,
     load: load, hasSaved: hasSaved, save: save, getFocus: getFocus, upcoming: upcoming, cur: cur, goal: goal, free: free,
     studyDays: studyDays, schedule: schedule, subGoals: subGoals, subToday: subToday, addSub: addSub,

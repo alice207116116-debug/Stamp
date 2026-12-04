@@ -635,6 +635,16 @@
     .sc-page .up { font-size: 13px; font-weight: 800; color: #ec3e29; }
     .sc-page .dn { font-size: 13px; font-weight: 700; color: #a39d95; }
     .sc-card { margin-bottom: 16px; }
+    .sc-head-btns { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+    .sc-head-btns .pl-print { height: 46px; border-radius: 14px; cursor: pointer; }
+    /* 인쇄: 버튼 · 안내 · 고치기 같은 건 빼고 점수표와 그래프만 */
+    @media print {
+      .sc-head-btns, .sc-sample, .sc-modal, .sc-foot button, .sc-tabs button[aria-selected="false"] { display: none !important; }
+      body { background: #fff; }
+      .sc-page, .sc-page * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .rise { opacity: 1 !important; transform: none !important; animation: none !important; }
+      .sc-card { box-shadow: none !important; border: 1px solid #ddd; break-inside: avoid; }
+    }
     .sc-card .panel-head { flex-wrap: wrap; gap: 10px; }
     .sc-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: #f3f2f0; }
     .sc-tabs button { height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: none; font: 700 13px 'Pretendard', sans-serif; color: #888; cursor: pointer; }
@@ -791,7 +801,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
-  <script src="./js/sidebar.js?v=20261204"></script>
+  <script src="./js/sidebar.js?v=20261226"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -850,7 +860,7 @@
         <h1>점수판</h1>
         <p>시험 점수를 적으면 얼마나 올랐는지 한눈에 보여요</p>
       </div>
-      <button type="button" class="sc-add-btn" id="scAddBtn">+ 점수 적기</button>
+      <div class="sc-head-btns"><button type="button" class="pl-print" id="scPrint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>인쇄하기</button><button type="button" class="sc-add-btn" id="scAddBtn">+ 점수 적기</button></div>
     </div>
 
     <p class="sc-sample rise" id="scSample" hidden>지금 보이는 건 <b>예시 점수</b>예요. 내 점수를 적으면 예시는 사라져요.</p>
@@ -898,7 +908,7 @@
 
 
   <script src="./js/api.js?v=20261215"></script>
-  <script src="./js/exams.js?v=20261218"></script>
+  <script src="./js/exams.js?v=20261227"></script>
   <script src="./js/datepick.js?v=20261202"></script>
   <script>
     /* ===== 점수판 (이 브라우저에 저장) ===== */
@@ -971,7 +981,16 @@
 
       var lastS = null, rzT = 0;
       window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(function () { if (lastS) drawChart(lastS); }, 120); });
-      function drawChart(s) {
+      /* 그래프 높이: 화면 아래 빈 곳만큼 늘려요 (넓은 화면, 200~480) */
+      function chartH() {
+        var c = $('scChart'), svg = c.querySelector('svg'), card = c.closest('.sc-card'), main = c.closest('main');
+        if (!svg || window.innerWidth <= 1000) return 200;
+        var pad = parseFloat(getComputedStyle(main).paddingBottom) || 0;
+        var extra = window.innerHeight - pad - 24 - (card.getBoundingClientRect().bottom + window.scrollY);
+        return Math.round(Math.max(200, Math.min(480, svg.getBoundingClientRect().height + extra)));
+      }
+      $('scPrint').addEventListener('click', function () { window.print(); });
+      function drawChart(s, again) {
         lastS = s;
         var pts = s.map(function (t) {
           if (line === '평균') return { t: t, v: avg(t), g: avgGoal(t) };
@@ -982,7 +1001,7 @@
         var vals = pts.map(function (p) { return p.v; }).concat(goal ? [goal] : []);
         var lo = Math.max(0, Math.floor((Math.min.apply(null, vals) - 6) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max.apply(null, vals) + 4) / 10) * 10);
         if (hi - lo < 20) lo = Math.max(0, hi - 20);
-        var W = Math.max($('scChart').clientWidth || 760, 300), H = 200, L = 40, Rr = goal ? 84 : 30, T = 24, B = 44;
+        var W = Math.max($('scChart').clientWidth || 760, 300), H = chartH(), L = 40, Rr = goal ? 84 : 30, T = 24, B = 44;
         var X = function (i) { return L + (W - L - Rr) * (pts.length === 1 ? .5 : i / (pts.length - 1)); };
         var Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
         var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(line) + ' 점수 변화">';
@@ -1010,6 +1029,7 @@
           var t2 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t2.setAttribute('x', xs[i].getAttribute('x')); t2.setAttribute('dy', '14'); t2.textContent = b;
           xs[i].appendChild(t1); if (b) xs[i].appendChild(t2);
         });
+        if (!again && H !== chartH()) drawChart(s, true);   /* 처음 그릴 때 한 번 더 재서 맞춰요 */
       }
 
       /* ---------- 점수 적기 ---------- */
