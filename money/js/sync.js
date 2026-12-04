@@ -17,7 +17,7 @@
     try { return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))).sub || ''; }
     catch (e) { return ''; }
   }
-  function clearLocal() { KEYS.forEach(function (k) { try { r0.call(L, k); } catch (e) {} }); try { r0.call(L, FOR); } catch (e) {} }
+  function clearLocal() { KEYS.forEach(function (k) { try { r0.call(L, k); } catch (e) {} }); try { r0.call(L, FOR); r0.call(L, 'stamp-sync-at'); r0.call(L, 'stamp-timer-state'); } catch (e) {} }
 
   /* 토큰이 끝났으면 새로 받아 와요 (페이지를 그리기 전이라 기다렸다가 받아요) */
   function xhr(method, path, body, tk) {
@@ -39,31 +39,38 @@
     return r.data.access_token;
   }
 
-  /* ---------- 1. 불러오기: 이 계정으로 처음 연 페이지에서 한 번 ---------- */
+  /* ---------- 1. 불러오기: 페이지를 열 때마다 서버에 새 기록이 있는지 확인해요 ----------
+     (바뀐 게 없으면 서버가 짧게 "그대로"라고만 답해요) */
+  var AT = 'stamp-sync-at';
   var tk = token(), me = who(tk), acct = {};
   try { acct = JSON.parse(get(S, 'stamp-acct') || '{}'); } catch (e) {}
-  if (tk && me && (get(L, FOR) !== me || acct.id !== me)) {
-    var res = xhr('GET', '/store', null, tk);
-    if (res.status === 401) { tk = refreshNow(); res = tk ? xhr('GET', '/store', null, tk) : res; }
-    if (res.status === 200 && res.data) {
-      var prev = get(L, FOR);
+  if (tk && me) {
+    var first = get(L, FOR) !== me, at = get(L, AT);
+    var path = '/store' + (!first && at ? '?since=' + encodeURIComponent(at) : '');
+    var res = xhr('GET', path, null, tk);
+    if (res.status === 401) { tk = refreshNow(); res = tk ? xhr('GET', path, null, tk) : res; }
+    if (res.status === 200 && res.data && res.data.fresh) {
+      acct = { id: me, setup: !!res.data.setup_done, test: !!res.data.is_test };
+    } else if (res.status === 200 && res.data) {
       if (res.data.data) {
         /* 서버에 기록이 있으면 그걸로 */
         KEYS.forEach(function (k) {
           var v = res.data.data[k];
           try { if (typeof v === 'string') s0.call(L, k, v); else if (v === null) r0.call(L, k); } catch (e) {}   /* 서버에 없는 키는 그대로 둬요 */
         });
-      } else if (prev && prev !== me) {
-        clearLocal();   /* 다른 사람이 쓰던 브라우저: 빈 기록으로 시작 */
       } else {
-        /* 처음 저장: 이 브라우저에 있던 내 기록을 올려요 */
-        var up = {}; KEYS.forEach(function (k) { up[k] = get(L, k); });
-        xhr('PUT', '/store', { data: up }, tk);
+        /* 새 계정: 이 브라우저에 남아 있던 기록은 쓰지 않고 빈 기록으로 시작해요 */
+        var nm = get(L, 'wolyeoyu-name');   /* 로그인할 때 적어 둔 이름은 남겨요 */
+        clearLocal();
+        var up = {}; KEYS.forEach(function (k) { up[k] = null; });
+        if (nm) { try { s0.call(L, 'wolyeoyu-name', nm); } catch (e) {} up['wolyeoyu-name'] = nm; }
+        var pr = xhr('PUT', '/store', { data: up }, tk);
+        if (pr.data && pr.data.updated_at) res.data.updated_at = pr.data.updated_at;
       }
-      try { s0.call(L, FOR, me); } catch (e) {}
+      try { s0.call(L, FOR, me); if (res.data.updated_at) s0.call(L, AT, res.data.updated_at); } catch (e) {}
       acct = { id: me, setup: !!res.data.setup_done, test: !!res.data.is_test };
-      try { s0.call(S, 'stamp-acct', JSON.stringify(acct)); } catch (e) {}
     }
+    try { s0.call(S, 'stamp-acct', JSON.stringify(acct)); } catch (e) {}
   }
   window.STAMP_ACCT = acct;
 
@@ -76,10 +83,15 @@
     var body = JSON.stringify({ data: data }), t = token(); if (!t) return;
     var opt = { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: body };
     if (leaving && body.length < 60000) opt.keepalive = true;
+    function saved(r) {
+      if (r && r.ok) r.json().then(function (d) { if (d.updated_at) try { s0.call(L, AT, d.updated_at); } catch (e) {} }).catch(function () {});
+      return r;
+    }
     fetch('/api/store', opt).then(function (r) {
       if (r.status === 401 && window.WY && WY.refresh) return WY.refresh().then(function (nt) {
-        opt.headers.Authorization = 'Bearer ' + nt; return fetch('/api/store', opt);
+        opt.headers.Authorization = 'Bearer ' + nt; return fetch('/api/store', opt).then(saved);
       });
+      return saved(r);
     }).catch(function () { keys.forEach(function (k) { dirty[k] = 1; }); });
   }
   function mark(k) { dirty[k] = 1; clearTimeout(timer); timer = setTimeout(flush, 400); }

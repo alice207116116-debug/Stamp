@@ -78,8 +78,8 @@ function seedHigh() {
     'stamp-exams': JSON.stringify([final, mock, word, hist]),
     'stamp-focus': 'd1',
     'stamp-scores': JSON.stringify(scores),
-    'stamp-user': JSON.stringify({ name: '사용자', type: 'high', goalMins: 180 }),
-    'wolyeoyu-name': '사용자',
+    'stamp-user': JSON.stringify({ name: '테스트', type: 'high', goalMins: 180 }),
+    'wolyeoyu-name': '테스트',
     'stamp-sessions': '[]', // 아래에서 시험별로 다시 채워요
   };
 }
@@ -136,6 +136,11 @@ r.get(
           [req.userId, patch]
         );
       }
+    }
+    /* ?since=시각 : 그 뒤로 바뀐 게 없으면 내용 없이 알려 줘요 (페이지마다 가볍게 확인) */
+    const since = Date.parse(req.query.since ?? '');
+    if (row && since && new Date(row.updated_at).getTime() <= since) {
+      return res.json({ fresh: true, updated_at: row.updated_at, setup_done: !!p?.setup_completed_at, is_test: !!p?.is_test });
     }
     res.json({
       data: row?.data ?? null,

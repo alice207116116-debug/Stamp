@@ -6,7 +6,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
   <script src="./js/demo.js?v=20261215"></script>
-  <script src="./js/sync.js?v=20261216"></script>
+  <script src="./js/sync.js?v=20261218"></script>
   <title>점수판 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -898,7 +898,7 @@
 
 
   <script src="./js/api.js?v=20261215"></script>
-  <script src="./js/exams.js?v=20261205"></script>
+  <script src="./js/exams.js?v=20261218"></script>
   <script src="./js/datepick.js?v=20261202"></script>
   <script>
     /* ===== 점수판 (이 브라우저에 저장) ===== */
@@ -928,7 +928,10 @@
           return { id: 's' + i, name: r[0], date: r[1], sample: true, items: BASE.map(function (b) { return { sub: b, s: r[2][b], g: g[b] }; }) };
         });
       }
-      function load() { try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(v)) return v; } catch (e) {} return sample(); }
+      function load() {
+        try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(v)) return v.filter(function (t) { return !(window.STAMP_MODE === 'me' && t.sample); }); } catch (e) {}
+        return window.STAMP_MODE === 'me' ? [] : sample();   /* 로그인했으면 예시 없이 내 점수만 */
+      }
       function save() { try { localStorage.setItem(KEY, JSON.stringify(tests)); } catch (e) {} }
       var tests = load(), selId = null, line = '평균', editId = null;
       function sorted() { return tests.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }); }

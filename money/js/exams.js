@@ -50,9 +50,9 @@
       });
       return list;
     }
-    return sample();
+    return [];   /* 시험이 없으면 빈 목록 (예시 시험은 보여 주지 않아요) */
   }
-  /* 저장된 시험이 있는지 (없으면 load()는 예시를 돌려줘요) */
+  /* 저장된 시험이 있는지 */
   function hasSaved() { try { return Array.isArray(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { return false; } }
   function getFocus() { try { return localStorage.getItem(FKEY); } catch (e) { return null; } }
   function save(exams, focus) {
