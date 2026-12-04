@@ -624,6 +624,10 @@
     .rc-hero small { font-size: 13.5px; font-weight: 700; color: #a39d95; }
     .rc-hero b { display: block; margin-top: 2px; font-size: 40px; font-weight: 800; letter-spacing: -1.5px; color: #f24631; }
     .rc-hero p { margin-top: 4px; font-size: 14px; color: #999; }
+    .rc-goal { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .rc-goal span { width: 160px; height: 6px; border-radius: 99px; background: #efebe6; overflow: hidden; }
+    .rc-goal i { display: block; height: 100%; border-radius: 99px; background: #f4735e; }
+    .rc-goal em { font-size: 13px; font-style: normal; font-weight: 700; color: #a39d95; }
     .rc-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
     .rc-card { padding: 28px 30px 24px; border-radius: 26px; background: #fff; border: 1px solid #ededec; box-shadow: 0 1px 2px rgba(28,28,28,.04), 0 12px 32px -20px rgba(28,28,28,.12); }
     .rc-h { display: flex; justify-content: space-between; align-items: center; margin: 0 0 18px; font-size: 19px; font-weight: 700; letter-spacing: -.4px; color: #141414; }
@@ -876,7 +880,10 @@
         var sumOf = function (k) { return byDay[k] ? byDay[k].reduce(function (a, x) { return a + (+x.mins || 0); }, 0) : 0; };
         var first = Object.keys(byDay).sort()[0];
 
-        $('rcHero').innerHTML = '<small>오늘 공부한 시간</small><b>' + shortHm(sumOf(todayK)) + '</b>' + (all.length ? '' : '<p>타이머로 집중하면 여기에 쌓여요</p>');
+        var gM = +((E.getUser ? E.getUser() : {}).goalMins) || 180, tM = sumOf(todayK), gP = Math.min(Math.round(tM / gM * 100), 100);
+        $('rcHero').innerHTML = '<small>오늘 공부한 시간</small><b>' + shortHm(tM) + '</b>' +
+          '<div class="rc-goal"><span><i style="width:' + gP + '%"></i></span><em>목표 ' + shortHm(gM) + ' · ' + (tM >= gM ? '달성!' : gP + '%') + '</em></div>' +
+          (all.length ? '' : '<p>타이머로 집중하면 여기에 쌓여요</p>');
 
         /* 기간 */
         var y = mon.getFullYear(), mo = mon.getMonth(), last = new Date(y, mo + 1, 0), from, to;
@@ -896,14 +903,22 @@
         }
         /* 가장 오래 한 날 */
         var topK = null, topV = 0;
-        for (var d1 = from; d1 <= to; d1 = E.addDays(d1, 1)) { var v1 = sumOf(E.ymd(d1)); if (v1 > topV) { topV = v1; topK = d1; } }
+        if (P === 'month') { for (var d1 = from; d1 <= to; d1 = E.addDays(d1, 1)) { var v1 = sumOf(E.ymd(d1)); if (v1 > topV) { topV = v1; topK = d1; } } }
+        else {
+          /* 전체: 최근 1년 중에서 가장 많이 한 달 */
+          for (var mi = 0; mi < 12; mi++) {
+            var ms = new Date(t.getFullYear(), t.getMonth() - mi, 1), me = new Date(ms.getFullYear(), ms.getMonth() + 1, 0), mv = 0;
+            for (var d2 = ms; d2 <= me && d2 <= t; d2 = E.addDays(d2, 1)) mv += sumOf(E.ymd(d2));
+            if (mv > topV) { topV = mv; topK = ms; }
+          }
+        }
         /* 어제와 비교 */
         var curM = sumOf(todayK), prevM = sumOf(E.ymd(E.addDays(t, -1))), diff = curM - prevM;
         var bestWd = wd.indexOf(Math.max.apply(null, wd)), hrK = Object.keys(hr).sort(function (a, b) { return hr[b] - hr[a]; })[0];
         $('rcFacts').innerHTML =
           '<div class="f6"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i><small>어제보다</small><b class="' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '') + '">' + (!curM && !prevM ? '-' : (diff > 0 ? '+' : diff < 0 ? '−' : '') + shortHm(Math.abs(diff))) + '</b></div>' +
           '<div class="f2"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><small>하루 평균</small><b>' + (days ? shortHm(Math.round(tot / days)) : '-') + '</b></div>' +
-          '<div class="f5"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/></svg></i><small>최고 기록</small><b>' + (topV ? shortHm(topV) : '-') + '</b></div>' +
+          '<div class="f5"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/></svg></i><small>' + (P === 'month' ? '최고 기록 · 하루' : '최고 기록 · 한 달') + '</small><b>' + (topV ? shortHm(topV) : '-') + '</b></div>' +
           '<div class="f3"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></i><small>최장 연속</small><b>' + longest + '<em>일</em></b></div>';
 
         /* 언제 집중했나요 (시간대) */
