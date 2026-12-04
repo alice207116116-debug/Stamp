@@ -407,6 +407,7 @@
     .ex-srow { display: grid; grid-template-columns: 58px minmax(0, 1fr) minmax(0, 1.1fr) 64px 36px; align-items: center; gap: 6px; }
     .ex-srow .tg { height: 26px; line-height: 26px; border-radius: 8px; background: var(--main-tint); color: var(--main-dark); font-size: 12.5px; font-weight: 700; text-align: center; white-space: nowrap; }
     .ex-srow .ut { font-size: 14px; font-weight: 600; color: #777; padding-left: 4px; }
+    @media (max-width: 560px) { .ex-srow { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 56px 36px; } .ex-srow .tg { display: none; } .ex-srow .su { padding: 0 4px; } }
     .ex-subs .ex-lb em { font-style: normal; font-weight: 500; color: #aaa; margin-left: 4px; }
     .ex-srow .su { width: 100%; padding: 0 8px; }
     .ex-chip-sep { width: 1px; height: 20px; margin: 0 2px; background: #e6e1d9; align-self: center; }
@@ -623,7 +624,7 @@
       .bd-c b { font-size: 12px; }
     }
   </style>
-  <link rel="stylesheet" href="./css/sidebar.css?v=20261203">
+  <link rel="stylesheet" href="./css/sidebar.css?v=20261204">
   <link rel="stylesheet" href="./css/layout.css?v=20261202">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1417,7 +1418,7 @@
         mail = localStorage.getItem('wolyeoyu-mail') || sessionStorage.getItem('wolyeoyu-mail') || mail;
       } catch (e) {}
       menu.querySelector('.pf-user').textContent = name;
-      menu.querySelector('.pf-mail').textContent = mail;
+      (function (pm) { pm.textContent = mail; pm.innerHTML = pm.innerHTML.replace('@', '<wbr>@'); })(menu.querySelector('.pf-mail'));   /* 길면 @ 앞에서 줄 바꿈 */
 
       function setOpen(v) { menu.hidden = !v; btn.setAttribute('aria-expanded', v ? 'true' : 'false'); }
       btn.addEventListener('click', function () { setOpen(menu.hidden); });
@@ -1438,6 +1439,8 @@
         setOpen(false);
         nav.classList.remove('is-in');
         nav.classList.add('is-out');
+        try { if (window.WY && WY.signOut) WY.signOut(); } catch (e) {}   /* 다시 로그인하지 않게 토큰도 정리 */
+        location.href = './login.html';
       });
     })();
   </script>

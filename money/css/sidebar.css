@@ -114,3 +114,7 @@ body.has-sb { display: flex; flex-direction: column; min-height: 100vh; }
 body.has-sb > main { flex: 1 0 auto; width: 100%; }
 .page-copy { padding: 36px 16px 24px; text-align: center; font-size: 13px; color: #8a9098; letter-spacing: normal; }
 @media print { .page-copy { display: none; } }
+
+/* 프로필 창: 이메일이 길면 줄을 바꿔서 박스 안에 */
+.pf-head > span:last-child { flex: 1; min-width: 0; }
+.pf-head .pf-mail { display: block; margin-top: 2px; line-height: 1.35; overflow-wrap: anywhere; }

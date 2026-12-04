@@ -574,7 +574,7 @@
       /* 구분 가로선 없이 (여백으로만 나눠요) */
     .tm-toggle, .tm-pick, .tm-log li { border-top: 0 !important; }
   </style>
-  <link rel="stylesheet" href="./css/sidebar.css?v=20261203">
+  <link rel="stylesheet" href="./css/sidebar.css?v=20261204">
   <link rel="stylesheet" href="./css/layout.css?v=20261202">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -705,7 +705,7 @@
         mail = localStorage.getItem('wolyeoyu-mail') || sessionStorage.getItem('wolyeoyu-mail') || mail;
       } catch (e) {}
       document.querySelectorAll('.pf-user').forEach(function (el) { el.textContent = name; });
-      document.querySelector('.pf-mail').textContent = mail;
+      (function (pm) { pm.textContent = mail; pm.innerHTML = pm.innerHTML.replace('@', '<wbr>@'); })(document.querySelector('.pf-mail'));   /* 길면 @ 앞에서 줄 바꿈 */
 
       function setOpen(v) { menu.hidden = !v; btn.setAttribute('aria-expanded', v ? 'true' : 'false'); }
       btn.addEventListener('click', function () { setOpen(menu.hidden); });
@@ -726,6 +726,8 @@
         setOpen(false);
         nav.classList.remove('is-in');
         nav.classList.add('is-out');
+        try { if (window.WY && WY.signOut) WY.signOut(); } catch (e) {}   /* 다시 로그인하지 않게 토큰도 정리 */
+        location.href = './login.html';
       });
     })();
   </script>
