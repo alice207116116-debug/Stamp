@@ -98,6 +98,25 @@
     r.a = gs.reduce(function (a, g, j) { return a + Math.min(r.s[j], g); }, 0);
     ex.done = ex.subs.reduce(function (a, y) { return a + y.done; }, 0);
   }
+  /* 새 범위가 일찍 끝나서 할 게 없는 날: 앞에서 한 범위를 나눠서 다시 보게 해요
+     (마지막 날은 전체 훑어보기) · fill: true 로 표시 */
+  function fillReview(ex, out) {
+    var idx = []; out.forEach(function (p, j) { if (p.kind === 'study' && !p.free && !p.amount) idx.push(j); });
+    if (!idx.length) return;
+    var M = idx.length >= 3 ? idx.length - 1 : idx.length;
+    function piece(s, tot, r) {
+      var c = Math.max(Math.ceil(tot / M), 1), a = (r * c) % tot;
+      return { from: s + a, to: s + Math.min(a + c, tot) - 1 };
+    }
+    idx.forEach(function (j, r) {
+      var p = { date: out[j].date, kind: 'review', fill: true, amount: 0 };
+      if (r < M) {
+        if (ex.subs) p.parts = ex.subs.map(function (x, i) { var q = piece(x.s || 1, x.total, r); return { n: x.n, i: i, from: q.from, to: q.to, amount: q.to - q.from + 1 }; }).filter(function (q) { return ex.subs[q.i].total > 0; });
+        else { var q = piece(ex.start || 1, ex.total, r); p.from = q.from; p.to = q.to; }
+      }
+      out[j] = p;
+    });
+  }
   /* 오늘부터 시험날까지 날짜별 계획: [{ date, kind: 'study'|'review'|'exam', from, to, amount }] */
   function schedule(ex) {
     var t = today(), L = left(ex), r = ex.log[ymd(t)];
@@ -128,6 +147,7 @@
       out.push({ date: addDays(t, i), kind: 'study', from: st0 + pos, to: st0 + pos + amt - 1, amount: amt, cum: pos + amt });
       pos += amt; rest -= amt;
     }
+    if (L >= 1) fillReview(ex, out);
     if (S < L) out.push({ date: addDays(t, L - 1), kind: 'review' });
     if (L >= 1) out.push({ date: addDays(t, L), kind: 'exam' });
     else out[0].kind = out[0].amount ? 'study' : 'exam';

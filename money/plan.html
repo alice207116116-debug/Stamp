@@ -812,7 +812,7 @@
 
 
   <script src="./js/api.js?v=20261215"></script>
-  <script src="./js/exams.js?v=20261227"></script>
+  <script src="./js/exams.js?v=20261228"></script>
   <script>
     /* ===== 계획표 (홈과 같은 데이터) ===== */
     (function () {
@@ -850,17 +850,26 @@
       /* ---------- 도장 달력 (모든 시험의 도장 · 시험 날 + 고른 시험의 계획) ---------- */
       var view = null, sel = null, cells = {};
       function esc(v) { var d = document.createElement('div'); d.textContent = v; return d.innerHTML; }
-      var DOT = ['#e8684a', '#3b82c4', '#2a9d74', '#8b6fd6', '#d89a1e', '#d4537e', '#5f8f9e', '#9a7b5a'];
+      var DOT = ['#f24631', '#f7846f', '#fab3a4', '#fcd9d1', '#c23a28', '#f99a87'];
       function dot(i) { return DOT[i % DOT.length]; }
       function rangeText(ex, p) {
         if (p.parts) return p.parts.map(function (q) { return esc(q.n) + ' ' + (q.from === q.to ? fmt(q.from) : fmt(q.from) + '~' + fmt(q.to)) + esc(E.uOf(ex, q.i)); }).join('<br>');
         return p.from === p.to ? fmt(p.from) + ex.unit : fmt(p.from) + '~' + fmt(p.to) + ex.unit; }
+      /* 지난날 기록을 순서대로 쌓아서 '몇~몇까지 했다'로 바꿔요 (범위가 하나인 시험만) */
+      function doneRanges(ex) {
+        var out = {}; if (!ex || E.free(ex) || ex.subs) return out;
+        var ks = Object.keys(ex.log).sort(), sum = ks.reduce(function (a, k) { return a + (+ex.log[k].a || 0); }, 0);
+        var pos = Math.max(ex.done - sum, 0), st0 = ex.start || 1;
+        ks.forEach(function (k) { var a = +ex.log[k].a || 0; if (a > 0) out[k] = { from: st0 + pos, to: st0 + pos + a - 1 }; pos += a; });
+        return out;
+      }
+      function rng2(ex, q) { return q.from === q.to ? fmt(q.from) + ex.unit : fmt(q.from) + '~' + fmt(q.to) + ex.unit; }
       function drawCal() {
         var ex = E.cur(exams, focus), box = $('plCal');
         if (!view) view = new Date(t.getFullYear(), t.getMonth(), 1);
         var y = view.getFullYear(), m = view.getMonth(), stamps = 0, examDays = {};
         exams.forEach(function (e) { (examDays[e.date] = examDays[e.date] || []).push(e); });
-        var plan = {};
+        var plan = {}, dr = doneRanges(ex);
         if (ex) E.schedule(ex).forEach(function (p) { plan[E.ymd(p.date)] = p; });
         $('cLabel').textContent = y + '년 ' + (m + 1) + '월';
         var h = WD.map(function (w) { return '<span class="pl-wd">' + w + '</span>'; }).join('');
@@ -875,19 +884,19 @@
           if (d.getDay() === 6) cls += ' sat';
           if (after) cls += ' after';
           else if (mine) { cls += ' exam'; em = '시험'; sm = ex.name; }
-          else if (p && p.kind === 'review') { cls += ' review'; em = '복습'; sm = '전체 다시 보기'; }
-          else if (p && p.kind === 'study') { cls += ' study'; em = p.free ? '공부' : p.amount ? rangeText(ex, p) : ''; sm = p.free ? '도장 찍는 날' : p.parts && p.amount ? '' : p.amount ? fmt(p.amount) + ex.unit : '쉬는 날'; }
+          else if (p && p.kind === 'review') { cls += ' review'; em = '복습'; sm = p.fill && (p.from || p.parts) ? '복습하는 날' : p.fill ? '훑어보기' : '전체 다시 보기'; }
+          else if (p && p.kind === 'study') { cls += ' study'; em = p.free ? '공부' : p.amount ? rangeText(ex, p) : ''; sm = p.free ? '도장 찍는 날' : p.parts && p.amount ? '' : p.amount ? fmt(p.amount) + ex.unit : '복습하는 날'; }
           else if (d < t && r) { cls += ' past' + (r.g > 0 && r.a < r.g ? ' miss' : ''); em = E.mixed(ex) ? (r.g > 0 && r.a >= r.g ? '완료' : '') : fmt(r.a) + ex.unit; }
           if (other.length && !mine) { cls += ' other'; sm = other[0].name + ' 시험'; }
           if (isT) cls += ' today';
           if (st) stamps++;
           if (sel === k) cls += ' sel';
-          cells[k] = { d: d, p: p, r: r, st: st, mine: mine, other: other, isT: isT };
+          cells[k] = { d: d, p: p, r: r, st: st, mine: mine, other: other, isT: isT, dr: d < t ? dr[k] : null };
           var dn = ex && !mine && !after && !isT && d > t && k < ex.date ? Math.round((E.parse(ex.date) - d) / 864e5) : 0;
           if (after) { h += '<span class="' + cls + '" data-k="' + k + '"><span class="n">' + dd + '</span></span>'; continue; }
           h += '<button type="button" class="' + cls + '" data-k="' + k + '"><span class="n">' + dd + (isT ? '<i>오늘</i>' : '') + (dn ? '<b class="dn">D-' + dn + '</b>' : '') + '</span>' +
                (em ? '<em></em>' : '') + (sm ? '<small' + (other.length && !mine ? ' class="tag"' : '') + '></small>' : '') +
-               (p && p.kind === 'study' && p.parts && p.amount ? '<span class="pl-dots">' + p.parts.map(function (q) { return '<i style="background:' + dot(q.i) + '"></i>'; }).join('') + '</span>' : '') +
+               (p && p.parts && (p.kind === 'review' || p.amount) ? '<span class="pl-dots">' + p.parts.map(function (q) { return '<i style="background:' + dot(q.i) + '"></i>'; }).join('') + '</span>' : '') +
                (st ? E.stampSvg(((dd * 37) % 21) - 10) : '') + '</button>';
         }
         box.innerHTML = h;
@@ -895,9 +904,11 @@
         box.querySelectorAll('button.pl-day[data-k]').forEach(function (b) {
           var c = cells[b.dataset.k], e1 = b.querySelector('em'), s1 = b.querySelector('small');
           var dd2 = c.d.getDate(), ex2 = ex;
-          if (e1 && !c.mine && c.p && c.p.kind === 'study' && c.p.amount && !c.p.parts && c.p.from !== c.p.to) { e1.innerHTML = '<span>' + fmt(c.p.from) + '~</span><span>' + fmt(c.p.to) + esc(ex2.unit) + '</span>'; e1 = null; }
-          if (e1) e1.textContent = c.mine ? '시험' : c.p && c.p.kind === 'review' ? '복습' : c.p && c.p.kind === 'study' ? (c.p.free ? '공부' : c.p.parts ? (E.mixed(ex2) ? c.p.parts.length + '가지' : fmt(c.p.amount) + ex2.unit) : c.p.amount ? rangeText(ex2, c.p) : '') : c.r ? (E.free(ex2) ? '했어요' : fmt(c.r.a) + ex2.unit) : '';
-          if (s1) s1.textContent = c.other.length && !c.mine ? c.other[0].name + ' 시험' : c.mine ? ex2.name : c.p && c.p.kind === 'review' ? '전체 다시 보기' : c.p && c.p.kind === 'study' ? (c.p.free ? '도장 찍는 날' : c.p.amount ? fmt(c.p.amount) + ex2.unit : '쉬는 날') : c.r ? (c.r.g > 0 && c.r.a < c.r.g ? fmt(c.r.g - c.r.a) + ex2.unit + ' 부족' : '했어요') : '';
+          var two = !c.mine && c.p && (c.p.kind === 'study' && c.p.amount || c.p.fill && c.p.from) && !c.p.parts ? c.p : !c.p && c.dr ? c.dr : null;
+          if (e1 && two && two.from !== two.to) { e1.innerHTML = '<span>' + fmt(two.from) + '~</span><span>' + fmt(two.to) + esc(ex2.unit) + '</span>'; e1 = null; }
+          else if (e1 && two) { e1.textContent = fmt(two.from) + ex2.unit; e1 = null; }
+          if (e1) e1.textContent = c.mine ? '시험' : c.p && c.p.kind === 'review' ? (c.p.parts ? c.p.parts.length + '과목' : c.p.fill ? '전체' : '복습') : c.p && c.p.kind === 'study' ? (c.p.free ? '공부' : c.p.parts ? (E.mixed(ex2) ? c.p.parts.length + '가지' : fmt(c.p.amount) + ex2.unit) : c.p.amount ? rangeText(ex2, c.p) : '') : c.r ? (E.free(ex2) ? '했어요' : fmt(c.r.a) + ex2.unit) : '';
+          if (s1) s1.textContent = c.other.length && !c.mine ? c.other[0].name + ' 시험' : c.mine ? ex2.name : c.p && c.p.kind === 'review' ? (c.p.fill && (c.p.from || c.p.parts) ? '복습하는 날' : c.p.fill ? '훑어보기' : '전체 다시 보기') : c.p && c.p.kind === 'study' ? (c.p.free ? '도장 찍는 날' : c.p.amount ? fmt(c.p.amount) + ex2.unit : '복습하는 날') : c.r ? (c.r.g > 0 && c.r.a < c.r.g ? fmt(c.r.g - c.r.a) + ex2.unit + ' 부족' : '했어요') : '';
           b.setAttribute('aria-label', (c.d.getMonth() + 1) + '월 ' + dd2 + '일 ' + b.innerText.replace(/\s+/g, ' '));
         });
         $('cCnt').textContent = '이번 달 ' + stamps + '개';
@@ -913,18 +924,20 @@
         var cell = document.querySelector('button.pl-day[data-k="' + k + '"]'); if (cell) cell.classList.add('sel');
         var d = c.d, txt = '', link = '', list = '';
         if (c.mine) txt = '<b></b> 시험 날이에요. 화이팅!';
-        else if (c.p && c.p.kind === 'review') txt = '<b>복습일</b> · 새 범위 없이 전체를 다시 보고 틀린 부분을 정리해요';
+        else if (c.p && c.p.kind === 'review' && c.p.parts) { txt = '새 범위는 다 끝냈어요. 앞에서 한 걸 다시 보는 <b>복습하는 날</b>이에요'; list = '<ul>' + c.p.parts.map(function (q) { return '<li><i style="background:' + dot(q.i) + '"></i><span>' + esc(q.n) + '</span><b>' + (q.from === q.to ? fmt(q.from) : fmt(q.from) + '~' + fmt(q.to)) + esc(E.uOf(ex, q.i)) + '</b></li>'; }).join('') + '</ul>'; }
+        else if (c.p && c.p.kind === 'review' && c.p.from) txt = '<b>' + rng2(ex, c.p) + '</b> 다시 보기 · 새 범위는 다 끝냈어요';
+        else if (c.p && c.p.kind === 'review') txt = '<b>전체 훑어보기</b> · 시험 전에 처음부터 끝까지 가볍게 다시 봐요';
         else if (c.p && c.p.kind === 'study') {
           if (c.p.free) txt = '공부하고 <b>도장 찍는 날</b>이에요';
           else if (c.p.parts && c.p.amount) list = '<ul>' + c.p.parts.map(function (q) { return '<li><i style="background:' + dot(q.i) + '"></i><span>' + esc(q.n) + '</span><b>' + (q.from === q.to ? fmt(q.from) : fmt(q.from) + '~' + fmt(q.to)) + esc(E.uOf(ex, q.i)) + '</b></li>'; }).join('') + '</ul>';
           else if (c.p.amount) txt = '<b>' + rangeText(ex, c.p) + '</b> (' + fmt(c.p.amount) + ex.unit + ')';
-          else txt = '할 분량이 없는 쉬는 날이에요';
+          else txt = '범위를 다 끝냈어요. 앞에서 한 걸 다시 보는 <b>복습하는 날</b>이에요';
           if (c.isT) {
             var did = c.r ? c.r.a : 0, ok = c.p.free ? c.st : c.p.amount && (c.r && c.r.g ? did >= c.r.g : did >= c.p.amount);
             if (c.p.free || c.p.amount) { txt += (txt ? '<br>' : '') + (ok ? '오늘 도장 완료!' : '아직 도장 전이에요'); link = c.p.free ? '홈에서 도장 찍기' : '홈에서 기록하기'; }
           }
         } else if (c.r && E.free(ex)) txt = c.st ? '<b>도장 받았어요</b>' : '기록이 있어요';
-        else if (c.r) txt = (E.mixed(ex) ? (c.r.g ? Math.min(Math.round(c.r.a / c.r.g * 100), 100) + '% 했어요' : '기록이 있어요') : fmt(c.r.a) + ex.unit + ' 했어요' + (c.r.g ? ' · 목표 ' + fmt(c.r.g) + ex.unit : '')) + (c.st ? ' · <b>도장 받았어요</b>' : (c.r.g > 0 && c.r.a < c.r.g ? ' · 목표를 못 채웠어요' : ''));
+        else if (c.r) txt = (E.mixed(ex) ? (c.r.g ? Math.min(Math.round(c.r.a / c.r.g * 100), 100) + '% 했어요' : '기록이 있어요') : (c.dr ? '<b>' + rng2(ex, c.dr) + '</b>까지 했어요' : fmt(c.r.a) + ex.unit + ' 했어요') + (c.r.g ? ' · 목표 ' + fmt(c.r.g) + ex.unit : '')) + (c.st ? ' · <b>도장 받았어요</b>' : (c.r.g > 0 && c.r.a < c.r.g ? ' · 목표를 못 채웠어요' : ''));
         else if (d < t) txt = c.st ? '다른 시험 공부로 <b>도장 받았어요</b>' : '기록이 없는 날이에요';
         else txt = '아직 계획이 없는 날이에요';
         var sub = c.p && c.p.kind === 'study' && c.p.amount && !c.p.free ? (E.mixed(ex) ? c.p.parts.length + '가지' : fmt(c.p.amount) + ex.unit) : '';

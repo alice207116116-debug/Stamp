@@ -808,7 +808,7 @@
 
   <!-- 시험 계획 (이 브라우저에 저장) -->
   <script src="./js/api.js?v=20261215"></script>
-  <script src="./js/exams.js?v=20261227"></script>
+  <script src="./js/exams.js?v=20261228"></script>
   <script src="./js/datepick.js?v=20261202"></script>
   <script>
     (function () {
@@ -851,7 +851,7 @@
           if (stamped) { got++; cls += ' got'; inner = stampSvg(((i * 37) % 25) - 12); tip += ' 도장'; }
           else if (+d === +end) { cls += ' exam'; inner = '<b>시험</b>'; tip += ' 시험 날'; }
           else if (d < t) { cls += ' miss'; inner = '<b>' + d.getDate() + '</b>'; tip += ' 지나간 날'; }
-          else if (p && p.kind === 'review') { cls += ' rev'; inner = '<b>복습</b>'; tip += ' 복습일'; }
+          else if (p && p.kind === 'review' && !p.fill) { cls += ' rev'; inner = '<b>복습</b>'; tip += ' 복습일'; }
           else { inner = '<b>' + d.getDate() + '</b>'; if (p && p.amount) tip += p.parts && E.mixed(ex) ? ' · ' + p.parts.map(function (q) { return q.n; }).join('·') : ' · ' + fmt(p.amount) + ex.unit; }
           if (+d === +t) cls += ' today';
           cells += '<span class="' + cls + '" title="' + tip + '">' + inner + '</span>';
@@ -859,7 +859,7 @@
         var p0 = plan[0], todayTxt, doneToday = g > 0 && did >= g, rest = Math.max(ex.total - ex.done, 0), fr = E.free(ex);
         if (L === 0) todayTxt = '오늘이 시험 날이에요. 화이팅!';
         else if (fr) todayTxt = p0 && p0.kind === 'review' ? '오늘은 전체 복습하는 날' : '오늘 공부하고 도장 찍기';
-        else if (!rest && !doneToday) todayTxt = '범위를 다 끝냈어요. 복습하며 기다려요';
+        else if (!rest && !doneToday) todayTxt = p0 && p0.fill && p0.from ? '범위를 다 끝냈어요. 오늘은 <b>' + (p0.from === p0.to ? fmt(p0.from) : fmt(p0.from) + '~' + fmt(p0.to)) + ex.unit + '</b> 다시 봐요' : p0 && p0.fill && p0.parts ? '범위를 다 끝냈어요. 오늘은 ' + p0.parts.map(function (q) { return esc(q.n) + ' ' + (q.from === q.to ? fmt(q.from) : fmt(q.from) + '~' + fmt(q.to)) + E.uOf(ex, q.i); }).join(' · ') + ' 다시 봐요' : '범위를 다 끝냈어요. 복습하며 기다려요';
         else if (p0 && p0.kind === 'review') todayTxt = '오늘은 전체 복습하는 날';
         else if (p0 && p0.parts) {
           var tdS = E.subToday(ex), gS = E.subGoals(ex);
