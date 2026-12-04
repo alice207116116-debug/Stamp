@@ -8,6 +8,7 @@
   css.textContent = [
     '.hp-modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,20,20,.36);backdrop-filter:blur(3px)}',
     '.hp-modal[hidden]{display:none}',
+    '.hp-body [hidden]{display:none!important}',
     '.hp-box{display:flex;flex-direction:column;width:560px;max-width:100%;max-height:88vh;background:#fff;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.28);font-family:Pretendard,sans-serif;animation:hp-in .22s cubic-bezier(.2,.8,.2,1)}',
     '@keyframes hp-in{from{opacity:0;transform:translateY(14px) scale(.98)}}',
     '.hp-head{display:flex;align-items:center;justify-content:space-between;padding:24px 26px 6px}',
@@ -41,7 +42,7 @@
 
   var FAQ = [
     ['어떤 서비스인가요?', '시험 날짜와 범위를 넣으면 하루에 공부할 분량을 나눠 주고, 다 하면 도장을 찍어 주는 시험 계획표예요.'],
-    ['가입하지 않고도 써 볼 수 있나요?', '네. 로그인 없이도 홈에서 예시 시험으로 둘러볼 수 있어요. 가입하면 다른 기기에서도 이어서 쓸 수 있어요.'],
+    ['가입하지 않고도 써 볼 수 있나요?', '로그인하지 않으면 홈 화면만 볼 수 있어요. 시험을 넣고 도장을 찍으려면 가입해 주세요. 가입하면 다른 기기에서도 기록이 이어져요.'],
     ['비밀번호를 잊어버렸어요.', '로그인 화면의 ‘비밀번호 찾기’를 누르고 가입한 이메일을 적으면 다시 정할 수 있는 링크를 보내 드려요.'],
     ['초등학생부터 공무원 시험까지 쓸 수 있나요?', '네. 시작할 때 나의 유형(초·중·고·대학생, 어학, 공무원, 자격증)을 고르면 자주 보는 시험을 추천해 드려요.']
   ];
