@@ -993,8 +993,10 @@
             '<span class="bar"><i style="width:' + Math.min(pc(x), 100) + '%"></i>' + (x.g ? '<em style="left:' + Math.min(pc(x, x.g), 100) + '%" title="목표 ' + x.g + '점" data-g="목표 ' + x.g + '"></em>' : '') + '</span>' +
             '<b>' + x.s + (x.m ? '<small>/' + x.m + '</small>' : '') + '</b><span class="rk">' + (x.r ? '<i' + (x.r === 1 ? ' class="top"' : '') + '>' + x.r + '등급</i>' : '<i class="no">–</i>') + '</span><span class="g">' + (x.g || '–') + '</span>' + (p ? delta(mx(p) === mx(x) ? x.s - p.s : pc(x) - pc(p)) : '<span class="dn">–</span>') + '</div>';
         }).join('');
-        var rks = cur.items.filter(function (x) { return x.r; }), rAvg = rks.length ? (rks.reduce(function (a, x) { return a + x.r; }, 0) / rks.length).toFixed(2).replace(/\.?0+$/, '') : '';
-        $('scFoot').innerHTML = '<span>' + cur.date.replace(/-/g, '.') + ' · ' + cur.items.length + '과목' + (rAvg ? ' · <strong class="rk-avg">평균 ' + rAvg + '등급</strong>' : '') + '</span><button type="button" data-edit="' + cur.id + '">고치기</button><button type="button" class="del" data-del="' + cur.id + '">지우기</button>';
+        /* 평균 등급: 이 시험, 그리고 지금까지 전체 (소수점 두 자리) */
+        function rkAvg(list) { var v = list.filter(function (x) { return x.r; }); return v.length ? (v.reduce(function (a, x) { return a + x.r; }, 0) / v.length).toFixed(2) : ''; }
+        var rAvg = rkAvg(cur.items), rAll = rkAvg([].concat.apply([], s.map(function (t) { return t.items; })));
+        $('scFoot').innerHTML = '<span>' + cur.date.replace(/-/g, '.') + ' · ' + cur.items.length + '과목' + (rAvg ? ' · <strong class="rk-avg">평균 ' + rAvg + '등급</strong>' : '') + (rAll ? ' · 전체 평균 <strong class="rk-avg">' + rAll + '등급</strong>' : '') + '</span><button type="button" data-edit="' + cur.id + '">고치기</button><button type="button" class="del" data-del="' + cur.id + '">지우기</button>';
         /* 그래프 */
         var subs = []; s.forEach(function (t) { t.items.forEach(function (x) { if (subs.indexOf(x.sub) < 0) subs.push(x.sub); }); });
         if (line !== '평균' && subs.indexOf(line) < 0) line = '평균';
