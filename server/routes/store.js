@@ -71,7 +71,8 @@ function seedHigh() {
     'stamp-sessions': '[]', // 아래에서 시험별로 다시 채워요
   };
 }
-/* 테스트 계정 점수: 내신 7번, 등급까지 */
+const SCORE_VER = 3;
+/* 테스트 계정 점수: 내신 7번 + 모의고사 4번, 등급까지 */
 function seedScores() {
   const { d: now, ymd } = seoulNow();
   const T = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
@@ -87,16 +88,31 @@ function seedScores() {
     ['고2 2학기 중간고사', 60, [98, 97, 99, 100, 97, 98]],
   ];
   const school = rows.map((r, i) => ({ id: 'ds' + i, name: r[0], date: add(-r[1]),
-    items: SUB.map((b, j) => ({ sub: b, s: r[2][j], g: GOAL[j], r: r[2][j] >= 92 ? 1 : 2 })) }));
-  return school;
+    items: SUB.map((b, j) => ({ sub: b, s: r[2][j], g: GOAL[j], r: 1 })) }));
+  /* 모의고사: 한국사·탐구는 50점 만점. 2등급은 10월 수학·과학 두 개뿐. 영어·한국사 등급은 점수로 정해져요 */
+  const MS = ['국어', '수학', '영어', '한국사', '과학', '사회'], MM = [100, 100, 100, 50, 50, 50], MG = [95, 95, 95, 45, 45, 45];
+  const abs = (sub, v) => (sub === '영어' ? Math.min(9, Math.max(1, 10 - Math.floor(v / 10)))
+    : Math.min(9, Math.max(1, 9 - Math.floor(v / 5))));
+  const mocks = [
+    ['고2 3월 모의고사', 253, [92, 88, 94, 44, 43, 45], [1, 1, 0, 0, 1, 1]],
+    ['고2 6월 모의고사', 183, [94, 91, 96, 46, 45, 46], [1, 1, 0, 0, 1, 1]],
+    ['고2 9월 모의고사', 92, [95, 93, 97, 47, 46, 47], [1, 1, 0, 0, 1, 1]],
+    ['고2 10월 모의고사', 44, [97, 95, 98, 48, 47, 48], [1, 2, 0, 0, 2, 1]],
+  ].map((r, i) => ({ id: 'dm' + i, v: SCORE_VER, name: r[0], date: add(-r[1]),
+    items: MS.map((b, j) => {
+      const it = { sub: b, s: r[2][j], g: MG[j], r: r[3][j] || abs(b, r[2][j]) };
+      if (MM[j] !== 100) it.m = MM[j];
+      return it;
+    }) }));
+  return school.concat(mocks);
 }
-/* 예전 예시 점수(등급 없음)면 새 예시로 바꿔요. 직접 적은 점수는 그대로 둬요 */
+/* 예전 예시 점수(등급·모의고사 없음)면 새 예시로 바꿔요. 직접 적은 점수는 그대로 둬요 */
 function needScores(data) {
   let list = [];
   try { list = JSON.parse(data['stamp-scores'] || '[]'); } catch { list = []; }
   if (!Array.isArray(list)) return null;
-  const ds = list.filter((t) => /^ds/.test(t.id || ''));
-  const old = list.some((t) => /^dm/.test(t.id || '')) || ds.some((t) => (t.items || []).some((x) => !x.r));
+  const dm = list.find((t) => t.id === 'dm0');
+  const old = dm?.v !== SCORE_VER; // 예시를 바꿀 때마다 숫자를 올려요
   if (!old) return null;
   const own = list.filter((t) => !/^d[sm]/.test(t.id || ''));
   return JSON.stringify(own.concat(seedScores()));
