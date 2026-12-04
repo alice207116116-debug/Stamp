@@ -107,6 +107,22 @@
     today.title = done ? '오늘 시험 ' + all.length + '개 모두 도장 받았어요' : '아직 도장 전: ' + left.map(function (x) { return x.name; }).join(', ');
   }
   window.SB_refresh = fill;
+
+  /* 타이머로 집중 중이면, 도장깨기 안의 다른 페이지를 보는 동안에도 '보고 있어요'라고 남겨요
+     (타이머 페이지는 화면을 오래 비우면 멈추는데, 다른 페이지에 있던 건 비운 걸로 치지 않게) */
+  function beat() {
+    if (document.hidden) return;
+    try {
+      var st = JSON.parse(localStorage.getItem('stamp-timer-state') || 'null');
+      /* 1분 넘게 비웠다가 돌아온 거면 그대로 둬요 (타이머가 알아서 멈춰요) */
+      if (st && st.running && st.mode === 'focus' && Date.now() - (st.seenAt || 0) < 60000) { st.seenAt = Date.now(); localStorage.setItem('stamp-timer-state', JSON.stringify(st)); }
+    } catch (e) {}
+  }
+  if (!/timer\.html$/.test(location.pathname)) {
+    beat(); setInterval(beat, 15000);
+    document.addEventListener('visibilitychange', beat);
+    window.addEventListener('pagehide', beat);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill); else fill();
   window.addEventListener('storage', fill);
 })();

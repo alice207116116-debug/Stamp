@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
-  <script src="./js/demo.js?v=20261207"></script>
+  <script src="./js/demo.js?v=20261214"></script>
   <title>홈 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -350,7 +350,7 @@
     .ex-day span { font-size: 13px; color: #999; }
     .ex-day.on span { color: var(--main-dark); font-weight: 700; }
     .ex-slot { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 56px; aspect-ratio: 1;
-               border: 1.5px dashed #d2d2d2; border-radius: 50%; }
+               border: 1.5px solid #e4e4e4; border-radius: 50%; }
     .ex-slot.later { border-color: #e2e2e2; }
     .ex-slot.today { border: 2px solid var(--main-fill); }
     .ex-slot.today { width: 100%; max-width: 56px; margin-top: 0; }   /* 예전 .today 규칙(margin-top 30px)이 겹치지 않게 */
@@ -530,7 +530,7 @@
     .bd-board { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 18px; padding: 16px; border-radius: 20px;
                 background: #faf8f5; box-shadow: inset 0 0 0 1px #f0ece6; }
     .bd-c { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 50%;
-            border: 1.5px dashed #d9d4cc; background: #fff; }
+            border: 1.5px solid #e6e1d9; background: #fff; }
     .bd-c b { font-size: 13px; font-weight: 700; color: #b5afa6; font-variant-numeric: tabular-nums; }
     .bd-c.miss { border-style: solid; border-color: #eee9e2; background: #f4f1ec; }
     .bd-c.miss b { color: #cdc7bd; }
@@ -601,7 +601,7 @@
 
     .bd-empty { grid-column: 1 / -1; width: 100%; max-width: 760px; margin: clamp(10px, 9vh, 110px) auto 0; padding: 56px 48px; text-align: center; background: #fff; border: 1px solid #ececec; border-radius: 30px; }
     .bd-empty-board { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; max-width: 440px; margin: 0 auto 28px; }
-    .bd-empty-board i { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed #d9d4cc; }
+    .bd-empty-board i { aspect-ratio: 1; border-radius: 50%; border: 1.5px solid #e6e1d9; }
     .bd-empty-board i.today { margin: 0; border: 2.5px solid #f24631; }
     .bd-empty h2 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -.7px; }
     .bd-empty p { margin: 10px 0 0; font-size: 16px; line-height: 1.7; color: #888; }
@@ -743,7 +743,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
-  <script src="./js/sidebar.js?v=20261203e"></script>
+  <script src="./js/sidebar.js?v=20261204"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -798,7 +798,7 @@
 
   <!-- 시험 계획 (이 브라우저에 저장) -->
   <script src="./js/api.js?v=20261202"></script>
-  <script src="./js/exams.js?v=20261203e"></script>
+  <script src="./js/exams.js?v=20261205"></script>
   <script src="./js/datepick.js?v=20261202"></script>
   <script>
     (function () {

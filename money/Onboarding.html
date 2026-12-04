@@ -181,7 +181,7 @@
     </section>
   </main>
 
-  <script src="./js/exams.js?v=20261203e"></script>
+  <script src="./js/exams.js?v=20261205"></script>
   <script>
     (function () {
       var E = window.EX, $ = function (id) { return document.getElementById(id); };
@@ -225,14 +225,14 @@
         if (!total || !d) return null;
         var days = Math.round((E.parse(d) - E.today()) / E.DAY);
         if (days < 0) return null;
-        var study = days >= 2 ? days - 1 : Math.max(days, 1);   /* 시험 전날은 복습일 */
+        var study = Math.max(days, 1);
         return { days: days, per: Math.ceil(total / study), unit: $('exUnit').value };
       }
       function showPreview() {
         var p = plan();
         $('preview').innerHTML = p
           ? (p.days === 0 ? '오늘이 시험이에요! 오늘 <b>' + E.fmt(p.per) + p.unit + '</b>을 끝내 봐요'
-                          : '하루 <b>' + E.fmt(p.per) + p.unit + '</b>씩 하면 돼요' + (p.days >= 2 ? '<br><small>시험까지 ' + p.days + '일 · 전날은 복습일로 비워 둘게요</small>' : ''))
+                          : '하루 <b>' + E.fmt(p.per) + p.unit + '</b>씩 하면 돼요' + (p.days >= 2 ? '<br><small>시험까지 ' + p.days + '일</small>' : ''))
           : '날짜를 고르면 하루 분량을 계산해 드려요';
       }
       $('exDate').addEventListener('input', function () { $('e4').textContent = ''; showPreview(); });

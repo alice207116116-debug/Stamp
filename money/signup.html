@@ -328,6 +328,7 @@
           <!-- 약관 동의 -->
           <div class="terms" id="agreeBox">
             <label class="terms-all"><input type="checkbox" id="agreeAll"><b>전체 동의하기</b></label>
+            <div class="terms-row"><label><input type="checkbox" data-term="age">[필수] 만 14세 이상이에요</label><button type="button" class="terms-view" data-view="age">보기 ›</button></div>
             <div class="terms-row"><label><input type="checkbox" data-term="service">[필수] 서비스 이용약관 동의</label><button type="button" class="terms-view" data-view="service">보기 ›</button></div>
             <div class="terms-row"><label><input type="checkbox" data-term="privacy">[필수] 개인정보 수집·이용 동의</label><button type="button" class="terms-view" data-view="privacy">보기 ›</button></div>
             <div class="terms-row"><label><input type="checkbox" data-term="marketing">[선택] 공부 응원 · 이벤트 알림 받기</label><button type="button" class="terms-view" data-view="marketing">보기 ›</button></div>
@@ -400,6 +401,11 @@
       });
       /* ---------- 약관 동의 ---------- */
       var TERMS = {
+        age: { req: true, title: '만 14세 이상 확인', body: [
+          ['왜 확인하나요?', '법에 따라 만 14세 미만의 개인정보를 받으려면 부모님(법정대리인)의 동의가 필요해요. 도장깨기는 지금 만 14세 이상만 가입할 수 있어요.'],
+          ['만 14세 미만이라면', '지금은 가입할 수 없어요. 부모님 동의를 받아 가입하는 기능은 준비 중이에요.'],
+          ['사실과 다르게 체크하면', '나이를 속여 가입한 것이 확인되면 계정과 기록이 지워질 수 있어요.']
+        ] },
         service: { req: true, title: '도장깨기 서비스 이용약관', body: [
           ['제1조 (목적)', '이 약관은 도장깨기(이하 "서비스")가 제공하는 시험 공부 계획 서비스를 이용하는 데 필요한 회원과 서비스 사이의 권리, 의무 및 책임 사항을 정해요.'],
           ['제2조 (용어의 뜻)', '① "회원"은 이 약관에 동의하고 가입해 서비스를 이용하는 사람이에요.\n② "시험 계획"은 회원이 직접 등록한 시험 이름, 날짜, 범위와 매일의 공부 기록이에요.'],

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
-  <script src="./js/demo.js?v=20261207"></script>
+  <script src="./js/demo.js?v=20261214"></script>
   <title>설정 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -568,16 +568,7 @@
     }
       /* 구분 가로선 없이 (여백으로만 나눠요) */
     .st-row, .st-faq details, #help .st-faq details:nth-child(2), .st-help-foot, .st-links, .st-grade { border-top: 0 !important; }
-      /* 자주 묻는 질문: 질문만 보이고, 누르면 창으로 답 */
-    .st-q { display: flex; align-items: center; gap: 12px; width: 100%; padding: 15px 2px; border: 0; background: none; cursor: pointer; text-align: left;
-            font: inherit; font-size: 15px; font-weight: 600; color: #222; }
-    .st-q::before { content: "Q"; flex-shrink: 0; font-weight: 800; color: var(--main-dark); }
-    .st-q::after { content: "›"; margin-left: auto; font-size: 20px; font-weight: 400; color: #bbb; }
-    .st-q:hover { color: var(--main-dark); }
-    .st-ans { margin-top: 14px; font-size: 15px; line-height: 1.75; color: #555; word-break: keep-all; }
-    .st-ans-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 22px; font-size: 13.5px; color: #999; }
-    @media (max-width: 640px) { .st-q { font-size: 14.5px; padding: 13px 2px; } }
-    /* 하루 목표 */
+      /* 하루 목표 */
     .st-goal-save { display: block; width: 100%; height: 44px; margin-top: 12px; border: 0; border-radius: 14px; background: var(--main-fill); color: #fff;
                     font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
     .st-goal-save:hover { background: var(--main-dark); }
@@ -658,7 +649,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
-  <script src="./js/sidebar.js?v=20261203e"></script>
+  <script src="./js/sidebar.js?v=20261204"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -820,15 +811,6 @@
     </section>
   </main>
 
-  <!-- 자주 묻는 질문 답 창 -->
-  <div class="st-modal" id="faqModal" hidden>
-    <div class="st-sheet" role="dialog" aria-modal="true" aria-labelledby="faqQ">
-      <div class="st-sheet-head"><h3 id="faqQ"></h3><button type="button" class="st-x" id="faqClose" aria-label="닫기">×</button></div>
-      <p class="st-ans" id="faqA"></p>
-      <div class="st-ans-foot"><span>해결이 안 됐나요?</span><button type="button" class="st-line" id="faqAsk">1:1 문의하기</button></div>
-    </div>
-  </div>
-
   <!-- 1:1 문의 창 -->
   <div class="st-modal" id="askModal" hidden>
     <form class="st-sheet st-form" id="askForm" role="dialog" aria-modal="true" aria-labelledby="askTitleH" novalidate>
@@ -929,7 +911,7 @@
 
 
   <script src="./js/api.js?v=20261202"></script>
-  <script src="./js/exams.js?v=20261203e"></script>
+  <script src="./js/exams.js?v=20261205"></script>
   <script>
     /* ===== 설정 ===== */
     (function () {
@@ -1093,17 +1075,11 @@
         ['알림이 안 와요.', '설정의 알림이 켜져 있는지, 브라우저에서 이 사이트 알림을 허용했는지 확인해 주세요.'],
         ['기록이 다른 기기에서도 보이나요?', '로그인하면 다른 기기에서도 이어서 쓸 수 있어요.']
       ];
-      var fm = $('faqModal');
-      function openFaq(i) {
-        if (i === false) { fm.hidden = true; document.body.style.overflow = ''; return; }
-        $('faqQ').textContent = FAQ[i][0]; $('faqA').textContent = FAQ[i][1];
-        fm.hidden = false; document.body.style.overflow = 'hidden';
-      }
-      $('stFaq').innerHTML = FAQ.map(function (q, i) { return '<button type="button" class="st-q" data-i="' + i + '"></button>'; }).join('');
-      $('stFaq').querySelectorAll('.st-q').forEach(function (b, i) { b.textContent = FAQ[i][0]; b.addEventListener('click', function () { openFaq(i); }); });
-      $('faqClose').addEventListener('click', function () { openFaq(false); });
-      fm.addEventListener('click', function (e) { if (e.target === fm) openFaq(false); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !fm.hidden) openFaq(false); });
+      $('stFaq').innerHTML = FAQ.map(function () { return '<details><summary></summary><p></p></details>'; }).join('');
+      $('stFaq').querySelectorAll('details').forEach(function (d, i) {
+        d.querySelector('summary').textContent = FAQ[i][0];
+        d.querySelector('p').textContent = FAQ[i][1];
+      });
 
       /* 1:1 문의 창 */
       var modal = $('askModal');
@@ -1113,7 +1089,6 @@
         else $('askOpen').focus();
       }
       $('askOpen').addEventListener('click', function () { openAsk(true); });
-      $('faqAsk').addEventListener('click', function () { openFaq(false); openAsk(true); });
       $('askClose').addEventListener('click', function () { openAsk(false); });
       modal.addEventListener('click', function (e) { if (e.target === modal) openAsk(false); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) openAsk(false); });

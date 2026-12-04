@@ -4,6 +4,28 @@ import { supabase } from '../supabase.js';
 
 const JWT_SECRET = process.env.SUPABASE_JWT_SECRET;
 
+/**
+ * 액세스 토큰 → auth.users.id
+ * - 예전 프로젝트(HS256)는 JWT 비밀키로 바로 확인
+ * - 새 프로젝트(ES256 등 비대칭 키)는 Supabase 에 물어봐서 확인 (결과는 토큰이 끝날 때까지 잠깐 기억)
+ */
+const seen = new Map(); // token → { sub, exp(ms) }
+async function verifyToken(token) {
+  try {
+    if (JWT_SECRET) return jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }).sub;
+  } catch {
+    /* HS256 이 아니면 아래로 */
+  }
+  const hit = seen.get(token);
+  if (hit && hit.exp > Date.now()) return hit.sub;
+  const { data, error } = await supabase().auth.getUser(token);
+  if (error || !data?.user) return null;
+  const exp = (jwt.decode(token)?.exp ?? 0) * 1000 || Date.now() + 60000;
+  if (seen.size > 500) seen.clear();
+  seen.set(token, { sub: data.user.id, exp });
+  return data.user.id;
+}
+
 /** 비동기 라우터용 try/catch 래퍼 */
 export const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -43,14 +65,10 @@ export async function requireAuth(req, res, next) {
     const token = header.startsWith('Bearer ') ? header.slice(7) : null;
     if (!token) return res.status(401).json({ error: '로그인이 필요해요' });
 
-    let payload;
-    try {
-      payload = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
-    } catch {
-      return res.status(401).json({ error: '로그인 정보가 만료됐어요. 다시 로그인해 주세요' });
-    }
+    const sub = await verifyToken(token).catch(() => null);
+    if (!sub) return res.status(401).json({ error: '로그인 정보가 만료됐어요. 다시 로그인해 주세요' });
 
-    req.authUid = payload.sub;
+    req.authUid = sub;
     const user = await resolveAppUser(req.authUid);
     req.userId = user.id;
     req.userEmail = user.email;
@@ -61,14 +79,11 @@ export async function requireAuth(req, res, next) {
 }
 
 /** 로그인 여부를 모르는 공개 라우트용 (있으면만 채운다) */
-export function optionalAuth(req, _res, next) {
+export async function optionalAuth(req, _res, next) {
   const header = req.headers.authorization || '';
   if (header.startsWith('Bearer ')) {
-    try {
-      req.authUid = jwt.verify(header.slice(7), JWT_SECRET, { algorithms: ['HS256'] }).sub;
-    } catch {
-      /* 토큰이 이상해도 공개 라우트는 그냥 진행 */
-    }
+    /* 토큰이 이상해도 공개 라우트는 그냥 진행 */
+    req.authUid = (await verifyToken(header.slice(7)).catch(() => null)) || undefined;
   }
   next();
 }

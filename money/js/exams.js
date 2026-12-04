@@ -70,11 +70,8 @@
     var u = upcoming(exams); if (!u.length) return null;
     return u.filter(function (e) { return e.id === focus; })[0] || u[0];
   }
-  /* 오늘부터 새 범위를 공부할 날 수 (설정에서 '시험 전날은 복습'을 켜 두면 전날은 빼요) */
-  function studyDays(ex) {
-    var L = left(ex), review = getUser().reviewDay !== false;
-    return (review && L >= 2) ? L - 1 : Math.max(L, 1);
-  }
+  /* 오늘부터 공부할 날 수 (시험 전날까지 모두 공부하는 날 · 복습일 없음) */
+  function studyDays(ex) { return Math.max(left(ex), 1); }
   /* 범위 없이 만든 시험: 하루에 공부하면 도장 1개 */
   function free(ex) { return !(ex.total > 0); }
   function goal(ex) {
@@ -220,7 +217,7 @@
   function sessions() { try { return JSON.parse(localStorage.getItem(SKEY) || '[]'); } catch (e) { return []; } }
   function addSession(s) {
     var list = sessions(); list.push(s);
-    try { localStorage.setItem(SKEY, JSON.stringify(list.slice(-300))); } catch (e) {}
+    try { localStorage.setItem(SKEY, JSON.stringify(list.slice(-2000))); } catch (e) {}
   }
   function minsOn(k) {
     return sessions().filter(function (s) { return s.day === k; }).reduce(function (t, s) { return t + s.mins; }, 0);
