@@ -6,7 +6,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
   <script src="./js/demo.js?v=20261215"></script>
-  <script src="./js/sync.js?v=20261218"></script>
+  <script src="./js/sync.js?v=20261219"></script>
   <title>타이머 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -383,9 +383,23 @@
     .tm-modes { display: inline-flex; gap: 4px; padding: 4px; border-radius: 99px; background: #f3f3f3; }
     .tm-modes button { height: 36px; padding: 0 16px; border: 0; border-radius: 99px; background: none; font-size: 14px; font-weight: 600; color: #777; }
     .tm-modes button.on { background: #fff; color: #141414; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    /* 집중 방식: 타이머(줄어들기) · 스톱워치(0초부터 올라가기) */
+    .tm-kind { display: flex; justify-content: center; gap: 6px; margin: 14px 0 -4px; }
+    .tm-kind[hidden] { display: none; }
+    .tm-kind button { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border: 1.5px solid #ececec; border-radius: 99px; background: #fff; font-size: 13px; font-weight: 600; color: #999; white-space: nowrap; }
+    .tm-kind button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .tm-kind button.on { border-color: #24211d; background: #24211d; color: #fff; }
+    .tm-up-tip { margin: 10px 0 0; text-align: center; font-size: 13px; color: #999; }
+    .tm-up-tip[hidden] { display: none; }
+    .tm-time.long { font-size: 52px; }
+    html.tm-zen .tm-up-tip { display: none; }
+    html.tm-zen .tm-kind { margin: 12px 0 0; }
     .tm-dial { position: relative; width: 300px; height: 300px; margin-top: 22px; }
     #tmAway { position: fixed; left: 50%; top: 24px; z-index: 300; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); padding: 8px 8px 8px 20px; border-radius: 999px; background: #24211d; color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.18); animation: tm-away-in .25s ease-out; }
     #tmAway[hidden] { display: none; }
+    #tmHint { position: fixed; left: 50%; top: 24px; z-index: 300; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 999px; background: #24211d; color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; box-shadow: 0 12px 30px rgba(0,0,0,.18); animation: tm-away-in .25s ease-out; }
+    #tmHint[hidden] { display: none; }
+    @media (max-width: 600px) { #tmHint { font-size: 13.5px; padding: 10px 16px; } }
     #tmAway button { flex-shrink: 0; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: #f24631; font: 700 14px 'Pretendard', sans-serif; color: #fff; cursor: pointer; }
     @keyframes tm-away-in { from { opacity: 0; transform: translate(-50%, -10px); } }
     @media (max-width: 600px) { #tmAway { gap: 10px; padding-left: 16px; font-size: 13.5px; } }
@@ -622,9 +636,10 @@
     html.tm-zen, html.tm-zen body { overflow: hidden; }
     html.tm-zen .tm-main { position: fixed; inset: 0; z-index: 150; justify-content: center; margin: 0; padding: 24px; border: 0; border-radius: 0;
                            background: #fafafa; box-shadow: none; animation: none !important; transform: none !important; opacity: 1 !important; }
-    html.tm-zen .tm-dial { width: min(64vh, 82vw); height: min(64vh, 82vw); }
+    html.tm-zen .tm-dial { width: min(58vh, 82vw); height: min(58vh, 82vw); }   /* 타이머·스톱워치 고르기 칸이 들어가도 한 화면에 */
     html.tm-zen .tm-time { font-size: min(15vh, 19vw); letter-spacing: -4px; }
     html.tm-zen .tm-mode, html.tm-zen .tm-for { font-size: 18px; }
+    html.tm-zen .tm-time.long { font-size: min(11vh, 14vw); letter-spacing: -3px; }   /* 1시간 넘은 스톱워치 (1:02:03) */
     html.tm-zen #tmZen { background: #141414; color: #fff; }
     #tmZen svg { fill: none !important; stroke: currentColor; }
     /* 거의 다 왔을 때: 조금만 더 버티기 (응원 한마디 + 결승선 + 심장박동) */
@@ -686,7 +701,7 @@
       <a href="./login.html" class="login-btn">로그인</a>
     </div>
   </header>
-  <script src="./js/sidebar.js?v=20261226"></script>
+  <script src="./js/sidebar.js?v=20261227"></script>
   <script>
     /* 지금 열린 페이지의 메뉴에만 밑줄 표시 */
     (function () {
@@ -758,6 +773,10 @@
           <button type="button" role="tab" data-mode="break">짧은 휴식</button>
           <button type="button" role="tab" data-mode="long">긴 휴식</button>
         </div>
+        <div class="tm-kind" id="tmKind" role="radiogroup" aria-label="집중 방식">
+          <button type="button" role="radio" data-up="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>타이머</button>
+          <button type="button" role="radio" data-up="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>스톱워치</button>
+        </div>
 
         <div class="tm-dial" id="tmDial">
           <div class="tm-fire" id="tmFire" aria-hidden="true"></div>
@@ -779,6 +798,7 @@
           <button type="button" class="tm-play" id="tmPlay"><svg viewBox="0 0 24 24" id="tmPlayIc"><path d="M8 5v14l11-7z"/></svg><span id="tmPlayTx">시작</span></button>
           <button type="button" class="tm-sub" id="tmZen" aria-label="집중 화면으로 크게 보기" aria-pressed="false" title="집중 화면 (크게 보기)"><svg viewBox="0 0 24 24" id="tmZenIc"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         </div>
+        <p class="tm-up-tip" id="tmUpTip" hidden>0초부터 올라가요 · 다 하면 ⟲ 를 눌러 기록해요</p>
 
 
         <!-- 집중 끝나면 -->
@@ -858,6 +878,20 @@
       if (!st.v50) { if (!st.running && st.mode === 'focus' && st.left === 1500000 && +pref.focus !== 25) st.left = 0; st.v50 = 1; }
       function dur(m) { return (m === 'focus' ? pref.focus : m === 'break' ? pref.break : pref.long) * 60000; }
       if (!st.left) st.left = dur(st.mode);
+      /* 집중 방식: st.up 이면 스톱워치 (0초부터 올라가요) · 마지막에 고른 걸 기억해요 */
+      if (st.up === undefined) st.up = !!pref.up;
+      function isUp() { return st.mode === 'focus' && !!st.up; }
+      function upNow(T) { return (st.upBase || 0) + (st.running && isUp() ? Math.max((T || Date.now()) - st.upStart, 0) : 0); }
+      /* T 시각에 멈춘 걸로 (타이머는 남은 시간, 스톱워치는 지금까지 한 시간을 남겨요) */
+      function stopAt(T) {
+        if (isUp()) st.upBase = upNow(T);
+        else st.left = Math.max(st.endAt - T, 0);
+        st.running = false;
+      }
+      function hms(ms) {
+        var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+        return (h ? h + ':' : '') + ('0' + m).slice(-2) + ':' + ('0' + x).slice(-2);
+      }
 
       var R = 2 * Math.PI * 116, ring = $('tmRing');
       $('tmFire').innerHTML = '<span class="tm-cheer" id="tmCheer"></span>';
@@ -889,6 +923,16 @@
       function mmss(ms) { var t = Math.max(0, Math.ceil(ms / 1000)); return ('0' + Math.floor(t / 60)).slice(-2) + ':' + ('0' + t % 60).slice(-2); }
       function leftNow() { return st.running ? st.endAt - Date.now() : st.left; }
       function paint() {
+        $('tmKind').hidden = st.mode !== 'focus';
+        $('tmKind').querySelectorAll('button').forEach(function (b) {
+          var me = (b.dataset.up === '1') === !!st.up;
+          b.classList.toggle('on', me); b.setAttribute('aria-checked', me ? 'true' : 'false');
+        });
+        $('tmUpTip').hidden = !isUp();
+        $('tmReset').title = isUp() ? '기록하고 처음으로' : '처음으로 되돌리기';
+        $('tmReset').setAttribute('aria-label', isUp() ? '기록하고 처음으로' : '처음으로');
+        if (isUp()) return paintUp();
+        $('tmTime').classList.remove('long');
         var left = leftNow(), total = dur(st.mode), ex = curEx();
         $('tmTime').textContent = mmss(left);
         $('tmMode').textContent = LABEL[st.mode] + (st.running ? ' 중' : '');
@@ -915,6 +959,24 @@
         var dots = ''; for (var i = 0; i < 4; i++) dots += '<i class="' + (i < st.count % 4 ? 'on' : '') + '"></i>';
         $('tmDots').innerHTML = dots;
         document.title = st.running ? mmss(left) + ' · ' + LABEL[st.mode] + ' | 도장깨기' : '타이머 | 도장깨기';
+      }
+      /* 스톱워치 화면: 0초부터 올라가고, 동그라미는 1시간에 한 바퀴 */
+      function paintUp() {
+        var e = upNow(), ex = curEx();
+        $('tmTime').textContent = hms(e);
+        $('tmTime').classList.toggle('long', e >= 3600000);
+        $('tmMode').textContent = '집중' + (st.running ? ' 중' : '');
+        $('tmFor').textContent = ex ? ex.name : '자유 공부';
+        $('tmDial').classList.remove('rest', 'fire', 'hot', 'last');
+        ring.style.strokeDashoffset = R * (1 - (e % 3600000) / 3600000);
+        document.querySelectorAll('.tm-modes button').forEach(function (b) {
+          var me = b.dataset.mode === 'focus';
+          b.classList.toggle('on', me); b.setAttribute('aria-selected', me ? 'true' : 'false');
+          b.textContent = LABEL[b.dataset.mode] + ' ' + (me ? pref.focus : b.dataset.mode === 'break' ? pref.break : pref.long) + '분';   /* 스톱워치여도 탭 글씨는 그대로 */
+        });
+        $('tmPlayTx').textContent = st.running ? '잠깐 멈춤' : (e ? '이어서' : '시작');
+        $('tmPlayIc').innerHTML = st.running ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M8 5v14l11-7z"/>';
+        document.title = st.running ? hms(e) + ' · 집중 | 도장깨기' : '타이머 | 도장깨기';
       }
 
       /* 오늘 · 이번 주 · 기록 */
@@ -949,20 +1011,78 @@
       function loop() {
         clearInterval(timer);
         if (!st.running) return;
+        var hour = Math.floor(upNow() / 3600000);
         timer = setInterval(function () {
-          if (leftNow() <= 0) return finish();
+          if (isUp()) {
+            /* 스톱워치는 끝이 없어서, 1시간마다 쉬어 가라고 알려 줘요 */
+            var h = Math.floor(upNow() / 3600000);
+            if (h > hour) { hour = h; beep(); hint(h + '시간 지났어요 · 잠깐 쉬어 가도 좋아요'); }
+          } else if (leftNow() <= 0) return finish();
           paint();
           if (Date.now() - (st.seenAt || 0) > 15000) { st.seenAt = Date.now(); keep(STKEY, st); }  /* 마지막으로 본 시각 */
         }, 250);
       }
-      function start() { st.running = true; st.endAt = Date.now() + st.left; keep(STKEY, st); loop(); paint(); }
-      function pause() { st.left = Math.max(leftNow(), 0); st.running = false; keep(STKEY, st); loop(); paint(); }
+      function start() {
+        st.running = true;
+        if (isUp()) st.upStart = Date.now(); else st.endAt = Date.now() + st.left;
+        keep(STKEY, st); loop(); paint();
+      }
+      function pause() { stopAt(Date.now()); keep(STKEY, st); loop(); paint(); }
       function setMode(m) { st.mode = m; st.running = false; st.left = dur(m); keep(STKEY, st); loop(); paint(); }
+      /* 스톱워치 끝내기: 지금까지 한 시간을 기록하고 0으로 */
+      function finishUp() {
+        var e = upNow(), mins = Math.floor(e / 60000);
+        st.running = false; st.upBase = 0; keep(STKEY, st); loop();
+        if (mins >= 1) { var ex = record(mins); showDone(mins, ex); }
+        else if (e > 0) hint('1분은 넘어야 기록돼요');
+        paint();
+      }
+      /* 타이머 ↔ 스톱워치: 지금까지 한 시간을 그대로 이어서, 돌던 중이면 계속 돌아요
+         · 타이머 → 스톱워치: 한 시간(정한 시간 − 남은 시간)부터 올라가요
+         · 스톱워치 → 타이머: 정한 시간에서 한 시간을 뺀 만큼 남아요 (이미 넘겼으면 집중 끝으로 기록) */
+      function setKind(up) {
+        if (!!st.up === up) return;
+        var now = Date.now(), total = dur('focus');
+        var done = isUp() ? upNow(now) : Math.max(total - Math.max(leftNow(), 0), 0);
+        st.up = up; pref.up = up; keep(PKEY, pref);
+        if (st.mode === 'focus') {
+          if (up) {
+            st.upBase = done; st.upStart = now;
+            st.left = total;
+          } else {
+            st.upBase = 0;
+            if (done >= total) {
+              /* 정한 시간을 이미 넘겼으면: 한 만큼 기록하고 집중을 마쳐요 */
+              var mins = Math.floor(done / 60000);
+              st.running = false; st.left = total; keep(STKEY, st); loop();
+              beep();
+              if (mins >= 1) { var ex = record(mins); showDone(mins, ex); }
+              next(); return;
+            }
+            st.left = total - done;
+            if (st.running) st.endAt = now + st.left;
+          }
+        }
+        keep(STKEY, st); loop(); paint();
+      }
+      $('tmKind').querySelectorAll('button').forEach(function (b) {
+        b.addEventListener('click', function () { setKind(b.dataset.up === '1'); });
+      });
+      /* 잠깐 뜨는 알림 */
+      function hint(msg) {
+        var box = $('tmHint');
+        if (!box) { box = document.createElement('div'); box.id = 'tmHint'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
+        box.textContent = msg; box.hidden = false;
+        clearTimeout(hint.t); hint.t = setTimeout(function () { box.hidden = true; }, 4000);
+      }
       /* 탭으로 바꿀 때: 하던 집중 시간은 버리지 않고 남겨 뒀다가, 집중으로 돌아오면 이어서 해요 */
       function switchMode(m) {
         if (m === st.mode) return;
-        var left = leftNow();
-        if (st.mode === 'focus' && left > 0 && left < dur('focus')) st.keepFocus = left;
+        if (isUp()) { if (st.running) stopAt(Date.now()); }   /* 스톱워치는 멈춰서 그대로 남겨요 */
+        else {
+          var left = leftNow();
+          if (st.mode === 'focus' && left > 0 && left < dur('focus')) st.keepFocus = left;
+        }
         st.mode = m; st.running = false;
         if (m === 'focus' && st.keepFocus) { st.left = st.keepFocus; st.keepFocus = 0; }
         else st.left = dur(m);
@@ -999,6 +1119,7 @@
 
       /* 넘기기: 집중 중이면 지금까지 한 시간만 기록 */
       if ($('tmSkip')) $('tmSkip').addEventListener('click', function () {
+        if (isUp()) return finishUp();
         if (st.mode === 'focus') {
           var done = Math.floor((dur('focus') - Math.max(leftNow(), 0)) / 60000);
           if (done >= 1) { var ex = record(done); showDone(done, ex); }
@@ -1006,7 +1127,7 @@
         next();
       });
       $('tmPlay').addEventListener('click', function () { st.running ? pause() : start(); });
-      if ($('tmReset')) $('tmReset').addEventListener('click', function () { setMode(st.mode); });
+      if ($('tmReset')) $('tmReset').addEventListener('click', function () { isUp() ? finishUp() : setMode(st.mode); });
       document.querySelectorAll('.tm-modes button').forEach(function (b) {
         b.addEventListener('click', function () { switchMode(b.dataset.mode); });
       });
@@ -1026,7 +1147,7 @@
         $('tmDone').hidden = false;
         clearTimeout(showDone.t); showDone.t = setTimeout(closeDone, 2600);
       }
-      function closeDone() { $('tmDone').hidden = true; if (pref.auto && !st.running) start(); }
+      function closeDone() { $('tmDone').hidden = true; if (pref.auto && !st.running && !isUp()) start(); }   /* 스톱워치는 저절로 다시 시작하지 않아요 */
       $('tmAmt').addEventListener('input', function () { var v = E.num(this.value); this.value = v ? E.fmt(v) : ''; $('tmErr').textContent = ''; });
       $('tmDoneSkip').addEventListener('click', closeDone);
       $('tmDone').addEventListener('click', function () { clearTimeout(showDone.t); closeDone(); });
@@ -1161,7 +1282,7 @@
       function stopAway() {
         if (!away || away.paused || !st.running) return;
         away.paused = true;
-        st.running = false; st.left = Math.max(away.left, 0); st.leaves = (st.leaves || 0) + 1;
+        stopAt(away.at); st.leaves = (st.leaves || 0) + 1;
         keep(STKEY, st); loop(); paint();
       }
       function comeBack() {
@@ -1207,11 +1328,11 @@
       drawExams(); drawStats(); paint();
       if (st.running && st.mode === 'focus' && lastSeen && Date.now() - lastSeen > 60000) {
         var gone0 = Date.now() - lastSeen;
-        st.left = Math.max(st.endAt - lastSeen, 0); st.running = false;
+        stopAt(lastSeen);
         st.leaves = (st.leaves || 0) + 1; st.awayMs = (st.awayMs || 0) + Math.min(gone0, AWAY_CAP);
         keep(STKEY, st); paint(); showAway(gone0);
       }
-      if (st.running) { if (leftNow() <= 0) finish(); else loop(); }
+      if (st.running) { if (!isUp() && leftNow() <= 0) finish(); else loop(); }
       window.addEventListener('beforeunload', function () { unloading = true; st.seenAt = Date.now(); keep(STKEY, st); });
       /* 뒤로 가기로 이 페이지에 돌아오면(브라우저가 페이지를 그대로 꺼내 줘요) 다시 지켜봐요 */
       window.addEventListener('pageshow', function (e) {
@@ -1221,7 +1342,7 @@
         try { st = JSON.parse(localStorage.getItem(STKEY) || 'null') || st; } catch (x) {}
         if (st.running && st.mode === 'focus' && s0 && Date.now() - s0 > AWAY_GRACE) {
           var g = Date.now() - s0;
-          st.left = Math.max(st.endAt - s0, 0); st.running = false;
+          stopAt(s0);
           st.leaves = (st.leaves || 0) + 1; st.awayMs = (st.awayMs || 0) + Math.min(g, AWAY_CAP);
           keep(STKEY, st); showAway(g);
         }

@@ -119,6 +119,7 @@
         var pref = JSON.parse(get(L, 'stamp-timer') || '{}'), f = (+pref.focus || 50) * 60000;
         var rest = (st.mode === 'focus' && +st.left > 0 && +st.left < f) ? +st.left : f;   /* 하던 게 있으면 남은 시간부터 */
         st.mode = 'focus'; st.running = true; st.left = rest; st.endAt = Date.now() + rest; st.seenAt = Date.now(); st.keepFocus = 0;
+        if (st.up) st.upStart = Date.now();   /* 스톱워치면 하던 시간에서 이어서 올라가요 */
         s0.call(L, 'stamp-timer-state', JSON.stringify(st));
       }
     } catch (e) {}

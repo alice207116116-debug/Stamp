@@ -152,7 +152,9 @@
     var st = rd(); if (!st || !st.awayAt) return;
     var at = st.awayAt, g = Date.now() - at; delete st.awayAt;
     if (st.running && st.mode === 'focus' && g >= GRACE) {
-      st.left = Math.max(st.endAt - at, 0); st.running = false;
+      if (st.up) st.upBase = (st.upBase || 0) + Math.max(at - (st.upStart || at), 0);   /* 스톱워치: 비우기 전까지 한 시간만 */
+      else st.left = Math.max(st.endAt - at, 0);
+      st.running = false;
       st.leaves = (st.leaves || 0) + 1; st.awayMs = (st.awayMs || 0) + Math.min(g, CAP);
       wr(st); toast(g);
     } else { st.seenAt = Date.now(); wr(st); }
