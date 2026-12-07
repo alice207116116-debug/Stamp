@@ -49,6 +49,13 @@
     var path = '/store' + (!first && at ? '?since=' + encodeURIComponent(at) : '');
     var res = xhr('GET', path, null, tk);
     if (res.status === 401) { tk = refreshNow(); res = tk ? xhr('GET', path, null, tk) : res; }
+    /* 로그인이 끝났는데 새로 받지도 못하면: 저장이 안 되니 그대로 두지 않고 다시 로그인하게 해요 */
+    if (res.status === 401) {
+      [L, S].forEach(function (st) { [TOKEN, REFRESH, 'wolyeoyu-login'].forEach(function (k) { try { r0.call(st, k); } catch (e) {} }); });
+      clearLocal(); try { r0.call(S, 'stamp-acct'); } catch (e) {}
+      location.replace('./login.html?expired=1');
+      return;
+    }
     if (res.status === 200 && res.data && res.data.fresh) {
       acct = { id: me, setup: !!res.data.setup_done, test: !!res.data.is_test };
     } else if (res.status === 200 && res.data) {

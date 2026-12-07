@@ -6,7 +6,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
   <script src="./js/demo.js?v=20261215"></script>
-  <script src="./js/sync.js?v=20261220"></script>
+  <script src="./js/sync.js?v=20261221"></script>
   <title>홈 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -404,15 +404,15 @@
     .ex-subs { display: flex; flex-direction: column; gap: 8px; }
     .ex-subs[hidden] { display: none; }
     .ex-subs-list { display: flex; flex-direction: column; gap: 8px; }
-    .ex-srow { display: grid; grid-template-columns: 58px minmax(0, 1fr) minmax(0, 1fr) 64px 36px; align-items: center; gap: 8px; }
+    .ex-srow { display: grid; grid-template-columns: 58px minmax(0, 1fr) minmax(0, 1fr) 48px 40px; align-items: center; gap: 8px; }
     .ex-srow .tg { height: 26px; line-height: 26px; border-radius: 8px; background: var(--main-tint); color: var(--main-dark); font-size: 12.5px; font-weight: 700; text-align: center; white-space: nowrap; }
     /* 단위 칸: 글자만 있든(쪽·강) 고르든(직접) 같은 크기의 칸으로 */
     .ex-srow .ut, .ex-srow .su { box-sizing: border-box; align-self: stretch; min-height: 44px; border-radius: 12px; font: 600 14.5px 'Pretendard', sans-serif; text-align: center; }
     .ex-srow .ut { display: flex; align-items: center; justify-content: center; background: #f6f5f3; color: #666; }
     .ex-srow .su { -webkit-appearance: none; appearance: none; text-align-last: center; border: 1.5px solid #e2e2e2; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 12px; color: #141414; cursor: pointer; }
-    @media (max-width: 560px) { .ex-srow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 52px 36px; gap: 6px; } .ex-srow .tg { display: none; } }
+    @media (max-width: 560px) { .ex-srow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 46px 40px; gap: 6px; } .ex-srow .tg { display: none; } }
     .ex-subs .ex-lb em { font-style: normal; font-weight: 500; color: #aaa; margin-left: 4px; }
-    .ex-srow .su { width: 100%; padding: 0 20px 0 6px; }
+    .ex-srow .su { width: 100%; padding: 0 14px 0 2px; background-position: right 5px center; background-size: 10px; }
     .ex-chip-sep { width: 1px; height: 20px; margin: 0 2px; background: #e6e1d9; align-self: center; }
     .ex-chip.mat { border-color: #d9d3cb; background: #f7f5f2; }
     .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -421,7 +421,13 @@
     .ex-chip.on { border-color: var(--main-fill); background: var(--main-tint); color: var(--main-dark); }
     .ex-chip.own { border-style: dashed; }
     .ex-srow i { font-style: normal; color: #aaa; text-align: center; }
-    .ex-srow .sx { width: 36px; height: 36px; border: 0; border-radius: 10px; background: #f2f2f2; font-size: 18px; color: #888; cursor: pointer; }
+    .ex-srow .sx { width: 40px; height: 40px; border: 0; border-radius: 10px; background: #f2f2f2; font-size: 18px; color: #888; cursor: pointer; }
+    /* 한 줄 안의 표(교과서) · 이름 · 범위 · 단위 · × 높이를 모두 40으로 맞춰요 */
+    .ex-srow .tg, .ex-srow .ut, .bd-modal .ex-form .ex-srow input, .bd-modal .ex-form .ex-srow select, .ex-srow input, .ex-srow select { box-sizing: border-box; height: 40px; min-height: 0; border-radius: 10px; }
+    .ex-srow .tg { display: flex; align-items: center; justify-content: center; line-height: 1; }
+    .ex-srow .ut, .ex-srow .su { align-self: center; }
+    .ex-srow input { font-size: 14.5px; }
+    @media (max-width: 560px) { .ex-srow .tg { display: none; } }   /* 휴대폰은 표 없이 (이름 칸에 흐리게 보여요) */
     .ex-subs-add { align-self: flex-start; height: 36px; padding: 0 14px; border: 1.5px dashed #ddd8d1; border-radius: 10px; background: #fff; font: 700 13.5px 'Pretendard', sans-serif; color: #666; cursor: pointer; }
     .ex-subs-add:hover { border-color: var(--main-fill); color: var(--main-dark); }
     .ex-range select { width: 84px; flex-shrink: 0; }
@@ -1163,8 +1169,8 @@
           (k ? '<span class="ut">' + u + '</span>' : '<select class="su" aria-label="단위">' + UNITS.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select>') +
           '<button type="button" class="sx" aria-label="이 줄 빼기">×</button>';
         d.dataset.u = u;
-        d.querySelector('.sn').value = name == null ? (k ? k[0] : '') : name;
-        d.querySelector('.sn').placeholder = k ? k[2] : '이름';
+        d.querySelector('.sn').value = name == null ? '' : name;   /* 앞에 '교과서' 표가 있으니 이름 칸은 비워 둬요 (안 적으면 '교과서'로 저장) */
+        d.querySelector('.sn').placeholder = k ? (matchMedia('(max-width: 560px)').matches ? k[0] : '예: ' + k[2]) : '이름';   /* 휴대폰은 앞의 표가 안 보여서 종류 이름을 흐리게 */
         if (!k) d.querySelector('.su').value = u;
         if (range) d.querySelector('.sr').value = range;
         $('fSubList').appendChild(d);
@@ -1241,8 +1247,9 @@
           var rows = $('fSubList').querySelectorAll('.ex-srow');
           for (var i = 0; i < rows.length; i++) {
             var rn = rows[i].querySelector('.sn'), rr = rows[i].querySelector('.sr');
-            var sn = rn.value.trim(), r = rng(rr.value);
+            var sn = rn.value.trim(), r = rng(rr.value), tg = rows[i].querySelector('.tg').textContent;
             if (!sn && !rr.value.trim()) continue;
+            if (!sn && tg !== '직접') sn = tg;   /* 이름을 안 적었으면 교과서 · 문제집처럼 고른 종류로 */
             if (!sn) { err.textContent = '이름을 적어 주세요 (예: 쎈 수학)'; return rn.focus(); }
             if (!r) { err.textContent = sn + ' 범위를 32-120처럼 적어 주세요'; return rr.focus(); }
             var su0 = rows[i].querySelector('.su') ? rows[i].querySelector('.su').value : rows[i].dataset.u;

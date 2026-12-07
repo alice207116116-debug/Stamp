@@ -352,6 +352,10 @@
           .catch(function (err) { btn.disabled = false; btn.textContent = '다시 보내기'; showToast(err.message); });
       }
       $('vResend').addEventListener('click', function () { resendMail($('mail').value.trim(), this); });
+      if (/[?&]expired=1/.test(location.search)) {   /* 로그인이 끝나서 저장이 안 될 때 여기로 와요 */
+        history.replaceState(null, '', location.pathname);
+        setTimeout(function () { showToast('로그인이 끝났어요. 다시 로그인하면 이어서 저장돼요'); }, 50);
+      }
       if (/[?&]verified=1/.test(location.search) && !/access_token/.test(location.hash)) {
         history.replaceState(null, '', location.pathname);
         setTimeout(function () { showToast('이메일 인증이 끝났어요. 로그인해 주세요'); }, 50);
