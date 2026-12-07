@@ -1017,6 +1017,14 @@
         if (line !== '평균' && subs.indexOf(line) < 0) line = '평균';
         $('scLine').innerHTML = ['평균'].concat(subs).map(function (n) { return '<button type="button" role="tab" data-l="' + esc(n) + '" aria-selected="' + (n === line) + '">' + esc(n) + '</button>'; }).join('');
         drawChart(s);
+        /* 휴대폰: 고른 탭이 가려지지 않게 보이는 곳으로 밀어요 */
+        ['scTabs', 'scLine'].forEach(function (id) {
+          var box = $(id), on = box.querySelector('[aria-selected="true"]');
+          if (!on || box.scrollWidth <= box.clientWidth) return;
+          var b = box.getBoundingClientRect(), r = on.getBoundingClientRect();
+          if (r.right > b.right) box.scrollLeft += r.right - b.right + 4;
+          else if (r.left < b.left) box.scrollLeft -= b.left - r.left + 4;
+        });
       }
 
       var lastS = null, rzT = 0;

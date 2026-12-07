@@ -6,6 +6,17 @@ import { PHONE_RE, onlyDigits, sendCode, verifyCode, useToken } from '../sms.js'
 
 const r = Router();
 
+/* 로그인·메일 링크가 돌아올 주소: 지금 접속한 주소(임시 링크·집 안 주소)로 돌려보내요.
+   아무 주소나 믿지 않고, 이 컴퓨터·집 안·임시 링크 주소만 써요 */
+const OK_HOST = /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|[a-z0-9-]+\.trycloudflare\.com)(:\d+)?$/i;
+function appUrl(req) {
+  const fallback = process.env.APP_URL ?? 'http://localhost:4000';
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '');
+  if (!OK_HOST.test(host)) return fallback;
+  const proto = /trycloudflare\.com$/i.test(host.split(':')[0]) ? 'https' : (req.headers['x-forwarded-proto'] || req.protocol || 'http');
+  return `${proto}://${host}`;
+}
+
 /** yeoyu@mail.com → ye***@mail.com */
 function maskEmail(m) {
   const [id, host] = String(m).split('@');
@@ -60,7 +71,7 @@ r.post(
       return res.status(400).json({ error: '보호자 휴대폰 인증을 다시 해 주세요', code: 'guardian_unverified' });
     }
 
-    const { data, error } = await supabase().auth.signUp({ email, password, options: { data: { phone }, emailRedirectTo: `${process.env.APP_URL ?? 'http://localhost:4000'}/login.html?verified=1` } });
+    const { data, error } = await supabase().auth.signUp({ email, password, options: { data: { phone }, emailRedirectTo: `${appUrl(req)}/login.html?verified=1` } });
     if (error) {
       if (/already|registered|exists/i.test(error.message)) return res.status(409).json(TAKEN);
       return res.status(400).json({ error: error.message });
@@ -167,7 +178,7 @@ r.post(
       .auth.resend({
         type: 'signup',
         email,
-        options: { emailRedirectTo: `${process.env.APP_URL ?? 'http://localhost:4000'}/login.html?verified=1` },
+        options: { emailRedirectTo: `${appUrl(req)}/login.html?verified=1` },
       })
       .catch(() => {});
     res.json({ ok: true });
@@ -204,7 +215,7 @@ r.get(
     if (!['kakao', 'google'].includes(provider)) return res.status(400).json({ error: '지원하지 않는 로그인이에요' });
     const { data, error } = await supabase().auth.signInWithOAuth({
       provider,
-      options: { redirectTo: `${process.env.APP_URL ?? 'http://localhost:4000'}/login.html`, skipBrowserRedirect: true },
+      options: { redirectTo: `${appUrl(req)}/login.html`, skipBrowserRedirect: true },
     });
     if (error || !data?.url) return res.status(400).json({ error: '지금은 이 방법으로 로그인할 수 없어요' });
     res.json({ url: data.url });
@@ -243,7 +254,7 @@ r.post(
     const { email } = req.body ?? {};
     if (!email) return res.status(400).json({ error: '이메일을 입력해 주세요' });
     await supabase().auth.resetPasswordForEmail(email, {
-      redirectTo: `${process.env.APP_URL ?? 'http://localhost:4000'}/login.html`,
+      redirectTo: `${appUrl(req)}/login.html`,
     });
     // 이메일 존재 여부를 알리지 않도록 항상 성공으로 응답
     res.json({ ok: true });

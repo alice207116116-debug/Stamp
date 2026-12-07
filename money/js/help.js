@@ -17,7 +17,8 @@
     '.hp-tabs{display:flex;gap:4px;margin:12px 26px 0;padding:4px;border-radius:14px;background:#f4f4f4}',
     '.hp-tabs button{flex:1;height:36px;border:0;border-radius:10px;background:none;font:700 14px Pretendard,sans-serif;color:#888;cursor:pointer}',
     '.hp-tabs button[aria-selected="true"]{background:#fff;color:#141414;box-shadow:0 1px 4px rgba(0,0,0,.12)}',
-    '.hp-body{overflow-y:auto;padding:16px 26px 24px}',
+    '.hp-body{display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:16px 26px 24px}',
+    '.hp-body>[data-p]{flex:1 0 auto}',
     '.hp-faq details{border-top:1px solid #f0f0f0}.hp-faq details:first-child{border-top:0}',
     '.hp-faq summary{display:flex;align-items:center;gap:10px;padding:14px 2px;list-style:none;cursor:pointer;font-size:15px;font-weight:600;color:#222}',
     '.hp-faq summary::-webkit-details-marker{display:none}',
@@ -34,7 +35,9 @@
     '.hp-send:disabled{opacity:.6}',
     '.hp-err{min-height:18px;margin:0;font-size:13px;color:#c9483b}',
     '.hp-ok{padding:28px 10px;text-align:center;font-size:15px;color:#555}.hp-ok b{display:block;margin-bottom:6px;font-size:18px;color:#141414}',
-    '.hp-tel{display:block;padding:18px;border-radius:16px;background:#fafafa;text-align:center;text-decoration:none}',
+    '.hp-tel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:100%;box-sizing:border-box;padding:18px;border-radius:16px;background:#fafafa;text-align:center;text-decoration:none}',
+    '.hp-tel em{display:block;margin-top:14px;font-size:13px;font-style:normal;color:#bbb}',
+    '[data-p="tel"]{display:flex;flex-direction:column}',
     '.hp-tel b{display:block;font-size:24px;font-weight:800;color:#141414;letter-spacing:-.5px}',
     '.hp-tel small{display:block;margin-top:4px;font-size:13px;color:#999}'
   ].join('');
@@ -44,7 +47,9 @@
     ['어떤 서비스인가요?', '시험 날짜와 범위를 넣으면 하루에 공부할 분량을 나눠 주고, 다 하면 도장을 찍어 주는 시험 계획표예요.'],
     ['가입하지 않고도 써 볼 수 있나요?', '로그인하지 않으면 홈 화면만 볼 수 있어요. 시험을 넣고 도장을 찍으려면 가입해 주세요. 가입하면 다른 기기에서도 기록이 이어져요.'],
     ['비밀번호를 잊어버렸어요.', '로그인 화면의 ‘비밀번호 찾기’를 누르고 가입한 이메일을 적으면 다시 정할 수 있는 링크를 보내 드려요.'],
-    ['초등학생부터 공무원 시험까지 쓸 수 있나요?', '네. 시작할 때 나의 유형(초·중·고·대학생, 어학, 공무원, 자격증)을 고르면 자주 보는 시험을 추천해 드려요.']
+    ['초등학생부터 공무원 시험까지 쓸 수 있나요?', '네. 시작할 때 나의 유형(초·중·고·대학생, 어학, 공무원, 자격증)을 고르면 자주 보는 시험을 추천해 드려요.'],
+    ['공부한 시간은 어디서 보나요?', '타이머로 공부하면 ‘공부 기록’ 페이지에 날마다 쌓여요. 하루 공부 시간과 집중이 잘 된 시간대도 볼 수 있어요.'],
+    ['점수판 등급은 어떻게 정해지나요?', '등급은 직접 적을 수 있어요. 수능·모의고사의 영어와 한국사는 점수만 적으면 등급을 알아서 채워 드려요.']
   ];
 
   var m = document.createElement('div');
@@ -66,7 +71,7 @@
           '<p class="hp-err" role="alert"></p>' +
           '<button type="submit" class="hp-send">문의 보내기</button>' +
         '</form>' +
-        '<div data-p="tel" hidden><a class="hp-tel" href="tel:15880000"><b>1588-0000</b><small>평일 09:00–18:00 · 점심 12:00–13:00 제외</small></a></div>' +
+        '<div data-p="tel" hidden><a class="hp-tel" href="tel:15880000"><b>1588-0000</b><small>평일 09:00–18:00 · 점심 12:00–13:00 제외</small><em>휴대폰에서 누르면 바로 전화가 걸려요</em></a></div>' +
       '</div>' +
     '</div>';
   document.body.appendChild(m);
@@ -83,11 +88,19 @@
     m.querySelectorAll('[data-p]').forEach(function (p) { p.hidden = p.dataset.p !== t; });
   }
   m.querySelectorAll('.hp-tabs button').forEach(function (b) { b.addEventListener('click', function () { tab(b.dataset.t); }); });
+  /* 창 높이 = 가장 긴 탭(1:1 문의)에 딱 맞게. 탭을 바꿔도 크기가 그대로예요 */
+  function fit() {
+    var body = m.querySelector('.hp-body'), max = 0;
+    body.style.height = '';
+    ['ask', 'tel', 'faq'].forEach(function (t) { tab(t); max = Math.max(max, body.scrollHeight); });
+    var room = window.innerHeight * 0.88 - (body.getBoundingClientRect().top - m.querySelector('.hp-box').getBoundingClientRect().top);
+    body.style.height = Math.min(max, room) + 'px';
+  }
 
   var last = null;
   function open(e) {
     if (e) e.preventDefault();
-    last = document.activeElement; tab('faq'); m.hidden = false; document.body.style.overflow = 'hidden';
+    last = document.activeElement; m.hidden = false; fit(); document.body.style.overflow = 'hidden';
     var mail = document.getElementById('mail');
     if (mail && mail.value) m.querySelector('[name="mail"]').value = mail.value;
     setTimeout(function () { m.querySelector('.hp-x').focus(); }, 30);
