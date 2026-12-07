@@ -389,10 +389,34 @@
     .tm-kind button { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border: 1.5px solid #ececec; border-radius: 99px; background: #fff; font-size: 13px; font-weight: 600; color: #999; white-space: nowrap; }
     .tm-kind button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .tm-kind button.on { border-color: #24211d; background: #24211d; color: #fff; }
+    /* 무슨 공부: 알약 버튼 한 줄 (넘치면 옆으로 밀어요) */
+    .tm-pick { display: flex; gap: 6px; max-width: 100%; margin: 12px 0 -4px; padding: 2px 2px 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .tm-grid > * { min-width: 0; }   /* 알약 줄이 길어도 카드가 넓어지지 않게 */
+    .tm-pick::-webkit-scrollbar { display: none; }
+    .tm-pick[hidden] { display: none; }
+    .tm-pick > :first-child { margin-left: auto; }
+    .tm-pick > :last-child { margin-right: auto; }
+    .tm-pick button { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px 0 6px; border: 1.5px solid #ececec; border-radius: 99px; background: #fff; font-size: 13px; font-weight: 600; color: #555; white-space: nowrap; cursor: pointer; }
+    .tm-pick button i { font-style: normal; padding: 3px 7px; border-radius: 99px; background: #f3f3f3; font-size: 11px; font-weight: 800; color: #888; }
+    .tm-pick button.soon i { color: #d6382a; }
+    .tm-pick button.free { padding-left: 13px; }
+    .tm-pick button.on { border-color: #f24631; background: #f24631; color: #fff; }
+    .tm-pick button.on i { background: rgba(255,255,255,.25); color: #fff; }
+    .tm-pick.lock button { cursor: default; }
+    .tm-pick.lock button:not(.on) { opacity: .4; }
+    html.tm-zen .tm-pick { display: none; }
     .tm-up-tip { margin: 10px 0 0; text-align: center; font-size: 13px; color: #999; }
     .tm-up-tip[hidden] { display: none; }
     .tm-time.long { font-size: 52px; }
     html.tm-zen .tm-up-tip { display: none; }
+    /* 타이머/스톱워치는 '타이머 설정'에서 골라요 · 시계 카드에는 전체 화면일 때만 보여요 */
+    .tm-main .tm-kind, .tm-up-tip { display: none !important; }
+    html.tm-zen .tm-main .tm-kind:not([hidden]) { display: flex !important; }
+    .tm-kind-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #f3f3f3; }
+    .tm-kind-row > span { font-size: 14.5px; font-weight: 600; color: #333; }
+    .tm-kind-row small { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; color: #999; }
+    .tm-kind-row .tm-kind { flex-shrink: 0; margin: 0; }
+    .tm-kind-row + .tm-toggle { border-top: 0; }
     html.tm-zen .tm-kind { margin: 12px 0 0; }
     .tm-dial { position: relative; width: 300px; height: 300px; margin-top: 22px; }
     #tmAway { position: fixed; left: 50%; top: 24px; z-index: 300; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); padding: 8px 8px 8px 20px; border-radius: 999px; background: #24211d; color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.18); animation: tm-away-in .25s ease-out; }
@@ -411,7 +435,7 @@
     .tm-mode { font-size: 15px; font-weight: 700; color: var(--main-dark); }
     .tm-dial.rest .tm-mode { color: #2f8a5b; }
     .tm-time { font-size: 68px; font-weight: 800; letter-spacing: -2px; line-height: 1; color: #141414; font-variant-numeric: tabular-nums; }
-    .tm-for { max-width: 200px; overflow: hidden; font-size: 13.5px; color: #999; white-space: nowrap; text-overflow: ellipsis; }
+    .tm-for { max-width: 200px; overflow: hidden; font-size: 13.5px; font-weight: 700; color: #f24631; white-space: nowrap; text-overflow: ellipsis; }
     .tm-dots { display: none !important; }
     .tm-dots i { width: 10px; height: 10px; border-radius: 50%; background: #e6e6e6; }
     .tm-dots i.on { background: var(--main-fill); }
@@ -427,7 +451,6 @@
     .tm-sub:hover { background: #eaeaea; color: #141414; }
     .tm-sub svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .tm-sub:last-child svg path:first-child { fill: currentColor; stroke: none; }
-    .tm-pick { width: 100%; margin-top: 26px; padding-top: 20px; border-top: 1px solid #f1f1f1; text-align: center; }
     .tm-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
     .tm-chips button { height: 34px; padding: 0 14px; border: 1.5px solid #e6e6e6; border-radius: 99px; background: #fff; font-size: 13.5px; font-weight: 600; color: #555; }
     .tm-chips button.on { border-color: var(--main-fill); background: var(--main-light); color: var(--main-dark); }
@@ -777,6 +800,7 @@
           <button type="button" role="radio" data-up="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>타이머</button>
           <button type="button" role="radio" data-up="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>스톱워치</button>
         </div>
+        <div class="tm-pick" id="tmPick" role="radiogroup" aria-label="무슨 공부 할지 고르기"></div>
 
         <div class="tm-dial" id="tmDial">
           <div class="tm-fire" id="tmFire" aria-hidden="true"></div>
@@ -798,7 +822,6 @@
           <button type="button" class="tm-play" id="tmPlay"><svg viewBox="0 0 24 24" id="tmPlayIc"><path d="M8 5v14l11-7z"/></svg><span id="tmPlayTx">시작</span></button>
           <button type="button" class="tm-sub" id="tmZen" aria-label="집중 화면으로 크게 보기" aria-pressed="false" title="집중 화면 (크게 보기)"><svg viewBox="0 0 24 24" id="tmZenIc"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         </div>
-        <p class="tm-up-tip" id="tmUpTip" hidden>0초부터 올라가요 · 다 하면 ⟲ 를 눌러 기록해요</p>
 
 
         <!-- 집중 끝나면 -->
@@ -838,6 +861,13 @@
             <label>집중<select id="tmFocusMin"><option value="25">25분</option><option value="30">30분</option><option value="45">45분</option><option value="50">50분</option><option value="60">60분</option></select></label>
             <label>짧은 휴식<select id="tmBreakMin"><option value="5">5분</option><option value="10">10분</option></select></label>
             <label>긴 휴식<select id="tmLongMin"><option value="15">15분</option><option value="20">20분</option><option value="30">30분</option></select></label>
+            </div>
+          </div>
+          <div class="tm-kind-row">
+            <span>집중 방식<small>스톱워치는 0초부터 올라가요</small></span>
+            <div class="tm-kind" id="tmKind2" role="radiogroup" aria-label="집중 방식">
+              <button type="button" role="radio" data-up="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>타이머</button>
+              <button type="button" role="radio" data-up="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>스톱워치</button>
             </div>
           </div>
           <label class="tm-toggle"><input type="checkbox" id="tmAuto"><span class="sw" aria-hidden="true"></span>다음 시간 자동으로 시작</label>
@@ -902,9 +932,49 @@
       function exams() { return E.load(); }
       function curEx() {
         var list = exams(), u = E.upcoming(list);
+        if (st.exId === '') return null;   /* '시험 없이' 골랐어요 */
         var ex = u.filter(function (e) { return e.id === st.exId; })[0] || E.cur(list, E.getFocus());
         return ex || null;
       }
+      /* 무슨 공부 할지: 알약 버튼 (D-day + 시험 이름, 맨 끝에 '시험 없이') */
+      var pickKey = '';
+      function drawPick() {
+        var box = $('tmPick'), u = E.upcoming(exams());
+        var key = u.map(function (e) { return e.id + '|' + e.name + '|' + E.left(e); }).join(',');
+        if (key !== pickKey || !box.children.length) {
+          pickKey = key; box.innerHTML = '';
+          u.concat([null]).forEach(function (e) {
+            var b = document.createElement('button'), n = e ? E.left(e) : 0;
+            b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.id = e ? e.id : '';
+            if (e) {
+              var d = document.createElement('i'); d.textContent = n === 0 ? 'D-day' : 'D-' + n;
+              b.appendChild(d); b.appendChild(document.createTextNode(e.name));
+              if (n <= 7) b.className = 'soon';
+            } else { b.className = 'free'; b.textContent = '시험 없이'; }
+            box.appendChild(b);
+          });
+        }
+        var ex = curEx(), id = ex ? ex.id : '', on = null;
+        box.hidden = st.mode !== 'focus';
+        box.classList.toggle('lock', !!st.running);
+        Array.prototype.forEach.call(box.children, function (b) {
+          var me = b.dataset.id === id; if (me) on = b;
+          b.classList.toggle('on', me); b.setAttribute('aria-checked', me ? 'true' : 'false');
+          b.setAttribute('aria-disabled', st.running && !me ? 'true' : 'false');
+        });
+        return on;
+      }
+      function showPick(b) {   /* 고른 버튼이 보이는 자리로 */
+        var box = $('tmPick'); if (!b || box.hidden) return;
+        var l = b.offsetLeft - box.offsetLeft, r = l + b.offsetWidth;
+        if (l < box.scrollLeft) box.scrollLeft = l - 12;
+        else if (r > box.scrollLeft + box.clientWidth) box.scrollLeft = r - box.clientWidth + 12;
+      }
+      $('tmPick').addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (st.running) { if (!b.classList.contains('on')) hint('멈추면 바꿀 수 있어요'); return; }
+        st.exId = b.dataset.id; keep(STKEY, st); paint(); showPick(drawPick());
+      });
       function drawExams() {
         var box = $('tmExams'); if (!box) return;   /* 무슨 공부 고르기는 뺐어요 */
         var u = E.upcoming(exams()), ex = curEx();
@@ -924,11 +994,12 @@
       function leftNow() { return st.running ? st.endAt - Date.now() : st.left; }
       function paint() {
         $('tmKind').hidden = st.mode !== 'focus';
-        $('tmKind').querySelectorAll('button').forEach(function (b) {
+        document.querySelectorAll('.tm-kind [data-up]').forEach(function (b) {
           var me = (b.dataset.up === '1') === !!st.up;
           b.classList.toggle('on', me); b.setAttribute('aria-checked', me ? 'true' : 'false');
         });
-        $('tmUpTip').hidden = !isUp();
+        drawPick();
+        $('tmFor').hidden = st.mode !== 'focus';
         $('tmReset').title = isUp() ? '기록하고 처음으로' : '처음으로 되돌리기';
         $('tmReset').setAttribute('aria-label', isUp() ? '기록하고 처음으로' : '처음으로');
         if (isUp()) return paintUp();
@@ -936,7 +1007,7 @@
         var left = leftNow(), total = dur(st.mode), ex = curEx();
         $('tmTime').textContent = mmss(left);
         $('tmMode').textContent = LABEL[st.mode] + (st.running ? ' 중' : '');
-        $('tmFor').textContent = st.mode === 'focus' ? (ex ? ex.name : '자유 공부') : '잠깐 쉬어요';
+        $('tmFor').textContent = ex ? ex.name : '시험 없이';
         $('tmDial').classList.toggle('rest', st.mode !== 'focus');
         /* 거의 다 왔을 때 불타는 효과 (5분 또는 20% 남았을 때, 마지막 1분은 더 세게) */
         var burn = st.mode === 'focus' && st.running && left > 0 && left <= Math.min(5 * 60000, total * 0.2);
@@ -966,7 +1037,7 @@
         $('tmTime').textContent = hms(e);
         $('tmTime').classList.toggle('long', e >= 3600000);
         $('tmMode').textContent = '집중' + (st.running ? ' 중' : '');
-        $('tmFor').textContent = ex ? ex.name : '자유 공부';
+        $('tmFor').textContent = ex ? ex.name : '시험 없이';
         $('tmDial').classList.remove('rest', 'fire', 'hot', 'last');
         ring.style.strokeDashoffset = R * (1 - (e % 3600000) / 3600000);
         document.querySelectorAll('.tm-modes button').forEach(function (b) {
@@ -1065,7 +1136,7 @@
         }
         keep(STKEY, st); loop(); paint();
       }
-      $('tmKind').querySelectorAll('button').forEach(function (b) {
+      document.querySelectorAll('.tm-kind [data-up]').forEach(function (b) {
         b.addEventListener('click', function () { setKind(b.dataset.up === '1'); });
       });
       /* 잠깐 뜨는 알림 */
@@ -1092,10 +1163,10 @@
       /* 집중 시간 기록: 공부 시간(분) + 오늘 기록 목록 */
       function record(mins) {
         if (mins < 1) return null;
-        /* 시험 구분 없이 하루 합계로만 쌓아요 */
-        var now = new Date(), target = null;
+        /* 고른 시험으로 쌓아요 ('시험 없이'면 집중 공부로) */
+        var now = new Date(), target = null, ex = curEx();
         E.addSession({ day: E.ymd(E.today()), time: ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2),
-                       exId: null, name: '집중 공부', mins: mins, away: Math.round((st.awayMs || 0) / 60000), leaves: st.leaves || 0 });
+                       exId: ex ? ex.id : null, name: ex ? ex.name : '집중 공부', mins: mins, away: Math.round((st.awayMs || 0) / 60000), leaves: st.leaves || 0 });
         st.awayMs = 0; st.leaves = 0; keep(STKEY, st);
         drawStats();
         return target;
@@ -1325,7 +1396,7 @@
 
       /* 도장깨기 안의 다른 페이지로 갈 때는 그대로 이어서, 창을 닫고 오래 비웠으면 멈춰요 */
       var lastSeen = st.seenAt || 0;
-      drawExams(); drawStats(); paint();
+      drawStats(); paint(); showPick(drawPick());
       if (st.running && st.mode === 'focus' && lastSeen && Date.now() - lastSeen > 60000) {
         var gone0 = Date.now() - lastSeen;
         stopAt(lastSeen);

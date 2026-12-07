@@ -729,7 +729,7 @@
     .rc-24 i { position: absolute; top: 6px; bottom: 6px; border-radius: 6px; background: #f24631; box-shadow: 0 0 0 2px #f3f1ee; }
     .rc-24 i.s { background: #f9a090; }
     .rc-24x { display: flex; justify-content: space-between; margin-top: 10px; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: #b0aaa2; }
-    .rc-ex { display: flex; flex-direction: column; justify-content: space-between; gap: 5px; flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; }
+    .rc-ex { display: flex; flex-direction: column; justify-content: flex-start; gap: 5px; flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; }
     .rc-ex li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 38px; align-items: center; gap: 10px; flex: 1; min-height: 30px; max-height: 36px; min-width: 0; padding: 0 12px; border-radius: 9px; background: #f7f5f2; }
     .rc-ex em { font-style: normal; font-size: 12.5px; font-weight: 800; color: #b0aaa2; }
     .rc-ex .n { font-size: 13.5px; font-weight: 700; color: #3a3631; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1047,7 +1047,8 @@
         var names = {}; try { E.load().forEach(function (e) { names[e.id] = e.name; }); } catch (x) {}
         var by = {}, sum = 0;
         all.forEach(function (x) {
-          var n = (x.exId && names[x.exId]) || x.name || '시험 없이', m = +x.mins || 0;
+          if (!x.exId || !names[x.exId]) return;   /* 시험 없이 한 공부와 지운 시험은 순위에서 빼요 */
+          var n = names[x.exId], m = +x.mins || 0;
           by[n] = (by[n] || 0) + m; sum += m;
         });
         var list = Object.keys(by).map(function (n) { return { n: n, v: by[n] }; }).sort(function (a, b) { return b.v - a.v; });
@@ -1056,7 +1057,7 @@
         $('rcTopT').textContent = '시험별 공부 시간';
         $('rcDay').innerHTML = (list.length ? '<ul class="rc-ex">' + list.map(function (x, i) {
             return '<li' + (i === 0 ? ' class="top"' : '') + '><em>' + (i + 1) + '등</em><span class="n"></span><b>' + shortHm(x.v) + '</b><span class="pc">' + Math.round(x.v / (sum || 1) * 100) + '%</span></li>';
-          }).join('') + '</ul>' : '<p class="rc-empty">이달은 기록이 없어요</p>');
+          }).join('') + '</ul>' : '<p class="rc-empty">이달은 시험 공부 기록이 없어요</p>');
         $('rcDay').querySelectorAll('.rc-ex .n').forEach(function (e, i) { e.textContent = list[i].n; e.title = list[i].n; });
       }
       function span(a, b) {
