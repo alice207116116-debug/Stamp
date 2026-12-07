@@ -1000,8 +1000,9 @@
         });
         drawPick();
         $('tmFor').hidden = st.mode !== 'focus';
-        $('tmReset').title = isUp() ? '기록하고 처음으로' : '처음으로 되돌리기';
-        $('tmReset').setAttribute('aria-label', isUp() ? '기록하고 처음으로' : '처음으로');
+        var saveIt = st.mode === 'focus';   /* 집중은 ⟲ 누르면 한 만큼 기록해요 */
+        $('tmReset').title = saveIt ? '기록하고 처음으로' : '처음으로 되돌리기';
+        $('tmReset').setAttribute('aria-label', saveIt ? '기록하고 처음으로' : '처음으로');
         if (isUp()) return paintUp();
         $('tmTime').classList.remove('long');
         var left = leftNow(), total = dur(st.mode), ex = curEx();
@@ -1198,7 +1199,14 @@
         next();
       });
       $('tmPlay').addEventListener('click', function () { st.running ? pause() : start(); });
-      if ($('tmReset')) $('tmReset').addEventListener('click', function () { isUp() ? finishUp() : setMode(st.mode); });
+      /* 집중 타이머를 중간에 그만둘 때: 1분 넘게 했으면 한 만큼 기록하고 처음으로 */
+      function finishPart() {
+        var done = Math.max(dur('focus') - Math.max(leftNow(), 0), 0), mins = Math.floor(done / 60000);
+        setMode('focus');
+        if (mins >= 1) { var ex = record(mins); showDone(mins, ex); showDone.stay = true; }   /* 그만둔 거라 저절로 다시 시작하지 않아요 */
+        else if (done >= 1000) hint('1분은 넘어야 기록돼요');
+      }
+      if ($('tmReset')) $('tmReset').addEventListener('click', function () { isUp() ? finishUp() : st.mode === 'focus' ? finishPart() : setMode(st.mode); });
       document.querySelectorAll('.tm-modes button').forEach(function (b) {
         b.addEventListener('click', function () { switchMode(b.dataset.mode); });
       });
@@ -1218,7 +1226,7 @@
         $('tmDone').hidden = false;
         clearTimeout(showDone.t); showDone.t = setTimeout(closeDone, 2600);
       }
-      function closeDone() { $('tmDone').hidden = true; if (pref.auto && !st.running && !isUp()) start(); }   /* 스톱워치는 저절로 다시 시작하지 않아요 */
+      function closeDone() { $('tmDone').hidden = true; if (pref.auto && !st.running && !isUp() && !showDone.stay) start(); showDone.stay = false; }   /* 스톱워치는 저절로 다시 시작하지 않아요 */
       $('tmAmt').addEventListener('input', function () { var v = E.num(this.value); this.value = v ? E.fmt(v) : ''; $('tmErr').textContent = ''; });
       $('tmDoneSkip').addEventListener('click', closeDone);
       $('tmDone').addEventListener('click', function () { clearTimeout(showDone.t); closeDone(); });
