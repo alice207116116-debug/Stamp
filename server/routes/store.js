@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { q1 } from '../db.js';
 import { requireAuth, wrap } from '../middleware/auth.js';
+import { seedFor } from './demoSeeds.js';
 
 /**
  * 도장깨기 화면 데이터(시험·공부 기록·점수·설정)를 계정별로 저장해요
@@ -117,6 +118,27 @@ function needScores(data) {
   const own = list.filter((t) => !/^d[sm]/.test(t.id || ''));
   return JSON.stringify(own.concat(seedScores()));
 }
+/* ---------- 테스트 계정: 유형을 바꾸면 그 유형 사람이 쓰는 것처럼 ----------
+   지금 기록은 유형별 칸(demo-slots)에 넣어 두고, 바꾼 유형의 기록을 꺼내요 (처음이면 예시로 채워요)
+   → 고등학생 → 초등학생 → 고등학생으로 돌아오면 원래 기록 그대로 */
+const SLOT_KEYS = ['stamp-exams', 'stamp-focus', 'stamp-scores', 'stamp-sessions'];
+const typeOf = (data) => { try { return JSON.parse(data['stamp-user'] || '{}').type || 'high'; } catch { return 'high'; } };
+function seedType(type) {
+  if (type === 'high') { const h = seedHigh(); return { 'stamp-exams': h['stamp-exams'], 'stamp-focus': h['stamp-focus'], 'stamp-scores': h['stamp-scores'] }; }
+  return seedFor(type) || seedFor('etc');
+}
+function swapType(data) {
+  const now = typeOf(data), was = data['demo-type'] || 'high';
+  if (now === was) return null;
+  const slots = { ...(data['demo-slots'] || {}) };
+  slots[was] = {}; SLOT_KEYS.forEach((k) => { slots[was][k] = data[k] ?? null; });
+  const next = slots[now] || { ...seedType(now), 'stamp-sessions': '[]' };   // 공부 기록은 fillTest 가 그 유형 시험으로 채워요
+  delete slots[now];
+  const patch = { 'demo-type': now, 'demo-slots': slots };
+  SLOT_KEYS.forEach((k) => { patch[k] = next[k] ?? null; });
+  return patch;
+}
+
 /* 시험이 없거나 다 지났으면 예시로 다시 채워요 */
 function needSeed(data) {
   let ex = [];
@@ -142,8 +164,9 @@ function fillTest(data) {
       const mins = 25 + Math.floor(r() * 8) * 5, time = `${pad(h)}:${pad(Math.floor(r() * 4) * 15)}`;
       h += 1 + Math.floor(r() * 3);
       if (k === today && time > nowHm) break;
+      const pick = r();   // 이미 있는 기록을 건너뛰어도 같은 순서로 뽑아야 다음 기록 시각이 안 바뀌어요
       if (have.has(`${k} ${time}`)) continue;
-      const ex = exams.length ? exams[Math.floor(r() * exams.length)] : null;
+      const ex = exams.length ? exams[Math.floor(pick * exams.length)] : null;
       list.push({ day: k, time, exId: ex ? ex.id : null, name: ex ? ex.name : '집중 공부', mins, away: 0, leaves: 0 });
       added++;
     }
@@ -159,10 +182,12 @@ r.get(
     let row = await q1('SELECT data, updated_at FROM public.app_store WHERE user_id = $1', [req.userId]);
     const p = await q1('SELECT setup_completed_at, is_test FROM public.profiles WHERE user_id = $1', [req.userId]);
     if (p?.is_test) {
-      let patch = needSeed(row?.data ?? {}) ? seedHigh() : null;
-      const scores = patch ? null : needScores(row?.data ?? {});
-      if (scores) patch = { 'stamp-scores': scores };
-      const sessions = fillTest({ ...(row?.data ?? {}), ...(patch ?? {}) });
+      const base = row?.data ?? {}, swap = swapType(base), data = { ...base, ...(swap ?? {}) }, type = typeOf(data);
+      let patch = swap;
+      if (needSeed(data)) patch = { ...(patch ?? {}), ...(base['stamp-user'] ? seedType(type) : seedHigh()) };   // 처음이면 이름·유형까지
+      const scores = patch?.['stamp-scores'] || type !== 'high' ? null : needScores(data);
+      if (scores) patch = { ...(patch ?? {}), 'stamp-scores': scores };
+      const sessions = fillTest({ ...data, ...(patch ?? {}) });
       if (sessions) patch = { ...(patch ?? {}), 'stamp-sessions': sessions };
       if (patch) {
         row = await q1(
@@ -178,8 +203,10 @@ r.get(
     if (row && since && new Date(row.updated_at).getTime() <= since) {
       return res.json({ fresh: true, updated_at: row.updated_at, setup_done: !!p?.setup_completed_at, is_test: !!p?.is_test });
     }
+    let out = row?.data ?? null;
+    if (out) { out = { ...out }; delete out['demo-slots']; delete out['demo-type']; }   // 테스트 계정 보관함은 화면에 안 보내요
     res.json({
-      data: row?.data ?? null,
+      data: out,
       updated_at: row?.updated_at ?? null,
       setup_done: !!p?.setup_completed_at,
       is_test: !!p?.is_test,

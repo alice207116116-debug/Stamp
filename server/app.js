@@ -15,11 +15,13 @@ import assetRoutes from './routes/assets.js';
 import notificationRoutes from './routes/notifications.js';
 import supportRoutes from './routes/support.js';
 import storeRoutes from './routes/store.js';
+import scanRoutes from './routes/scan.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 
 app.use(cors());
+app.use('/api/scan', scanRoutes);   // 사진(큰 요청)이라 아래 1mb 제한보다 먼저
 app.use(express.json({ limit: '1mb' }));
 
 app.use((req, _res, next) => {

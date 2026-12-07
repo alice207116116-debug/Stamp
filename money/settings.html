@@ -6,7 +6,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
   <script src="./js/demo.js?v=20261215"></script>
-  <script src="./js/sync.js?v=20261219"></script>
+  <script src="./js/sync.js?v=20261220"></script>
   <title>설정 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -1006,7 +1006,7 @@
           b.innerHTML = '<span class="ty-ic" aria-hidden="true" style="color:' + t.fg + '">' + t.icon + '</span>' + t.name;
           b.title = '추천: ' + E.presets(t.id).map(function (p) { return p[0]; }).join(', ');
           b.setAttribute('aria-label', t.name);
-          b.addEventListener('click', function () { var g = user().type === t.id ? user().grade : null; setU({ type: t.id, grade: g }); drawTypes(); drawGrade(); drawMe(); toast(t.name + '(으)로 바꿨어요'); });
+          b.addEventListener('click', function () { var g = user().type === t.id ? user().grade : null; setU({ type: t.id, grade: g }); var demo = window.STAMP_RELOAD && STAMP_RELOAD(); drawTypes(); drawGrade(); drawMe(); toast(t.name + '(으)로 바꿨어요' + (demo ? ' · 시험·기록·점수도 ' + t.name + ' 예시로' : '')); });
           box.appendChild(b);
         });
       }

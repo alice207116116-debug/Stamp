@@ -19,6 +19,8 @@
     '.dp.open .dp-btn svg{stroke:#c22f1e}' +
     '.dp-pop{position:absolute;left:0;top:calc(100% + 8px);z-index:30;display:none;width:300px;padding:14px;background:#fff;border:1px solid #ececec;border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.12)}' +
     '.dp.open .dp-pop{display:block;animation:dp-in .18s cubic-bezier(.2,.8,.2,1)}' +
+    '.dp.up .dp-pop{top:auto;bottom:calc(100% + 8px)}' +
+    '.dp-scroll{overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}.dp-scroll .dp-pop::after{content:"";position:absolute;left:0;top:100%;width:1px;height:20px}' +
     '@keyframes dp-in{from{opacity:0;transform:translateY(-6px)}}' +
     '.dp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}' +
     '.dp-head b{font-size:15px;font-weight:800;color:#141414}' +
@@ -78,9 +80,26 @@
       box.querySelector('.dp-grid').innerHTML = h;
       box.querySelector('.dp-quick').innerHTML = (opt.quick || []).map(function (q) { return '<button type="button" data-q="' + q[1] + '">' + q[0] + '</button>'; }).join('');
     }
+    /* 달력이 창(시험 추가·점수 적기) 밖으로 나가지 않게: 자리가 넉넉한 쪽으로 열고, 그래도 모자라면
+       창 크기는 그대로 두고 창 안을 스크롤해서 달력이 보이게 내려요 */
+    var card = null;
+    function place() {
+      var pop = box.querySelector('.dp-pop'); box.classList.remove('up');
+      card = box.closest('.bd-addp, .sc-form');
+      var c = card ? card.getBoundingClientRect() : { top: 0, bottom: innerHeight }, b = btn.getBoundingClientRect(), h = pop.offsetHeight;
+      var below = c.bottom - 12 - b.bottom - 8, above = b.top - c.top - 12 - 8;
+      if (below < h && above >= h) { box.classList.add('up'); return; }
+      if (below < h && card) {   /* 창 안을 달력 끝까지 내려요 */
+        card.classList.add('dp-scroll');
+        card.scrollTop += pop.getBoundingClientRect().bottom - card.getBoundingClientRect().bottom + 16;
+      }
+      var r = pop.getBoundingClientRect(); if (r.bottom > innerHeight - 8 || r.top < 0) pop.scrollIntoView({ block: 'nearest' });
+    }
+    function unplace() { if (card) { card.classList.remove('dp-scroll'); card = null; } box.classList.remove('up'); }
     function open(v) {
       box.classList.toggle('open', v); btn.setAttribute('aria-expanded', v);
-      if (v) { var d = parse(input.value) || today(); view = new Date(d.getFullYear(), d.getMonth(), 1); draw(); }
+      if (v) { var d = parse(input.value) || today(); view = new Date(d.getFullYear(), d.getMonth(), 1); draw(); place(); }
+      else unplace();
     }
     function pick(s) {
       input.value = s; label(); open(false); btn.focus();

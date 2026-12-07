@@ -6,7 +6,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
   <script src="./js/demo.js?v=20261215"></script>
-  <script src="./js/sync.js?v=20261219"></script>
+  <script src="./js/sync.js?v=20261220"></script>
   <title>점수판 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -701,6 +701,20 @@
     .sc-tabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
     .sc-tabs::-webkit-scrollbar { display: none; }
     .sc-tabs button { flex-shrink: 0; }
+    .sc-card .panel-head .sc-tabs { max-width: min(100%, 640px); }   /* 시험이 많으면 옆으로 밀어서 봐요 */
+    /* 잘릴 때만 양옆에 화살표 (눌러서 넘겨 봐요) */
+    .sc-tw { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: min(100%, 640px); }
+    .sc-card .panel-head .sc-tw .sc-tabs { flex: 1 1 auto; min-width: 0; max-width: none; }
+    .sc-tw > button { flex-shrink: 0; display: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: #f3f2f0; color: #555; cursor: pointer; }
+    .sc-tw.over > button { display: grid; place-items: center; }
+    .sc-tw > button:hover { background: #e9e7e4; color: #141414; }
+    .sc-tw > button:disabled { opacity: .35; cursor: default; background: #f3f2f0; }
+    .sc-tw > button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    @media print { .sc-tw > button { display: none !important; } }
+    .sc-chart .hit { fill: transparent; cursor: pointer; }   /* 그래프 점을 누르면 그 시험이 열려요 */
+    .sc-chart .pt { pointer-events: none; }
+    .sc-chart .pt.sel, .sc-chart .pt.last.sel { fill: #f24631; }
+    .sc-chart .hit:hover + .pt { stroke-width: 4; }
     .sc-sugg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
     .sc-sugg small { margin-right: 2px; font-size: 12.5px; font-weight: 700; color: #aaa; }
     .sc-sugg button { height: 30px; padding: 0 11px; border: 1px solid #e6e6e6; border-radius: 99px; background: #fff; font: 600 12.5px 'Pretendard', sans-serif; color: #555; cursor: pointer; }
@@ -714,7 +728,7 @@
     .sc-chart .goal-t { font: 800 11.5px 'Pretendard', sans-serif; fill: #fff; }
     .sc-chart .ln { fill: none; stroke: #f24631; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
     .sc-chart .pt { fill: #fff; stroke: #f24631; stroke-width: 3; }
-    .sc-chart .pt.last { fill: #f24631; }
+    .sc-chart .pt.last { fill: #fff; }   /* 빨간 점은 지금 고른 시험 */
     .sc-chart .v { font: 800 13px 'Pretendard', sans-serif; fill: #333; }
     .sc-chart .v.last { fill: #d6382a; font-size: 15px; }
     .sc-none, .sc-empty p { font-size: 14px; color: #999; }
@@ -752,11 +766,29 @@
     .pk.open .pk-btn svg { transform: rotate(180deg); stroke: #c22f1e; }
     .pk-list { position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; display: none; width: 100%; min-width: 170px; max-height: 264px; margin: 0; padding: 6px; overflow-y: auto; list-style: none; background: #fff; border: 1px solid #ececec; border-radius: 14px; box-shadow: 0 14px 34px rgba(0,0,0,.14); }
     .pk.open .pk-list { display: block; }
+    .pk-list li[hidden] { display: none; }
+    .pk.up .pk-list { top: auto; bottom: calc(100% + 6px); }   /* 아래 자리가 모자라면 위로 펼쳐요 */
     .pk-list li { display: flex; align-items: center; height: 38px; padding: 0 10px; border-radius: 10px; font-size: 14.5px; font-weight: 600; color: #333; cursor: pointer; }
     .pk-list li:hover, .pk-list li:focus { background: #f5f5f5; outline: 0; }
     .pk-list li[aria-selected="true"] { background: #fff1ee; color: #c22f1e; font-weight: 800; }
     .pk-list li.own { margin-top: 4px; border-top: 1px solid #f2f2f2; color: #c22f1e; }
-    .sc-chips[hidden], .sc-sugg[hidden] { display: none; }
+    .sc-chips[hidden], .sc-sugg[hidden], .sc-cut[hidden] { display: none; }
+    /* 공무원 합격선 · 자격증 합격 기준 */
+    .sc-cut { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #faf9f7; font-size: 13px; font-weight: 600; color: #555; }
+    .sc-cut > b { font-weight: 800; color: #141414; }
+    .sc-cut label { display: inline-flex; align-items: center; gap: 6px; }
+    .sc-cut small { font-weight: 500; color: #aaa; }
+    .sc-form .sc-cut input[type="text"] { width: 64px; height: 36px; padding: 0 8px; border-radius: 10px; text-align: center; }
+    /* 점수판: 과락 · 합격 */
+    .sc-row.fail b, .sc-row.fail .nm em { color: #e5484d; }
+    .sc-row.fail .bar i { background: #f7a8a8; }
+    .sc-row .nm em { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #fdecec; font: 800 11px 'Pretendard', sans-serif; font-style: normal; vertical-align: 2px; }
+    .sc-foot .pass { display: inline-block; margin-left: 2px; padding: 2px 9px; border-radius: 99px; font-weight: 800; }
+    .sc-foot .pass.ok { background: #e7f6ec; color: #1b8a4b; }
+    .sc-foot .pass.no { background: #fdecec; color: #d1343a; }
+    .sc-foot .nw { font-style: normal; white-space: nowrap; }
+    .sc-foot .nw .up { color: #1b8a4b; font-weight: 800; }
+    .sc-foot .nw .dn { color: #d1343a; font-weight: 800; }
     .pk-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .pk-cell input[hidden], .sc-f-top input[hidden] { display: none; }
     .sc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -770,9 +802,40 @@
     .sc-f-row .s, .sc-f-row .g, .sc-f-row .r { text-align: right; }
     .sc-f-row .r.auto { background: #fff7f5; color: #c22f1e; }
     .sc-rk-tip { margin: 8px 2px 0; font-size: 12px; color: #aaa; }
+    /* 수능·모의고사: 과목 아래 줄에 표준점수 · 백분위 */
+    .sc-f-row .sx { display: none; grid-column: 1 / -1; gap: 8px; margin: -2px 0 4px; padding-left: 2px; }
+    #scF.csat .sc-f-row .sx { display: flex; }
+    #scF.csat .sc-f-row.nosx .sx { display: none; }   /* 영어·한국사는 등급만 나와요 */
+    .sc-f-row .sx label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #999; white-space: nowrap; }
+    .sc-f-row .sx input { width: 64px; height: 34px; padding: 0 10px; border: 1.5px solid #e6e6e6; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; color: #141414; text-align: right; }
+    .sc-row .nm small { display: block; margin-top: 2px; overflow: hidden; font-size: 11.5px; font-weight: 600; color: #a3a3a3; text-overflow: ellipsis; }
+    .sc-foot .rk-sc { color: #aaa; font-weight: 600; }
     /* 대학생 학점 고르기 */
-    .sc-f-row select.r { width: 100%; min-width: 0; height: 100%; min-height: 44px; padding: 0 6px; border: 1.5px solid #e6e6e6; border-radius: 12px; background: #fff; font: inherit; font-size: 14.5px; font-weight: 700; color: #141414; text-align: center; text-align-last: center; appearance: none; -webkit-appearance: none; cursor: pointer; }
-    .sc-f-row select.r:invalid, .sc-f-row select.r.empty { color: #b8b8b8; font-weight: 500; }
+    /* 성취도·학점 고르기: 과목 고르기와 같은 모양, 고르면 점수판과 같은 색 */
+    .pk.pk-lv .pk-btn { justify-content: center; gap: 4px; padding: 0 6px; }
+    .pk.pk-lv .pk-btn b { font-weight: 800; }
+    .pk.pk-lv .pk-btn b.ph { font-size: 14px; font-weight: 500; }
+    .pk.pk-lv .pk-btn svg { width: 14px; height: 14px; }
+    @media (max-width: 480px) { .pk.pk-lv .pk-btn svg { display: none; } }   /* 휴대폰: 칸이 좁아서 화살표 없이 글자만 */
+    .pk.pk-lv .pk-list { left: auto; right: 0; width: auto; min-width: 92px; }
+    .pk.pk-lv .pk-list li { justify-content: center; font-weight: 800; }
+    .pk.pk-lv .pk-list li.none { font-weight: 600; color: #999; }
+    .pk.pk-lv .pk-btn.auto { border-style: dashed; }   /* 점수로 알아서 채운 등급 */
+    .pk.lv-top .pk-btn { background: #e8f5ee; border-color: #bfe3cd; color: #2f8a5b; }
+    .pk.lv-mid .pk-btn { background: #f6f6f6; color: #444; }
+    .pk.lv-low .pk-btn { background: #fff1ee; border-color: #f8cfc7; color: #c22f1e; }
+    /* 통지표 사진으로 채우기 */
+    .sc-scan { margin: 16px 0; }   /* 닫기(×) 버튼과 붙지 않게 */
+    .sc-scan-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 46px; border: 1.5px dashed #f3a597; border-radius: 12px; background: #fff7f5; font: 700 14.5px 'Pretendard', sans-serif; color: #c22f1e; cursor: pointer; }
+    .sc-scan-btn:hover { border-color: #f24631; }
+    .sc-scan-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+    .sc-scan-btn[disabled] { cursor: progress; opacity: .75; }
+    .sc-scan-btn[disabled] svg { animation: sc-spin 1s linear infinite; }
+    @keyframes sc-spin { to { transform: rotate(360deg); } }
+    .sc-scan-msg { margin: 8px 2px 0; font-size: 13px; font-weight: 600; color: #c4553f; }
+    .sc-scan-msg:empty { display: none; }
+    .sc-scan-msg.ok { padding: 9px 12px; border-radius: 10px; background: #fff6d6; color: #8a6400; }
+    .sc-f-row.scan .s { background: #fff6d6; border-color: #f0d27a; }   /* 사진에서 읽은 칸 */
     /* 대학생: 과목 · 점수 · 목표 · 학점 수 · 학점 */
     .sc-subs-h .ch { display: none; }
     html.sc-univ .sc-subs-h .ch { display: block; }
@@ -921,11 +984,13 @@
     <section class="panel sc-form" id="scForm" role="dialog" aria-modal="true" aria-labelledby="scFormTitle">
       <div class="panel-head"><h2 id="scFormTitle">점수 적기</h2><button type="button" class="sc-x" id="scClose" aria-label="닫기">×</button></div>
       <form id="scF" novalidate>
+        <div class="sc-scan"><button type="button" class="sc-scan-btn" id="sScanBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="sScanLb">통지표 사진으로 채우기</span></button><input type="file" id="sScanFile" accept="image/*" hidden><p class="sc-scan-msg" id="sScanMsg" role="status"></p></div>
         <div class="sc-f-top">
           <div class="sc-name"><span>시험 이름</span><input id="sName" type="text" maxlength="24" placeholder="시험 이름을 적어 주세요" aria-label="시험 이름"></div>
           <label>시험 본 날<input id="sDate" type="date"></label>
         </div>
         <div class="sc-chips" id="sChips" hidden></div>
+        <div class="sc-cut" id="sCutBox" hidden></div>
         <div class="sc-subs">
           <div class="sc-subs-h"><span>과목</span><span>내 점수</span><span>목표</span><span class="ch">학점 수</span><span class="rkh" id="sRkH">등급</span><span></span></div>
           <div id="sRows"></div>
@@ -961,21 +1026,65 @@
 
   <script src="./js/api.js?v=20261215"></script>
   <script src="./js/exams.js?v=20261228"></script>
-  <script src="./js/datepick.js?v=20261202"></script>
+  <script src="./js/datepick.js?v=20261207e"></script>
   <script>
     /* ===== 점수판 (이 브라우저에 저장) ===== */
     (function () {
       var $ = function (id) { return document.getElementById(id); };
       var uType = ''; try { uType = (JSON.parse(localStorage.getItem('stamp-user') || '{}') || {}).type || ''; } catch (e) {}
-      var ELEM = uType === 'elem', UNIV = uType === 'univ';
-      if (ELEM) document.documentElement.classList.add('sc-norank');
+      var ELEM = uType === 'elem', UNIV = uType === 'univ', MID = uType === 'mid';
+      var LANG = uType === 'lang', CIVIL = uType === 'civil', CERT = uType === 'cert', ETC = uType === 'etc', NORANK = ELEM || LANG || CIVIL || CERT || ETC;
+      if (NORANK) document.documentElement.classList.add('sc-norank');   /* 등급이 없는 시험이에요 */
+      var PICK = UNIV || MID, PICKN = MID ? '성취도' : '학점';   /* 등급 대신 고르는 칸: 대학생 학점 · 중학생 성취도 */
       if (UNIV) document.documentElement.classList.add('sc-univ');
       /* 대학생: 등급 대신 학점(A+~F) · 평점은 4.5 만점 */
-      var LETTERS = ['A+', 'A0', 'B+', 'B0', 'C+', 'C0', 'D+', 'D0', 'F', 'P'];
+      var LETTERS = MID ? ['A', 'B', 'C', 'D', 'E'] : ['A+', 'A0', 'B+', 'B0', 'C+', 'C0', 'D+', 'D0', 'F', 'P'];
+      function lvCls(l) { if (/^\d$/.test(l)) return l === '1' ? 'lv-top' : 'lv-low'; return /^A/.test(l) ? 'lv-top' : (l === 'F' || l === 'E') ? 'lv-low' : 'lv-mid'; }   /* A 초록 · E/F 빨강 · 나머지 회색 */
+      /* 어학 시험: 영역마다 만점이 달라요 (고르면 영역이 저절로 채워져요) */
+      var PRESET = {
+        '토익 스피킹': { 점수: 200 },   /* '토익'보다 먼저 (이름 앞부분으로 찾아요) */
+        '오픽': { 등급: 9 },          /* 점수 대신 등급(NL~AL)을 골라요: 1~9로 저장 */
+        '토익': { LC: 495, RC: 495 },
+        '토플': { Reading: 30, Listening: 30, Speaking: 30, Writing: 30 },
+        '텝스': { 청해: 240, 어휘: 60, 문법: 60, 독해: 240 },
+        'JLPT': { 언어지식: 60, 독해: 60, 청해: 60 },
+        'HSK': { 듣기: 100, 독해: 100, 쓰기: 100 }
+      };
+      function presetKey(name) { name = (name || '').trim(); for (var k in PRESET) if (name.indexOf(k) === 0) return k; return ''; }
+      function preset(name) { var k = presetKey(name); return k ? PRESET[k] : null; }
+      /* 오픽은 등급으로 */
+      var OPIC = ['NL', 'NM', 'NH', 'IL', 'IM1', 'IM2', 'IM3', 'IH', 'AL'];
+      function isOpic(name) { return presetKey(name) === '오픽'; }
+      function opicLv(n) { return OPIC[(n | 0) - 1] || '–'; }
+      /* 어학: 같은 종류 시험끼리 그래프로 (토익은 토익끼리) */
+      function kindOf(name) { return presetKey(name) || (name || '').trim(); }
+      function total(t) { return t.items.reduce(function (a, x) { return a + (x.s || 0); }, 0); }
+      function totalMax(t) { return t.items.reduce(function (a, x) { return a + mx(x); }, 0); }
+      function totalGoal(t) { return t.items.every(function (x) { return x.g; }) ? t.items.reduce(function (a, x) { return a + x.g; }, 0) : 0; }
+      /* 자격증 합격 기준: 필기는 과목마다 40점 · 평균 60점, 실기는 60점 (시험마다 바꿀 수 있어요) */
+      function passDef(name) { return /실기/.test(name || '') ? { ps: 0, pa: 60 } : { ps: 40, pa: 60 }; }
+      function passOf(t) {
+        var d = passDef(t.name), ps = t.ps != null ? t.ps : d.ps, pa = t.pa != null ? t.pa : d.pa;
+        var fail = t.items.filter(function (x) { return ps && pc(x) < ps; });
+        return { ps: ps, pa: pa, fail: fail, ok: !fail.length && avg(t) >= pa };
+      }
+      /* 공무원: 한 과목이라도 40점(만점의 40%) 아래면 과락 */
+      function cutLow(t, x) { return CERT ? passOf(t).ps && pc(x) < passOf(t).ps : CIVIL ? pc(x) < 40 : false; }
+      /* 수능·모의고사인지 */
+      function isCsat(name) { return /수능|모의|학력평가/.test(name || ''); }
+      /* 내신 등급 몇 등급제인지: 2025년 고1부터 5등급, 그 전은 9등급 (모르면 0) */
+      function naeScale(name, date) {
+        if (!name || isCsat(name)) return 9;
+        var m = /고\s?([123])/.exec(name), d = date ? new Date(date + 'T00:00:00') : new Date();
+        if (!m) return uType === 'high' ? (d >= new Date(2028, 2, 1) ? 5 : 0) : 0;
+        var year = d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1;   /* 학년도는 3월부터 */
+        return year - (+m[1]) + 1 >= 2025 ? 5 : 9;
+      }
       var GPA = { 'A+': 4.5, 'A0': 4, 'B+': 3.5, 'B0': 3, 'C+': 2.5, 'C0': 2, 'D+': 1.5, 'D0': 1, 'F': 0 };
       /* 자주 쓰는 과목: 초등학생은 초등 과목, 대학생은 과목이 다 달라서 직접 적어요 */
       var SAMPLE_SUBS = ['국어', '수학', '영어', '한국사', '과학', '사회'];
-      var KEY = 'stamp-scores', BASE = ELEM ? ['국어', '수학', '영어', '과학', '사회'] : UNIV ? [] : SAMPLE_SUBS;
+      var KEY = 'stamp-scores', BASE = ELEM ? ['국어', '수학', '영어', '과학', '사회'] : MID ? ['국어', '수학', '영어', '과학', '사회', '역사'] : UNIV || ETC ? [] :
+          LANG ? ['LC', 'RC'] : CIVIL ? ['국어', '영어', '한국사', '행정법총론', '행정학개론'] : CERT ? ['1과목', '2과목', '3과목'] : SAMPLE_SUBS;
       function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
       function pad(n) { return (n < 10 ? '0' : '') + n; }
       function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -1004,7 +1113,7 @@
         return window.STAMP_MODE === 'me' ? [] : sample();   /* 로그인했으면 예시 없이 내 점수만 */
       }
       function save() { try { localStorage.setItem(KEY, JSON.stringify(tests)); } catch (e) {} }
-      var tests = load(), selId = null, line = '평균', editId = null;
+      var tests = load(), selId = null, line = '평균', lineFor = null, editId = null;
       function sorted() { return tests.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }); }
       /* 만점이 50점인 과목도 있어서, 평균·그래프·막대는 100점으로 바꿔서 써요 */
       function mx(x) { return x.m || 100; }
@@ -1022,20 +1131,21 @@
           $('scTabs').innerHTML = ''; $('scLine').innerHTML = ''; $('scFoot').innerHTML = '';
           $('scRows').innerHTML = '<div class="sc-empty"><b>아직 적은 점수가 없어요</b><p>시험이 끝나면 과목별 점수를 적어 보세요. 오르내림을 그래프로 보여 드려요.</p><button type="button" class="sc-add-btn" data-open>+ 첫 점수 적기</button></div>';
           $('scChart').innerHTML = '<p class="sc-none">점수를 두 번 이상 적으면 그래프가 그려져요</p>';
-          return;
+          syncArrows(); return;
         }
         selId = cur.id;
         var prev = prevOf(cur);
         /* 시험 고르기 */
-        $('scTabs').innerHTML = s.slice(-4).map(function (t) { return '<button type="button" role="tab" data-t="' + t.id + '" aria-selected="' + (t.id === cur.id) + '">' + esc(t.name) + '</button>'; }).join('');
+        $('scTabs').innerHTML = s.map(function (t) { return '<button type="button" role="tab" data-t="' + t.id + '" aria-selected="' + (t.id === cur.id) + '">' + esc(t.name) + '</button>'; }).join('');
         /* 과목별 줄 */
         $('scBoard').classList.toggle('has-rk', cur.items.some(function (x) { return x.r || x.l; }));
-        $('scBoard').querySelector('.sc-rows-h .rkh').textContent = cur.items.some(function (x) { return x.l; }) ? '학점' : '등급';
+        $('scBoard').querySelector('.sc-rows-h .rkh').textContent = cur.items.some(function (x) { return x.l; }) ? (/^[A-E]$/.test((cur.items.filter(function (x) { return x.l; })[0] || {}).l) ? '성취도' : '학점') : '등급';
+        var op = isOpic(cur.name), lvT = function (v) { return op ? opicLv(v) : v; };
         $('scRows').innerHTML = cur.items.map(function (x) {
-          var p = subIn(prev, x.sub), ok = !x.g || x.s >= x.g;
-          return '<div class="sc-row' + (ok ? '' : ' miss') + '"><span class="nm">' + esc(x.sub) + '</span>' +
+          var p = subIn(prev, x.sub), ok = !x.g || x.s >= x.g, low = cutLow(cur, x);
+          return '<div class="sc-row' + (ok ? '' : ' miss') + (low ? ' fail' : '') + '"><span class="nm">' + esc(x.sub) + (low ? '<em>과락</em>' : '') + (x.ss ? '<small>표점 ' + x.ss + '</small>' : '') + (x.pp ? '<small>백분위 ' + x.pp + '</small>' : '') + '</span>' +
             '<span class="bar"><i style="width:' + Math.min(pc(x), 100) + '%"></i>' + (x.g ? '<em style="left:' + Math.min(pc(x, x.g), 100) + '%" title="목표 ' + x.g + '점" data-g="목표 ' + x.g + '"></em>' : '') + '</span>' +
-            '<b>' + x.s + (x.m ? '<small>/' + x.m + '</small>' : '') + '</b><span class="rk">' + (x.l ? '<i class="' + (/^A/.test(x.l) ? 'top' : x.l === 'F' ? '' : 'mid') + '">' + x.l + '</i>' : x.r ? '<i' + (x.r === 1 ? ' class="top"' : '') + '>' + x.r + '등급</i>' : '<i class="no">–</i>') + '</span><span class="g">' + (x.g || '–') + '</span>' + (p ? delta(mx(p) === mx(x) ? x.s - p.s : pc(x) - pc(p)) : '<span class="dn">–</span>') + '</div>';
+            '<b>' + lvT(x.s) + (x.m && !op ? '<small>/' + x.m + '</small>' : '') + '</b><span class="rk">' + (x.l ? '<i class="' + (/^A/.test(x.l) ? 'top' : x.l === 'F' || x.l === 'E' ? '' : 'mid') + '">' + x.l + '</i>' : x.r ? '<i' + (x.r === 1 ? ' class="top"' : '') + '>' + x.r + '등급</i>' : '<i class="no">–</i>') + '</span><span class="g">' + (x.g ? lvT(x.g) : '–') + '</span>' + (p ? delta(mx(p) === mx(x) ? x.s - p.s : pc(x) - pc(p)) : '<span class="dn">–</span>') + '</div>';
         }).join('');
         /* 이 시험 평균 등급 (소수점 두 자리) */
         function rkAvg(list) { var v = list.filter(function (x) { return x.r; }); return v.length ? (v.reduce(function (a, x) { return a + x.r; }, 0) / v.length).toFixed(2) : ''; }
@@ -1047,12 +1157,34 @@
         }
         var rAvg = rkAvg(cur.items), gAvg = gpaAvg(cur.items);
         var cSum = cur.items.reduce(function (a, x) { return a + (x.l ? (x.c || 3) : 0); }, 0);
-        $('scFoot').innerHTML = '<span>' + cur.date.replace(/-/g, '.') + ' · ' + cur.items.length + '과목' + (gAvg ? ' · ' + cSum + '학점 · <strong class="rk-avg">평점 ' + gAvg + ' / 4.5</strong>' : rAvg ? ' · <strong class="rk-avg">평균 ' + rAvg + '등급</strong>' : '') + '</span><button type="button" data-edit="' + cur.id + '">고치기</button><button type="button" class="del" data-del="' + cur.id + '">지우기</button>';
+        /* 시험 종류마다 아래 줄에 보여 주는 것: 어학은 총점(오픽은 등급), 공무원은 총점·평균·합격선, 자격증은 합격·불합격 */
+        var tot = total(cur), more = '';
+        if (op) more = ' · <strong class="rk-avg">등급 ' + opicLv(tot) + '</strong>';
+        else if (LANG || preset(cur.name)) more = ' · <strong class="rk-avg">총점 ' + tot + ' / ' + totalMax(cur) + '</strong>';
+        else if (CIVIL) {
+          more = ' · <strong class="rk-avg">총점 ' + tot + ' / ' + totalMax(cur) + '</strong> · 평균 ' + r1(avg(cur)) + '점';
+          if (cur.cut) { var dc = tot - cur.cut; more += ' · <i class="nw">합격선 ' + cur.cut + ' <b class="' + (dc >= 0 ? 'up' : 'dn') + '">' + (dc >= 0 ? '+' : '−') + r1(Math.abs(dc)) + '점</b></i>'; }
+          var lows = cur.items.filter(function (x) { return cutLow(cur, x); }).length;
+          if (lows) more += ' · <strong class="pass no">과락 ' + lows + '과목</strong>';
+        } else if (CERT) {
+          var ps = passOf(cur);
+          more = ' · 평균 ' + r1(avg(cur)) + '점 · <strong class="pass ' + (ps.ok ? 'ok">합격' : 'no">불합격' + (ps.fail.length ? ' · 과락 ' + ps.fail.length + '과목' : ' · 평균 ' + ps.pa + '점 아래')) + '</strong>';
+        }
+        $('scFoot').innerHTML = '<span>' + cur.date.replace(/-/g, '.') + ' · ' + cur.items.length + '과목' + more + (gAvg ? ' · ' + cSum + '학점 · <strong class="rk-avg">평점 ' + gAvg + ' / 4.5</strong>' : rAvg ? ' · <strong class="rk-avg">평균 ' + rAvg + '등급</strong>' + (naeScale(cur.name, cur.date) === 5 ? ' <span class="rk-sc">(5등급제)</span>' : '') : '') + '</span><button type="button" data-edit="' + cur.id + '">고치기</button><button type="button" class="del" data-del="' + cur.id + '">지우기</button>';
         /* 그래프 */
-        var subs = []; s.forEach(function (t) { t.items.forEach(function (x) { if (subs.indexOf(x.sub) < 0) subs.push(x.sub); }); });
-        if (line !== '평균' && subs.indexOf(line) < 0) line = '평균';
-        $('scLine').innerHTML = ['평균'].concat(subs).map(function (n) { return '<button type="button" role="tab" data-l="' + esc(n) + '" aria-selected="' + (n === line) + '">' + esc(n) + '</button>'; }).join('');
+        var subs = [], tabs;
+        if (LANG) {   /* 어학: 시험 종류별 총점 (토익은 토익끼리) — 고른 시험이 바뀌면 그 종류로 */
+          s.forEach(function (t) { var k = kindOf(t.name); if (subs.indexOf(k) < 0) subs.push(k); });
+          if (cur.id !== lineFor || subs.indexOf(line) < 0) line = kindOf(cur.name);
+          lineFor = cur.id; tabs = subs;
+        } else {
+          s.forEach(function (t) { t.items.forEach(function (x) { if (subs.indexOf(x.sub) < 0) subs.push(x.sub); }); });
+          if (line !== '평균' && subs.indexOf(line) < 0) line = '평균';
+          tabs = ['평균'].concat(subs);
+        }
+        $('scLine').innerHTML = tabs.map(function (n) { return '<button type="button" role="tab" data-l="' + esc(n) + '" aria-selected="' + (n === line) + '">' + esc(n) + '</button>'; }).join('');
         drawChart(s);
+        syncArrows();
         /* 휴대폰: 고른 탭이 가려지지 않게 보이는 곳으로 밀어요 */
         ['scTabs', 'scLine'].forEach(function (id) {
           var box = $(id), on = box.querySelector('[aria-selected="true"]');
@@ -1062,6 +1194,29 @@
           else if (r.left < b.left) box.scrollLeft -= b.left - r.left + 4;
         });
       }
+      /* 시험·과목 버튼이 잘릴 때만 양옆에 화살표: 누르면 옆으로 넘겨요 (안 잘리면 화살표 없음) */
+      var AL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>', AR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+      function syncArrows() {
+        ['scTabs', 'scLine'].forEach(function (id) {
+          var box = $(id), w = box.parentNode;
+          if (!w.classList.contains('sc-tw')) {
+            w = document.createElement('div'); w.className = 'sc-tw'; box.parentNode.insertBefore(w, box);
+            var l = document.createElement('button'), r = document.createElement('button');
+            l.type = r.type = 'button'; l.innerHTML = AL; r.innerHTML = AR; l.setAttribute('aria-label', '앞으로 넘기기'); r.setAttribute('aria-label', '뒤로 넘기기');
+            w.appendChild(l); w.appendChild(box); w.appendChild(r);
+            [l, r].forEach(function (b, k) { b.addEventListener('click', function (e) { e.stopPropagation(); box.scrollBy({ left: (k ? 1 : -1) * Math.max(120, box.clientWidth * .7), behavior: 'smooth' }); }); });
+            box.addEventListener('scroll', function () { edge(w, box); }, { passive: true });
+          }
+          w.classList.remove('over');
+          if (box.scrollWidth > box.clientWidth + 1) w.classList.add('over');   /* 화살표 자리만큼 줄어든 뒤 다시 확인 */
+          edge(w, box);
+        });
+      }
+      function edge(w, box) {
+        var b = w.querySelectorAll(':scope > button');
+        b[0].disabled = box.scrollLeft <= 1; b[1].disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 1;
+      }
+      window.addEventListener('resize', function () { clearTimeout(syncArrows.t); syncArrows.t = setTimeout(syncArrows, 120); });
 
       var lastS = null, rzT = 0;
       window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(function () { if (lastS) drawChart(lastS); }, 120); });
@@ -1076,22 +1231,33 @@
       $('scPrint').addEventListener('click', function () { window.print(); });
       function drawChart(s, again) {
         lastS = s;
+        var op = LANG && line === '오픽', fv = function (v) { return op ? opicLv(v) : r1(v); };
         var pts = s.map(function (t) {
+          if (LANG) return kindOf(t.name) === line ? { t: t, v: total(t), g: totalGoal(t), m: totalMax(t) } : null;
           if (line === '평균') return { t: t, v: avg(t), g: avgGoal(t) };
           var x = subIn(t, line); return x ? { t: t, v: r1(pc(x)), g: x.g ? r1(pc(x, x.g)) : 0 } : null;
         }).filter(Boolean);
         if (pts.length < 2) { $('scChart').innerHTML = '<p class="sc-none">' + (pts.length ? '점수를 한 번 더 적으면 그래프가 그려져요' : '이 과목은 아직 점수가 없어요') + '</p>'; return; }
         var goal = pts[pts.length - 1].g || 0;
         var vals = pts.map(function (p) { return p.v; }).concat(goal ? [goal] : []);
-        var lo = Math.max(0, Math.floor((Math.min.apply(null, vals) - 6) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max.apply(null, vals) + 4) / 10) * 10);
-        if (hi - lo < 20) lo = Math.max(0, hi - 20);
+        /* 눈금: 보통은 100점 기준 10점씩, 어학은 그 시험 만점 기준으로 알맞게 (토익 25점 · 오픽 한 등급) */
+        var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals), cap = 100, st = 10, floor0 = 0;
+        if (LANG) {
+          cap = Math.max.apply(null, pts.map(function (p) { return p.m; }));
+          var want = Math.max(vmax - vmin, cap / 10) / 4;
+          st = [1, 2, 5, 10, 20, 25, 50, 100, 200].filter(function (n) { return n >= want; })[0] || 250;
+          if (op) { st = 1; floor0 = 1; }
+        }
+        var lo = Math.max(floor0, Math.floor((vmin - st * .6) / st) * st), hi = Math.min(cap, Math.ceil((vmax + st * .4) / st) * st);
+        if (hi - lo < st * 2) lo = Math.max(floor0, hi - st * 2);
+        if (hi - lo < st * 2) hi = Math.min(cap, lo + st * 2);
         var W = Math.max($('scChart').clientWidth || 760, 300), H = chartH(), L = 40, Rr = goal ? 84 : 30, T = 24, B = 44;
         var X = function (i) { return L + (W - L - Rr) * (pts.length === 1 ? .5 : i / (pts.length - 1)); };
         var Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
         var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(line) + ' 점수 변화">';
-        for (var v = lo; v <= hi; v += 10) h += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="grid"/><text x="' + (L - 10) + '" y="' + (Y(v) + 4) + '" class="ax" text-anchor="end">' + v + '</text>';
+        for (var v = lo; v <= hi; v += st) h += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="grid"/><text x="' + (L - 10) + '" y="' + (Y(v) + 4) + '" class="ax" text-anchor="end">' + (op ? opicLv(v) : v) + '</text>';
         if (goal) {
-          var gy = Y(goal), gt = '목표 ' + r1(goal), gw = gt.length * 8 + 14, gx = W - Rr + 12;
+          var gy = Y(goal), gt = '목표 ' + fv(goal), gw = gt.length * 8 + 14, gx = W - Rr + 12;
           h += '<rect x="' + L + '" y="' + T + '" width="' + (W - L - Rr) + '" height="' + Math.max(0, gy - T) + '" class="goal-band"/>' +
                '<line x1="' + L + '" x2="' + (gx - 4) + '" y1="' + gy + '" y2="' + gy + '" class="goal"/>' +
                '<rect x="' + gx + '" y="' + (gy - 11) + '" width="' + gw + '" height="22" rx="11" class="goal-pill"/>' +
@@ -1102,8 +1268,10 @@
         var vgap = (W - L - Rr) / (pts.length - 1), vstep = Math.max(1, Math.ceil(32 / vgap));
         pts.forEach(function (p, i) {
           var last = i === pts.length - 1, showV = last || (!(i % vstep) && pts.length - 1 - i >= vstep);
-          h += '<circle cx="' + X(i) + '" cy="' + Y(p.v) + '" r="' + (last ? 7 : 5.5) + '" class="pt' + (last ? ' last' : '') + '"/>' +
-               (showV ? '<text x="' + X(i) + '" y="' + (Y(p.v) - 13) + '" class="v' + (last ? ' last' : '') + '" text-anchor="middle">' + r1(p.v) + '</text>' : '') +
+          var sel = p.t.id === selId;
+          h += '<circle cx="' + X(i) + '" cy="' + Y(p.v) + '" r="14" class="hit" data-t="' + p.t.id + '"><title>' + esc(p.t.name) + '</title></circle>' +
+               '<circle cx="' + X(i) + '" cy="' + Y(p.v) + '" r="' + (last || sel ? 7 : 5.5) + '" class="pt' + (last ? ' last' : '') + (sel ? ' sel' : '') + '"/>' +
+               (showV ? '<text x="' + X(i) + '" y="' + (Y(p.v) - 13) + '" class="v' + (last ? ' last' : '') + '" text-anchor="middle">' + fv(p.v) + '</text>' : '') +
                '<text x="' + X(i) + '" y="' + (H - 22) + '" class="ax" text-anchor="middle"></text>';
         });
         $('scChart').innerHTML = h + '</svg>';
@@ -1115,6 +1283,7 @@
           if (!xs[i]) return;
           if (i !== n && (i % step || n - i < step)) return;
           var w = p.t.name.split(' '), a = w.length > 2 ? w.slice(0, -1).join(' ') : w[0], b = w.length > 2 ? w[w.length - 1] : w.slice(1).join(' ');
+          if (LANG) { var dt = p.t.date.split('-'); a = (+dt[1]) + '월 ' + (+dt[2]) + '일'; b = short ? '' : dt[0] + '년'; }   /* 어학은 같은 시험끼리라 이름 대신 날짜 */
           if (short) { a = a.replace(/학기/g, ''); b = b.replace(/고사$/, ''); }
           var t1 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t1.setAttribute('x', xs[i].getAttribute('x')); t1.textContent = a;
           var t2 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t2.setAttribute('x', xs[i].getAttribute('x')); t2.setAttribute('dy', '14'); t2.textContent = b;
@@ -1126,14 +1295,15 @@
       /* ---------- 점수 적기 ---------- */
       /* 목록에서 고르기 (없으면 직접 쓰기) */
       var OWN = '직접 쓰기', ARW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-      function picker(input, opts, ph, onPick) {
-        var d = document.createElement('div'); d.className = 'pk';
+      function picker(input, opts, ph, onPick, o) {
+        o = o || {}; var own = o.noOwn ? [] : [OWN];
+        var d = document.createElement('div'); d.className = 'pk' + (o.cls ? ' ' + o.cls : '');
         d.innerHTML = '<button type="button" class="pk-btn" aria-haspopup="listbox" aria-expanded="false"><b class="ph"></b>' + ARW + '</button>' +
-          '<ul class="pk-list" role="listbox">' + opts.concat([OWN]).map(function (n) { return '<li role="option" tabindex="-1" data-n="' + esc(n) + '"' + (n === OWN ? ' class="own"' : '') + '>' + (n === OWN ? '✎ ' : '') + esc(n) + '</li>'; }).join('') + '</ul>';
+          '<ul class="pk-list" role="listbox">' + opts.concat(own).map(function (n) { return '<li role="option" tabindex="-1" data-n="' + esc(n) + '"' + (n === OWN ? ' class="own"' : n === '' ? ' class="none"' : '') + '>' + (n === OWN ? '✎ ' : '') + (n === '' ? (o.none || '안 적기') : esc(o.fmt ? o.fmt(n) : n)) + '</li>'; }).join('') + '</ul>';
         input.parentNode.insertBefore(d, input);
         var btn = d.querySelector('button'), lab = d.querySelector('b');
         function show(label, own) {
-          lab.textContent = label || ph; lab.classList.toggle('ph', !label);
+          lab.textContent = label ? (o.fmt && label !== OWN ? o.fmt(label) : label) : ph; lab.classList.toggle('ph', !label);
           d.querySelectorAll('li').forEach(function (li) { li.setAttribute('aria-selected', li.dataset.n === (own ? OWN : label) ? 'true' : 'false'); });
           input.hidden = !own;
         }
@@ -1143,13 +1313,22 @@
           else if (opts.indexOf(v) >= 0) { input.value = v; show(v, false); }
           else { input.value = v; show(OWN, true); }
         }
+        /* 목록이 점수 적기 창 밖으로 나가지 않게: 아래가 모자라면 위로, 그래도 모자라면 높이를 줄여요 */
+        function place() {
+          var ul = d.querySelector('ul'), box = d.closest('.sc-form'); d.classList.remove('up'); ul.style.maxHeight = '';
+          var r = btn.getBoundingClientRect(), b = box ? box.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+          var bot = Math.min(b.bottom, innerHeight) - 10, top = Math.max(b.top, 0) + 10, need = Math.min(ul.scrollHeight, 264);
+          var below = bot - r.bottom - 6, above = r.top - top - 6;
+          if (below < need && above > below) { d.classList.add('up'); ul.style.maxHeight = Math.max(Math.min(264, above), 120) + 'px'; }
+          else ul.style.maxHeight = Math.max(Math.min(264, below), 120) + 'px';
+        }
         function close() { d.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
         btn.addEventListener('click', function (e) {
           e.preventDefault(); e.stopPropagation();
           var o = !d.classList.contains('open');
           document.querySelectorAll('.pk.open').forEach(function (x) { x.classList.remove('open'); });
           d.classList.toggle('open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false');
-          if (o) (d.querySelector('[aria-selected="true"]') || d.querySelector('li')).focus();
+          if (o) { place(); (d.querySelector('[aria-selected="true"]') || d.querySelector('li')).focus({ preventScroll: true }); }
         });
         d.querySelector('ul').addEventListener('click', function (e) {
           var li = e.target.closest('li'); if (!li) return;
@@ -1160,7 +1339,7 @@
         });
         d.addEventListener('keydown', function (e) {
           if (!d.classList.contains('open')) return;
-          var items = [].slice.call(d.querySelectorAll('li')), i = items.indexOf(document.activeElement);
+          var items = [].slice.call(d.querySelectorAll('li:not([hidden])')), i = items.indexOf(document.activeElement);
           if (e.key === 'ArrowDown') { e.preventDefault(); items[Math.min(i + 1, items.length - 1)].focus(); }
           else if (e.key === 'ArrowUp') { e.preventDefault(); items[Math.max(i - 1, 0)].focus(); }
           else if (e.key === 'Enter' && i >= 0) { e.preventDefault(); items[i].click(); }
@@ -1175,10 +1354,41 @@
       var TERMS = ['1학기 중간고사', '1학기 기말고사', '2학기 중간고사', '2학기 기말고사'], EXAMS = [];
       var GR = uType === 'high' ? ['고1', '고2', '고3'] : uType === 'mid' ? ['중1', '중2', '중3'] : [];
       if (GR.length) GR.forEach(function (g) { TERMS.forEach(function (t) { EXAMS.push(g + ' ' + t); }); }); else EXAMS = TERMS.slice();
+      if (ELEM) { EXAMS = []; [1, 2, 3, 4, 5, 6].forEach(function (g) { EXAMS.push(g + '학년 1학기', g + '학년 2학기'); }); }   /* 초등학생은 학기별 성적 (학년이 있어야 과목을 맞춰 드려요) */
       /* 수능·모의고사는 중·고등학생만, 초등학생은 단원평가, 대학생은 퀴즈·과제 */
-      EXAMS = EXAMS.concat(ELEM ? ['단원평가', '수행평가', '쪽지 시험'] : UNIV ? ['퀴즈', '과제', '쪽지 시험'] : ['모의고사', '수능', '수행평가', '단원평가', '쪽지 시험']);
-      var namePk = picker($('sName'), EXAMS, '시험 고르기', function () { autoAll(); });
+      if (LANG) EXAMS = ['토익', '토플', '텝스', 'JLPT', 'HSK', '오픽', '토익 스피킹'];
+      else if (CIVIL) EXAMS = ['9급 공무원', '7급 공무원', '경찰 공무원', '소방 공무원', '실전 연습'];
+      else if (CERT) EXAMS = ['필기 시험', '실기 시험', '한국사능력검정', '컴퓨터활용능력', '정보처리기사'];
+      else if (ETC) EXAMS = ['시험', '모의 시험', '연습'];   /* 그 밖에: 과목은 마음대로 */
+      else EXAMS = EXAMS.concat(ELEM || MID ? ['단원평가', '수행평가', '쪽지 시험'] : UNIV ? ['퀴즈', '과제·레포트', '발표', '실험·실습', '쪽지 시험'] : ['모의고사', '수능', '수행평가', '단원평가', '쪽지 시험']);
+      var namePk = picker($('sName'), EXAMS, '시험 고르기', function () { fillPreset(); refitSubs(); autoAll(); syncCut(); });
+      /* 공무원: 합격선(총점, 안 적어도 돼요) · 자격증: 합격 기준 (시험마다 바꿀 수 있어요) */
+      if (CIVIL) $('sCutBox').innerHTML = '<label>합격선<input type="text" id="sCut" inputmode="numeric" maxlength="4" placeholder="총점" aria-label="합격선 (총점)"></label><small>적으면 내 총점과 비교해 드려요 · 안 적어도 돼요</small>';
+      if (CERT) $('sCutBox').innerHTML = '<b>합격 기준</b><label>과목마다<input type="text" id="sPs" inputmode="numeric" maxlength="3" placeholder="없음" aria-label="과목마다 넘어야 하는 점수">점 이상</label><label>평균<input type="text" id="sPa" inputmode="numeric" maxlength="3" aria-label="넘어야 하는 평균">점 이상</label>';
+      $('sCutBox').hidden = !(CIVIL || CERT);
+      $('sCutBox').addEventListener('input', function (e) { e.target.value = e.target.value.replace(/[^0-9]/g, ''); e.target.dataset.man = '1'; $('sErr').textContent = ''; });
+      function fillCut(t) {
+        if (CIVIL) $('sCut').value = t && t.cut ? t.cut : '';
+        if (CERT) { var d = t ? passOf(t) : passDef($('sName').value); $('sPs').value = d.ps || ''; $('sPa').value = d.pa; delete $('sPs').dataset.man; delete $('sPa').dataset.man; }
+      }
+      function syncCut() {   /* 필기 ↔ 실기를 바꾸면, 직접 고친 적 없는 기준만 바꿔요 */
+        if (!CERT) return; var d = passDef($('sName').value);
+        if (!$('sPs').dataset.man) $('sPs').value = d.ps || '';
+        if (!$('sPa').dataset.man) $('sPa').value = d.pa;
+      }
       if (UNIV) { $('sRkH').textContent = '학점'; $('sRkTip').textContent = '학점은 성적이 나오면 골라요. 평점은 4.5 만점으로 계산해요 (P는 빼요).'; }
+      if (MID) { $('sRkH').textContent = '성취도'; $('sRkTip').textContent = '성취도는 성적표에 나온 A~E를 골라요. 적고 싶을 때만 적어요.'; }
+      /* 토익·토플처럼 영역이 정해진 시험은, 아직 점수를 안 적었으면 영역을 저절로 채워요 */
+      function fillPreset() {
+        var p = preset($('sName').value), op = isOpic($('sName').value), was = !!$('sRows').querySelector('.s[type="hidden"]');
+        if (op !== was) {   /* 오픽(등급 고르기) ↔ 다른 시험(점수 적기)으로 바뀌면 칸을 새로 만들어요 */
+          $('sRows').innerHTML = (p ? Object.keys(p) : BASE.length ? BASE : ['', '', '']).map(function (k) { return rowHtml({ sub: k }); }).join(''); subPickers(); syncSugg(); return;
+        }
+        if (!p) return;
+        var filled = [].some.call($('sRows').querySelectorAll('.s'), function (i) { return i.value !== ''; });
+        if (filled) return;
+        $('sRows').innerHTML = Object.keys(p).map(function (k) { return rowHtml({ sub: k }); }).join(''); subPickers(); syncSugg();
+      }
       /* 수능·모의고사 영어(100점)와 한국사(50점)는 점수만으로 등급이 정해져요 */
       function autoRank(name, sub, s) {
         if (s === '' || s == null || !/수능|모의|학력평가/.test(name || '')) return 0;
@@ -1187,43 +1397,196 @@
         if (/^한국사/.test(sub)) return Math.min(9, Math.max(1, 9 - Math.floor(s / 5)));
         return 0;
       }
+      /* 수능 영어·한국사는 절대평가라 표준점수·백분위가 없어요 */
+      function noSx(sub) { return /^(영어|한국사)/.test(sub || ''); }
       function autoRow(row) {
         autoMax(row);
-        var ri = row.querySelector('.r'); if (!ri || UNIV || ri.dataset.man === '1') return;
+        row.classList.toggle('nosx', noSx(row.querySelector('.sub').value.trim()));
+        var ri = row.querySelector('.r'); if (!ri || PICK || ri.dataset.man === '1') return;
         var k = autoRank($('sName').value, row.querySelector('.sub').value.trim(), row.querySelector('.s').value);
-        ri.value = k || ''; ri.classList.toggle('auto', !!k); ri.title = k ? '점수로 알아서 채웠어요' : '';
+        if (ri.picker) { ri.picker.set(k ? String(k) : ''); ri.tint(); } else ri.value = k || ''; var host = ri.picker ? ri.picker.btn : ri; host.classList.toggle('auto', !!k); host.title = k ? '점수로 알아서 채웠어요' : '';
       }
       /* 수능·모의고사 한국사와 탐구 과목은 50점 만점 */
       var HALF = /^(한국사|과학|사회|통합과학|통합사회|물리학|화학|생명과학|지구과학|한국지리|세계지리|세계사|동아시아사|윤리와 사상|생활과 윤리|경제|정치와 법|사회·문화)/;
-      function maxOf(name, sub) { return /수능|모의|학력평가/.test(name || '') && HALF.test(sub || '') ? 50 : 100; }
+      function maxOf(name, sub) {
+        var p = preset(name); if (p && p[sub]) return p[sub];
+        return /수능|모의|학력평가/.test(name || '') && HALF.test(sub || '') ? 50 : 100;
+      }
       function autoMax(row) {
         var m = maxOf($('sName').value, row.querySelector('.sub').value.trim()), si = row.querySelector('.s');
-        row.dataset.m = m; si.placeholder = m === 50 ? '50점 만점' : '점수';
+        row.dataset.m = m; si.placeholder = m !== 100 ? m + '점 만점' : '점수';
       }
-      function autoAll() { $('sRows').querySelectorAll('.sc-f-row').forEach(autoRow); }
-      $('sName').addEventListener('input', autoAll);
-      function subPickers() { $('sRows').querySelectorAll('.sub').forEach(function (i) { if (!i.picker && BASE.length + MORE.length) picker(i, BASE.concat(MORE), '과목 고르기', function () { syncSugg(); autoRow(i.closest('.sc-f-row')); }); }); }
+      function autoAll() { $('sRows').querySelectorAll('.sc-f-row').forEach(autoRow); syncMode(); $('sAddRow').style.display = isOpic($('sName').value) ? 'none' : ''; }   /* 오픽은 등급 한 줄만 */
+      /* 시험 이름·날짜에 따라: 수능·모의고사면 표준점수·백분위 칸, 내신은 5등급제 안내 */
+      var TIP9 = '등급은 적고 싶을 때만 적어요. 수능·모의고사 영어와 한국사는 점수로 알아서 채워 드려요.';
+      function syncMode() {
+        var name = $('sName').value, sc = naeScale(name, $('sDate').value);
+        $('scF').classList.toggle('csat', isCsat(name));
+        if (PICK || NORANK) return;
+        $('sRkTip').textContent = sc === 5 ? '내신은 5등급제예요 (2025년 고1부터). 등급은 적고 싶을 때만 적어요.' : TIP9;
+        $('sRows').querySelectorAll('.r').forEach(function (i) { if (!i.picker) return; i.picker.btn.setAttribute('aria-label', '등급 (1~' + (sc === 5 ? 5 : 9) + ')'); i.picker.btn.parentNode.querySelectorAll('li').forEach(function (li) { li.hidden = sc === 5 && +li.dataset.n > 5; }); });   /* 5등급제면 6~9등급은 목록에서 빼요 */
+      }
+      $('sDate').addEventListener('change', function () { syncMode(); });
+      $('sName').addEventListener('input', function () { autoAll(); syncCut(); });
+      /* 학년에 맞는 과목: 시험 이름의 학년(3학년 · 중1 · 고1)으로 고르고, 이름에 없으면 가장 최근 시험의 학년으로 */
+      var HMORE = null;   /* 고2·고3 과목 목록은 아래 MORE를 그대로 써요 */
+      var SUBS = {
+        e12: [['국어', '수학', '바른 생활', '슬기로운 생활', '즐거운 생활'], []],
+        e34: [['국어', '수학', '영어', '사회', '과학'], ['도덕', '음악', '미술', '체육']],
+        e56: [['국어', '수학', '영어', '사회', '과학'], ['도덕', '실과', '음악', '미술', '체육']],
+        e: [['국어', '수학', '영어', '사회', '과학'], ['도덕', '실과', '음악', '미술', '체육', '바른 생활', '슬기로운 생활', '즐거운 생활']],
+        m1: [['국어', '수학', '영어', '사회', '과학'], ['역사', '도덕', '기술·가정', '정보', '한문', '음악', '미술', '체육']],
+        m: [['국어', '수학', '영어', '사회', '과학', '역사'], ['도덕', '기술·가정', '정보', '한문', '음악', '미술', '체육']],
+        h1: [['국어', '수학', '영어', '한국사', '통합사회', '통합과학'], ['과학탐구실험', '정보', '기술·가정', '일본어', '중국어', '한문', '음악', '미술', '체육']],
+        h: [SAMPLE_SUBS, null]
+      };
+      var GRADED = ELEM || MID || uType === 'high';
+      var ALLSUBS = [];   /* 학년 표에 있는 과목 전부: 여기 없는 과목은 직접 적은 과목이라 늘 남겨 둬요 */
+      function allSubs() {
+        if (!ALLSUBS.length) Object.keys(SUBS).forEach(function (k) { SUBS[k][0].concat(SUBS[k][1] || HMORE).forEach(function (n) { if (ALLSUBS.indexOf(n) < 0) ALLSUBS.push(n); }); });
+        return ALLSUBS;
+      }
+      function gradeKey(name) {
+        name = name || ''; var m;
+        if (ELEM) return (m = /([1-6])\s?학년/.exec(name)) ? (m[1] <= 2 ? 'e12' : m[1] <= 4 ? 'e34' : 'e56') : '';
+        if (MID) return (m = /중\s?([123])/.exec(name)) ? (m[1] === '1' ? 'm1' : 'm') : '';
+        return (m = /고\s?([123])/.exec(name)) ? (m[1] === '1' ? 'h1' : 'h') : '';
+      }
+      function subsKey(name) {
+        var k = gradeKey(name); if (k) return k;
+        var past = sorted().filter(function (x) { return !x.sample; });
+        for (var i = past.length - 1; i >= 0; i--) if ((k = gradeKey(past[i].name))) return k;
+        return ELEM ? 'e' : MID ? 'm' : 'h';
+      }
+      var subsNow = '';
+      function setSubs(name) {
+        if (!GRADED) return false;
+        var k = subsKey(name); if (k === subsNow) return false;
+        subsNow = k; BASE = SUBS[k][0]; MORE = SUBS[k][1] || HMORE;
+        $('sSubList').innerHTML = BASE.concat(MORE).map(function (n) { return '<option value="' + n + '">'; }).join('');
+        return true;
+      }
+      function fits(sub) { return !GRADED || BASE.indexOf(sub) >= 0 || MORE.indexOf(sub) >= 0 || allSubs().indexOf(sub) < 0; }
+      /* 시험을 바꿨을 때: 아직 점수를 안 적었고 과목도 그대로면 그 학년 과목으로 바꿔요 */
+      var autoSubs = '';
+      function curSubs() { return [].map.call($('sRows').querySelectorAll('.sub'), function (i) { return i.value.trim(); }).join('|'); }
+      function refitSubs() {
+        if (!setSubs($('sName').value) || preset($('sName').value)) return;
+        var filled = [].some.call($('sRows').querySelectorAll('.s'), function (i) { return i.value !== ''; });
+        if (filled || curSubs() !== autoSubs) return;
+        var last = sorted().filter(function (x) { return !x.sample; }).pop(), goal = {};
+        if (last) last.items.forEach(function (x) { goal[x.sub] = x.g; });
+        $('sRows').innerHTML = BASE.map(function (b) { return rowHtml({ sub: b, g: goal[b] }); }).join(''); subPickers(); syncSugg();
+        autoSubs = curSubs();
+      }
+      /* 과목 목록: 그 학년 과목 + 전에 직접 적었던 과목 (그 줄에 이미 적힌 과목도 넣어서 '직접 쓰기'로 안 보이게) */
+      function subOpts(own) {
+        var o = BASE.concat(MORE);
+        tests.forEach(function (t) { if (!t.sample) t.items.forEach(function (x) { if (x.sub && o.indexOf(x.sub) < 0 && fits(x.sub)) o.push(x.sub); }); });
+        if (own && o.indexOf(own) < 0) o.push(own);
+        return o;
+      }
+      /* 등급·성취도·학점 고르기: 과목 고르기와 같은 목록, 고르면 점수판과 같은 색 */
+      var GRADES = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+      function lvPickers() {
+        if (NORANK) return;
+        $('sRows').querySelectorAll('.r').forEach(function (i) {
+          if (i.picker) return;
+          var pk = picker(i, [''].concat(PICK ? LETTERS : GRADES), '선택', function () {
+            if (!PICK) { if (i.value) { i.dataset.man = '1'; pk.btn.classList.remove('auto'); pk.btn.title = ''; } else { delete i.dataset.man; autoRow(i.closest('.sc-f-row')); } }
+            i.tint(); $('sErr').textContent = '';
+          }, { noOwn: true, cls: 'pk-lv', none: '안 적기', fmt: PICK ? null : function (n) { return n + '등급'; } });
+          var d = pk.btn.parentNode; pk.btn.setAttribute('aria-label', PICK ? PICKN : '등급');
+          i.tint = function () { d.classList.remove('lv-top', 'lv-mid', 'lv-low'); if (i.value) d.classList.add(lvCls(i.value)); };
+          i.tint();
+        });
+        if (!PICK) syncMode();
+      }
+      /* 오픽: 내 점수·목표 칸이 등급 고르기 (NL~AL) */
+      function opicPickers() {
+        $('sRows').querySelectorAll('.s[type="hidden"], .g[type="hidden"]').forEach(function (i) {
+          if (i.picker) return; var goal = i.classList.contains('g');
+          var pk = picker(i, (goal ? [''] : []).concat(OPIC.map(function (n, k) { return String(k + 1); })), goal ? '목표' : '등급', function () {
+            var row = i.closest('.sc-f-row'); row.classList.remove('scan'); autoRow(row); $('sErr').textContent = '';
+          }, { noOwn: true, cls: 'pk-lv', none: '안 적기', fmt: opicLv });
+          pk.btn.setAttribute('aria-label', goal ? '목표 등급' : '오픽 등급');
+        });
+      }
+      function subPickers() { lvPickers(); opicPickers(); $('sRows').querySelectorAll('.sub').forEach(function (i) { if (!i.picker && BASE.length + MORE.length) picker(i, subOpts(i.value.trim()), '과목 고르기', function () { syncSugg(); autoRow(i.closest('.sc-f-row')); }); }); }
       function rowHtml(x) {
+        var op = isOpic($('sName').value);
         return '<div class="sc-f-row"><span class="pk-cell"><input type="text" class="sub" maxlength="12" placeholder="과목 이름" value="' + esc(x.sub || '') + '" aria-label="과목"></span>' +
+          (op ? '<span class="pk-cell"><input type="hidden" class="s" value="' + (x.s != null ? x.s : '') + '"></span><span class="pk-cell"><input type="hidden" class="g" value="' + (x.g || '') + '"></span>' :
           '<input type="text" class="s" inputmode="numeric" maxlength="3" placeholder="점수" value="' + (x.s != null ? x.s : '') + '" aria-label="점수">' +
-          '<input type="text" class="g" inputmode="numeric" maxlength="3" placeholder="목표" value="' + (x.g || '') + '" aria-label="목표 점수">' +
+          '<input type="text" class="g" inputmode="numeric" maxlength="3" placeholder="목표" value="' + (x.g || '') + '" aria-label="목표 점수">') +
           (UNIV ? '<input type="text" class="c" inputmode="numeric" maxlength="1" placeholder="3" value="' + (x.c || 3) + '" aria-label="학점 수">' : '') +
-          (UNIV ? '<select class="r' + (x.l ? '' : ' empty') + '" aria-label="학점 (A+~F)"><option value="">학점</option>' + LETTERS.map(function (l) { return '<option' + (l === x.l ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select>'
-                : '<input type="text" class="r" inputmode="numeric" maxlength="1" placeholder="등급" value="' + (x.r || '') + '" aria-label="등급 (1~9)"' + (x.r ? ' data-man="1"' : '') + '>') +
-          '<button type="button" class="rm" aria-label="이 과목 빼기">×</button></div>';
+          (NORANK ? '<input type="hidden" class="r" value="">' : '<span class="pk-cell"><input type="hidden" class="r" value="' + (PICK ? esc(x.l || '') : (x.r || '')) + '"' + (!PICK && x.r ? ' data-man="1"' : '') + '></span>') +
+          '<button type="button" class="rm" aria-label="이 과목 빼기">×</button>' +
+          '<div class="sx"><label>표준점수<input type="text" class="ss" inputmode="numeric" maxlength="3" value="' + (x.ss || '') + '"></label><label>백분위<input type="text" class="pp" inputmode="numeric" maxlength="3" value="' + (x.pp || '') + '"></label></div></div>';
       }
       function openForm(t) {
         editId = t ? t.id : null;
         $('scFormTitle').textContent = t ? '점수 고치기' : '점수 적기';
         var last = sorted().filter(function (x) { return !x.sample; }).pop();
         namePk.set(t ? t.name : '');
+        subsNow = ''; setSubs(t ? t.name : '');
         $('sDate').value = t ? t.date : ymd(new Date()); $('sDate').dispatchEvent(new Event('change'));
-        var items = t ? t.items : (last ? last.items.map(function (x) { return { sub: x.sub, g: x.g }; }) : BASE.length ? BASE.map(function (b) { return { sub: b }; }) : [{}, {}, {}]);
-        $('sRows').innerHTML = items.map(rowHtml).join(''); subPickers(); syncSugg(); autoAll();
-        $('sErr').textContent = '';
+        var prev = last ? last.items.filter(function (x) { return fits(x.sub); }).map(function (x) { return { sub: x.sub, g: x.g }; }) : [];   /* 지난 시험 과목 중 이 학년에 없는 과목(초등학생의 한국사 등)은 빼요 */
+        var items = t ? t.items : (prev.length ? prev : BASE.length ? BASE.map(function (b) { return { sub: b }; }) : [{}, {}, {}]);
+        $('sRows').innerHTML = items.map(rowHtml).join(''); subPickers(); syncSugg(); autoAll(); fillCut(t);
+        autoSubs = t ? '' : curSubs();
+        $('sErr').textContent = ''; $('sScanMsg').textContent = ''; $('sScanMsg').className = 'sc-scan-msg';
         $('scModal').hidden = false; document.documentElement.classList.add('sc-lock'); $('scModal').scrollTop = 0;
         setTimeout(function () { (t ? $('sRows').querySelector('.s') : namePk.btn).focus(); }, 250);
       }
+      /* ---------- 통지표 사진으로 채우기: 사진을 줄여서 서버로 보내고, 읽은 값으로 칸을 채워요 (저장은 학생이 확인하고) ---------- */
+      $('sScanLb').textContent = (UNIV || LANG || CIVIL || CERT || ETC ? '성적표' : '통지표') + ' 사진으로 채우기';
+      function scanMsg(t, ok) { $('sScanMsg').textContent = t; $('sScanMsg').className = 'sc-scan-msg' + (ok ? ' ok' : ''); }
+      function shrink(f) {
+        return new Promise(function (ok, no) {
+          var img = new Image(), url = URL.createObjectURL(f);
+          img.onload = function () {
+            var k = Math.min(1, 2000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+            c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+            ok(c.toDataURL('image/jpeg', 0.88).split(',')[1]);
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); no(new Error('사진을 열 수 없어요. 다른 사진으로 해 주세요')); };
+          img.src = url;
+        });
+      }
+      function scanBusy(on) { var b = $('sScanBtn'); b.disabled = on; $('sScanLb').textContent = on ? '사진을 읽고 있어요…' : (UNIV || LANG || CIVIL || CERT || ETC ? '성적표' : '통지표') + ' 사진으로 채우기'; }
+      function applyScan(d) {
+        var subs = (d && d.subjects) || [];
+        if (!d || !d.isReport || !subs.length) { scanMsg('성적표를 찾지 못했어요. 표가 잘 보이게 다시 찍어 주세요'); return; }
+        if (d.examName) { namePk.set(d.examName.slice(0, 24)); fillPreset(); }
+        if (GRADED) { subsNow = ''; setSubs($('sName').value); }
+        var last = sorted().filter(function (x) { return !x.sample; }).pop(), goal = {};
+        if (last) last.items.forEach(function (x) { goal[x.sub] = x.g; });
+        var items = subs.map(function (x) {
+          var name = String(x.name).trim().slice(0, 12), it = { sub: name, g: goal[name] };
+          if (typeof x.score === 'number' && x.score >= 0) it.s = Math.round(x.score);
+          var l = String(x.letter || '').toUpperCase().replace(/\s/g, '');
+          if (UNIV && /^[ABCD]$/.test(l)) l += '0';   /* A → A0 */
+          if (PICK && LETTERS.indexOf(l) >= 0) it.l = l;
+          else if (!PICK && !NORANK && x.rank >= 1 && x.rank <= 9) it.r = x.rank;
+          return it;
+        });
+        $('sRows').innerHTML = items.map(rowHtml).join(''); subPickers(); syncSugg(); autoAll(); autoSubs = '';
+        $('sRows').querySelectorAll('.sc-f-row').forEach(function (r) { r.classList.add('scan'); });
+        $('sErr').textContent = '';
+        scanMsg('노란 칸은 사진에서 읽었어요. 맞는지 확인하고 저장해 주세요', true);
+      }
+      $('sScanBtn').addEventListener('click', function (e) { e.stopPropagation(); $('sScanFile').value = ''; $('sScanFile').click(); });
+      $('sScanFile').addEventListener('change', function () {
+        var f = this.files && this.files[0]; if (!f) return;
+        if (!window.WY || !WY.loggedIn()) { scanMsg('로그인하면 쓸 수 있어요'); return; }
+        scanMsg(''); scanBusy(true);
+        shrink(f).then(function (b64) { return WY.post('/scan/report-card', { image: b64, mediaType: 'image/jpeg', type: uType }); })
+          .then(applyScan)
+          .catch(function (err) { scanMsg((err && err.message) || '사진을 읽지 못했어요. 다시 해 주세요'); })
+          .then(function () { scanBusy(false); });
+      });
       function closeForm() { $('scModal').hidden = true; document.documentElement.classList.remove('sc-lock'); editId = null; }
       document.body.appendChild($('scModal'));  /* 다른 카드 위로 올라오게 맨 바깥에 */
       $('scModal').addEventListener('mousedown', function (e) { if (e.target === this) closeForm(); });
@@ -1233,10 +1596,13 @@
         $('sChips').appendChild(b);
       });
       DP.attach($('sDate'), { quick: [['오늘', 0], ['어제', -1], ['일주일 전', -7]] });
-      $('sAddRow').addEventListener('click', function (e) { e.stopPropagation(); $('sRows').insertAdjacentHTML('beforeend', rowHtml({})); subPickers(); var nr = $('sRows').lastElementChild, pb = nr.querySelector('.pk-btn'); pb ? pb.click() : nr.querySelector('.sub').focus(); });
+      $('sAddRow').addEventListener('click', function (e) { e.stopPropagation(); $('sRows').insertAdjacentHTML('beforeend', rowHtml({})); subPickers(); var nr = $('sRows').lastElementChild, sp = nr.querySelector('.sub').picker; nr.scrollIntoView({ block: 'nearest' }); sp ? sp.btn.click() : nr.querySelector('.sub').focus(); });
       $('sRows').addEventListener('click', function (e) { var b = e.target.closest('.rm'); if (b) { b.parentNode.remove(); syncSugg(); } });
       /* 과목은 마음대로 적을 수 있어요. 자주 쓰는 과목은 눌러서 바로 넣기 */
-      var MORE = ELEM ? ['도덕', '실과', '음악', '미술', '체육'] : UNIV ? [] : ['통합사회', '통합과학', '물리학', '화학', '생명과학', '지구과학', '한국지리', '세계사', '윤리와 사상', '경제', '정보', '기술·가정', '일본어', '중국어', '음악', '미술', '체육'];
+      var MORE = ELEM ? ['도덕', '실과', '음악', '미술', '체육'] : MID ? ['도덕', '기술·가정', '정보', '한문', '음악', '미술', '체육'] : UNIV || ETC ? [] :
+          LANG ? ['Reading', 'Listening', 'Speaking', 'Writing', '청해', '어휘', '문법', '독해', '언어지식', '듣기', '쓰기'] :
+          CIVIL ? ['헌법', '경제학', '회계학', '사회', '과학', '수학', '형법', '형사소송법', '경찰학', '소방학개론', '소방관계법규'] : CERT ? ['4과목', '5과목', '실기'] : ['통합사회', '통합과학', '물리학', '화학', '생명과학', '지구과학', '한국지리', '세계사', '윤리와 사상', '경제', '정보', '기술·가정', '일본어', '중국어', '음악', '미술', '체육'];
+      HMORE = MORE;
       $('sSubList').innerHTML = BASE.concat(MORE).map(function (n) { return '<option value="' + n + '">'; }).join('');
       MORE.forEach(function (n) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = '+ ' + n; b.dataset.sub = n;
@@ -1255,8 +1621,8 @@
       $('sRows').addEventListener('input', function (e) { if (e.target.classList.contains('sub')) syncSugg(); });
       $('sRows').addEventListener('input', function (e) {
         var t = e.target, row = t.closest('.sc-f-row');
-        if (t.tagName === 'SELECT') { t.classList.toggle('empty', !t.value); $('sErr').textContent = ''; return; }
-        if (!t.classList.contains('sub')) t.value = t.value.replace(/[^0-9]/g, '');
+        if (row) row.classList.remove('scan');
+                if (!t.classList.contains('sub')) t.value = t.value.replace(/[^0-9]/g, '');
         if (t.classList.contains('r')) { t.value = t.value.replace(/[^1-9]/g, ''); if (t.value) { t.dataset.man = '1'; t.classList.remove('auto'); } else delete t.dataset.man; }
         if (row) autoRow(row);
         $('sErr').textContent = '';
@@ -1270,23 +1636,38 @@
           var sub = r.querySelector('.sub').value.trim(), sv = r.querySelector('.s').value, gv = r.querySelector('.g').value, rv = r.querySelector('.r').value;
           if (!sub && !sv) return;
           if (!sub) bad = bad || '과목 이름을 적어 주세요';
-          else if (sv === '') bad = bad || sub + ' 점수를 적어 주세요';
+          else if (sv === '') bad = bad || (isOpic(name) ? '오픽 등급을 골라 주세요' : sub + ' 점수를 적어 주세요');
           var m = maxOf(name, sub);
           if (sub && sv !== '' && (+sv > m || +gv > m)) bad = bad || sub + ' 점수는 ' + m + '점까지 적을 수 있어요';
-          var it = { sub: sub, s: +sv, g: gv ? +gv : 0, r: UNIV || !rv ? 0 : +rv }; if (UNIV) { var cv = r.querySelector('.c').value; it.c = +cv || 3; if (rv) it.l = rv; } if (m !== 100) it.m = m;
+          if (!PICK && !NORANK && rv && +rv > 5 && naeScale(name, date) === 5) bad = bad || sub + ' 등급은 1~5등급으로 적어 주세요 (내신 5등급제)';
+          var ssv = r.querySelector('.ss').value, ppv = r.querySelector('.pp').value;
+          if (isCsat(name) && ppv !== '' && +ppv > 100) bad = bad || sub + ' 백분위는 100까지 적을 수 있어요';
+          if (isCsat(name) && ssv !== '' && +ssv > 200) bad = bad || sub + ' 표준점수를 다시 확인해 주세요';
+          var it = { sub: sub, s: +sv, g: gv ? +gv : 0, r: PICK || NORANK || !rv ? 0 : +rv }; if (UNIV) { var cv = r.querySelector('.c').value; it.c = +cv || 3; } if (PICK && rv) it.l = rv; if (m !== 100) it.m = m;
+          if (isCsat(name) && !noSx(sub)) { if (ssv !== '') it.ss = +ssv; if (ppv !== '') it.pp = +ppv; }
           items.push(it);
         });
         if (bad) { $('sErr').textContent = bad; return; }
         if (!items.length) { $('sErr').textContent = '과목을 하나 이상 적어 주세요'; return; }
+        if (CERT && (+$('sPs').value > 100 || +$('sPa').value > 100)) { $('sErr').textContent = '합격 기준은 100점까지 적을 수 있어요'; return $('sPa').focus(); }
         tests = tests.filter(function (t) { return !t.sample; });
         var t = tests.filter(function (x) { return x.id === editId; })[0];
         if (t) { t.name = name; t.date = date; t.items = items; }
         else { t = { id: 't' + Date.now(), name: name, date: date, items: items }; tests.push(t); }
+        if (CIVIL) { if (+$('sCut').value) t.cut = +$('sCut').value; else delete t.cut; }
+        if (CERT) { t.ps = +$('sPs').value || 0; t.pa = +$('sPa').value || 0; }
         selId = t.id; save(); closeForm(); render();
       });
       $('scAddBtn').addEventListener('click', function () { openForm(null); });
       $('scClose').addEventListener('click', closeForm);
       $('sCancel').addEventListener('click', closeForm);
+      /* 시험이 많을 때: 마우스 휠로도 시험 버튼을 옆으로 넘겨요 */
+      ['scTabs', 'scLine'].forEach(function (id) {
+        $(id).addEventListener('wheel', function (e) {
+          if (this.scrollWidth <= this.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+          e.preventDefault(); this.scrollLeft += e.deltaY;
+        }, { passive: false });
+      });
       document.addEventListener('click', function (e) {
         var b;
         if ((b = e.target.closest('[data-t]'))) { selId = b.dataset.t; render(); }

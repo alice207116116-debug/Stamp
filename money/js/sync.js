@@ -108,6 +108,26 @@
     if (k === TOKEN && !get(L, TOKEN) && !get(S, TOKEN)) { flush(true); dirty = {}; clearLocal(); try { r0.call(S, 'stamp-acct'); } catch (e) {} }
     return out;
   };
+  /* 테스트 계정: 유형을 바꾸면 서버가 그 유형 기록으로 바꿔 줘요 → 바로 받아서 이 브라우저에 넣어요 */
+  window.STAMP_RELOAD = function () {
+    if (!acct.test) return false;
+    clearTimeout(timer); timer = null;
+    var keys = Object.keys(dirty), data = {}; keys.forEach(function (k) { data[k] = get(L, k); }); dirty = {};
+    var t = token(); if (!t) return false;
+    if (keys.length) { var pr = xhr('PUT', '/store', { data: data }, t); if (pr.status === 401 && (t = refreshNow())) pr = xhr('PUT', '/store', { data: data }, t); }   /* 바꾼 유형부터 먼저 올려요 */
+    var r = xhr('GET', '/store', null, t);
+    if (r.status !== 200 || !r.data || !r.data.data) return false;
+    KEYS.forEach(function (k) {
+      var v = r.data.data[k];
+      try { if (typeof v === 'string') s0.call(L, k, v); else if (v === null) r0.call(L, k); } catch (e) {}
+    });
+    try {
+      if (r.data.updated_at) s0.call(L, AT, r.data.updated_at);
+      var st = JSON.parse(get(L, 'stamp-timer-state') || 'null');   /* 타이머가 고른 시험은 다른 유형 시험이라 풀어요 */
+      if (st && st.exId) { st.exId = null; s0.call(L, 'stamp-timer-state', JSON.stringify(st)); }
+    } catch (e) {}
+    return true;
+  };
   addEventListener('pagehide', function () { flush(true); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(true); });
 

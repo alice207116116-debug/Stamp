@@ -6,7 +6,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script src="./js/theme.js?v=20261202b"></script>
   <script src="./js/demo.js?v=20261215"></script>
-  <script src="./js/sync.js?v=20261219"></script>
+  <script src="./js/sync.js?v=20261220"></script>
   <title>홈 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -404,12 +404,15 @@
     .ex-subs { display: flex; flex-direction: column; gap: 8px; }
     .ex-subs[hidden] { display: none; }
     .ex-subs-list { display: flex; flex-direction: column; gap: 8px; }
-    .ex-srow { display: grid; grid-template-columns: 58px minmax(0, 1fr) minmax(0, 1.1fr) 64px 36px; align-items: center; gap: 6px; }
+    .ex-srow { display: grid; grid-template-columns: 58px minmax(0, 1fr) minmax(0, 1fr) 64px 36px; align-items: center; gap: 8px; }
     .ex-srow .tg { height: 26px; line-height: 26px; border-radius: 8px; background: var(--main-tint); color: var(--main-dark); font-size: 12.5px; font-weight: 700; text-align: center; white-space: nowrap; }
-    .ex-srow .ut { font-size: 14px; font-weight: 600; color: #777; padding-left: 4px; }
-    @media (max-width: 560px) { .ex-srow { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 56px 36px; } .ex-srow .tg { display: none; } .ex-srow .su { padding: 0 4px; } }
+    /* 단위 칸: 글자만 있든(쪽·강) 고르든(직접) 같은 크기의 칸으로 */
+    .ex-srow .ut, .ex-srow .su { box-sizing: border-box; align-self: stretch; min-height: 44px; border-radius: 12px; font: 600 14.5px 'Pretendard', sans-serif; text-align: center; }
+    .ex-srow .ut { display: flex; align-items: center; justify-content: center; background: #f6f5f3; color: #666; }
+    .ex-srow .su { -webkit-appearance: none; appearance: none; text-align-last: center; border: 1.5px solid #e2e2e2; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 12px; color: #141414; cursor: pointer; }
+    @media (max-width: 560px) { .ex-srow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 52px 36px; gap: 6px; } .ex-srow .tg { display: none; } }
     .ex-subs .ex-lb em { font-style: normal; font-weight: 500; color: #aaa; margin-left: 4px; }
-    .ex-srow .su { width: 100%; padding: 0 8px; }
+    .ex-srow .su { width: 100%; padding: 0 20px 0 6px; }
     .ex-chip-sep { width: 1px; height: 20px; margin: 0 2px; background: #e6e1d9; align-self: center; }
     .ex-chip.mat { border-color: #d9d3cb; background: #f7f5f2; }
     .ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -676,7 +679,7 @@
     .u-dd-btn svg { width: 16px; height: 16px; fill: none; stroke: #999; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
     .u-dd.open .u-dd-btn { border-color: #f24631; box-shadow: 0 0 0 4px rgba(242,70,49,.12); }
     .u-dd.open .u-dd-btn svg { transform: rotate(180deg); stroke: #c22f1e; }
-    .u-dd-list { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: none; min-width: 140px; margin: 0; padding: 6px; list-style: none;
+    .u-dd-list { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: none; min-width: 140px; margin: 0; padding: 6px; list-style: none; overflow-y: auto; overscroll-behavior: contain;
                  background: #fff; border: 1px solid #ececec; border-radius: 16px; box-shadow: 0 14px 34px rgba(0,0,0,.12); }
     .u-dd.up .u-dd-list { top: auto; bottom: calc(100% + 8px); }
     .u-dd.open .u-dd-list { display: block; animation: u-dd-in .18s cubic-bezier(.2,.8,.2,1); }
@@ -811,7 +814,7 @@
   <!-- 시험 계획 (이 브라우저에 저장) -->
   <script src="./js/api.js?v=20261215"></script>
   <script src="./js/exams.js?v=20261228"></script>
-  <script src="./js/datepick.js?v=20261202"></script>
+  <script src="./js/datepick.js?v=20261207e"></script>
   <script>
     (function () {
       var E = window.EX;
@@ -1070,13 +1073,17 @@
       /* 시험 추가 */
       var addForm = $('exForm');
       document.body.appendChild($('bdModal'));  /* 다른 카드 위로 올라오게 맨 바깥에 */
-      /* 펼친 목록이 화면 아래로 넘치면 위로 열어요 (창을 스크롤하지 않아도 되게) */
+      /* 펼친 목록이 시험 추가 창(과 화면) 밖으로 나가지 않게: 아래가 모자라면 위로, 그래도 모자라면 높이를 줄이고 안에서 스크롤 */
       document.addEventListener('click', function () {
         setTimeout(function () {
           document.querySelectorAll('.u-dd.open').forEach(function (dd) {
-            var l = dd.querySelector('.u-dd-list'); dd.classList.remove('up');
-            var r = l.getBoundingClientRect(), b = dd.querySelector('.u-dd-btn').getBoundingClientRect();
-            if (r.bottom > window.innerHeight - 8 && b.top - r.height - 8 > 8) dd.classList.add('up');
+            var l = dd.querySelector('.u-dd-list'); dd.classList.remove('up'); l.style.maxHeight = '';
+            var box = dd.closest('.bd-addp'), c = box ? box.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+            var b = dd.querySelector('.u-dd-btn').getBoundingClientRect(), need = l.scrollHeight;
+            var below = Math.min(c.bottom, innerHeight) - 12 - b.bottom - 8, above = b.top - Math.max(c.top, 0) - 12 - 8;
+            var up = below < need && above > below;
+            dd.classList.toggle('up', up);
+            l.style.maxHeight = need > (up ? above : below) ? Math.max(up ? above : below, 120) + 'px' : '';
           });
         }, 0);
       }, true);
@@ -1122,7 +1129,17 @@
       document.addEventListener('click', function (e) { if (!uDd.contains(e.target)) uClose(); });
 
       /* 시험 이름: 목록에서 고르기 (없으면 직접 쓰기) */
-      var NAMES = ['중간고사', '기말고사', '수행평가', '모의고사', '수능', '단원평가', '쪽지 시험', '영어 단어 시험', '자격증 시험'], OWN = '직접 쓰기';
+      /* 나의 유형에 맞는 시험 이름 (대학생은 퀴즈·과제, 공무원은 직렬 …) */
+      var NAMES_BY = {
+        elem: ['단원평가', '수행평가', '받아쓰기', '학기말 평가', '쪽지 시험', '영어 단어 시험'],
+        mid: ['중간고사', '기말고사', '수행평가', '단원평가', '쪽지 시험', '영어 단어 시험'],
+        high: ['중간고사', '기말고사', '수행평가', '모의고사', '수능', '쪽지 시험', '영어 단어 시험'],
+        univ: ['중간고사', '기말고사', '퀴즈', '과제·레포트', '발표', '실험·실습', '편입 시험', '어학 시험', '자격증 시험'],
+        lang: ['토익', '토플', '텝스', '오픽', '토익 스피킹', 'JLPT', 'HSK'],
+        civil: ['9급 국가직', '9급 지방직', '7급 공무원', '경찰 공채', '소방 공채', '모의고사'],
+        cert: ['컴활 1급 필기', '컴활 실기', '정보처리기사', '한국사능력검정', '전산회계', '운전면허 필기']
+      };
+      var NAMES = NAMES_BY[(EX.getUser() || {}).type] || ['중간고사', '기말고사', '수행평가', '모의고사', '수능', '단원평가', '쪽지 시험', '영어 단어 시험', '자격증 시험'], OWN = '직접 쓰기';
       var nDd = $('nDd');
       nDd.innerHTML = '<button type="button" class="u-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="fNameLb"><b class="ph">시험 고르기</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
         '<ul class="u-dd-list" role="listbox" aria-labelledby="fNameLb">' + NAMES.concat([OWN]).map(function (n) { return '<li role="option" tabindex="-1" data-n="' + n + '"' + (n === OWN ? ' class="own"' : '') + ' aria-selected="false">' + (n === OWN ? '✎ ' : '') + n + CHK + '</li>'; }).join('') + '</ul>';
@@ -1157,6 +1174,7 @@
       function setSubs(on) {
         subOn = on;
         $('fTotal').closest('label').hidden = on;
+        $('fDate').closest('label').classList.toggle('full', on);   /* 범위 칸이 빠지면 날짜 칸이 한 줄을 다 써요 */
       }
       $('fSubChips').addEventListener('click', function (e) {
         var b = e.target.closest('[data-k]'); if (!b) return;
