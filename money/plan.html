@@ -852,11 +852,11 @@
       $('plExs').addEventListener('click', function (e) {
         var b = e.target.closest('[data-ex]'); if (!b) return;
         focus = b.dataset.ex; E.save(exams, focus);
-        view = new Date(t.getFullYear(), t.getMonth(), 1); sel = null; render();
+        view = new Date(t.getFullYear(), t.getMonth(), 1); sel = E.ymd(t); render();
       });
 
       /* ---------- 도장 달력 (모든 시험의 도장 · 시험 날 + 고른 시험의 계획) ---------- */
-      var view = null, sel = null, cells = {};
+      var view = null, sel = E.ymd(t), cells = {};   /* 처음엔 오늘 할 일을 보여 줘요 */
       function esc(v) { var d = document.createElement('div'); d.textContent = v; return d.innerHTML; }
       var DOT = ['#f24631', '#555555', '#9a9a9a', '#cfcfcf', '#7a7a7a', '#b5b5b5'];
       function dot(i) { return DOT[i % DOT.length]; }
@@ -955,11 +955,11 @@
         if (c.mine && bs[0]) bs[0].textContent = ex.name;
       }
       $('plCal').addEventListener('click', function (e) {
-        var b = e.target.closest('button.pl-day[data-k]'); if (b) showDay(sel === b.dataset.k ? null : b.dataset.k);
+        var b = e.target.closest('button.pl-day[data-k]'); if (b) showDay(b.dataset.k);
       });
       $('cPrev').addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); drawCal(); });
       $('cNext').addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); drawCal(); });
-      $('cToday').addEventListener('click', function () { view = new Date(t.getFullYear(), t.getMonth(), 1); sel = null; drawCal(); });
+      $('cToday').addEventListener('click', function () { view = new Date(t.getFullYear(), t.getMonth(), 1); sel = E.ymd(t); drawCal(); });
 
       $('plPrint').addEventListener('click', function () { window.print(); });
       render();
