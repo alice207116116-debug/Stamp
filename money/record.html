@@ -712,6 +712,8 @@
     .rc-grid > div > .rc-wk { display: flex; flex-direction: column; overflow: visible; padding: 16px 24px 14px; }
     .rc-wk .rc-h { margin-bottom: 8px; font-size: 16px; }
     .rc-top { display: flex; flex-direction: column; }
+    #rcTopT { white-space: nowrap; }
+    @media (max-width: 380px) { .rc-top .rc-h { flex-wrap: wrap; gap: 6px; } }
     .rc-wk .rc-sep { margin-top: 14px; padding-top: 14px; border-top: 1px solid #efebe6; }
     .rc-wknav b { min-width: 0; width: 88px; font-size: 13.5px; white-space: nowrap; }   /* 글자가 바뀌어도 버튼 자리 그대로 */
     .rc-wknav button { width: 26px; height: 26px; font-size: 15px; }

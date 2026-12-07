@@ -678,6 +678,21 @@
     .sc-foot { display: flex; align-items: center; gap: 14px; padding: 14px 4px 0; border-top: 1px solid #f2f0ed; font-size: 13px; color: #aaa; }
     .sc-foot span { margin-right: auto; }
     .sc-foot .rk-avg { margin-left: 2px; color: #141414; font-weight: 800; }
+    /* 좁은 화면: 글자가 두 줄로 꺾이지 않게 */
+    .sc-foot { flex-wrap: wrap; row-gap: 6px; }
+    .sc-foot button, .sc-foot .rk-avg { white-space: nowrap; }
+    .sc-rows-h span { white-space: nowrap; }
+    @media (max-width: 760px) {
+      .sc-rows-h small { display: none; }
+      .sc-foot span { flex-basis: 100%; }                 /* 날짜·평균 등급은 한 줄, 고치기·지우기는 그 아래 오른쪽 */
+      .sc-foot span + button { margin-left: auto; }
+    }
+    @media (max-width: 360px) {
+      /* 아주 좁으면 막대는 빼고 숫자·등급만 */
+      .sc-rows-h span:nth-child(2), .sc-row .bar { display: none; }
+      .sc-rows-h, .sc-row { grid-template-columns: minmax(0, 1fr) 44px 44px !important; }
+      .has-rk .sc-rows-h, .has-rk .sc-row { grid-template-columns: minmax(0, 1fr) 44px 56px 44px !important; gap: 8px !important; }
+    }
     .sc-foot button { border: 0; background: none; padding: 0; font: 600 13px 'Pretendard', sans-serif; color: #888; cursor: pointer; }
     .sc-foot button:hover { color: #141414; text-decoration: underline; }
     .sc-foot .del:hover { color: #c9483b; }
