@@ -10,7 +10,9 @@ import { requireAuth, wrap } from '../middleware/auth.js';
  * POST   /api/share/options   (로그인) { scores } → 점수도 보여 줄지
  * DELETE /api/share           (로그인) → 공유 끊기 (그 링크는 바로 안 열려요)
  * GET    /api/share/:token    (누구나, 초·중·고 유형일 때만) → { data, scores } 시험·도장·공부 시간·(점수)만, 이름·이메일은 안 보내요
- * 링크 코드는 app_store.data['share-token'], 점수 보여 주기는 data['share-scores'] 에 둬요
+ * POST   /api/share/:token/bye (누구나) → 부모님이 화면을 닫았어요
+ * 링크 코드는 app_store.data['share-token'], 점수 보여 주기는 'share-scores', 홈 표시는 'share-badge',
+ * 부모님이 마지막으로 본 때는 'share-seen', 닫은 때는 'share-bye' 에 둬요
  */
 const r = Router();
 
@@ -21,9 +23,21 @@ async function setKeys(userId, obj) {
     [userId, JSON.stringify(obj)]
   );
 }
+/* 부모님이 보고 있는지: 부모님 화면은 보는 동안 1분마다 기록을 받아 가요 → 90초 안에 받아 갔고, 그 뒤로 닫지 않았으면 "보는 중" */
+const WATCH_MS = 90 * 1000;
 const mine = async (userId) => {
-  const row = await q1(`SELECT data->>'share-token' AS token, data->'share-scores' AS scores FROM public.app_store WHERE user_id = $1`, [userId]);
-  return { token: row?.token || null, scores: row?.scores !== false };
+  const row = await q1(
+    `SELECT data->>'share-token' AS token, data->'share-scores' AS scores, data->'share-badge' AS badge,
+            data->>'share-seen' AS seen, data->>'share-bye' AS bye
+       FROM public.app_store WHERE user_id = $1`,
+    [userId]
+  );
+  const seen = row?.seen ? Date.parse(row.seen) : 0, bye = row?.bye ? Date.parse(row.bye) : 0;
+  return {
+    token: row?.token || null, scores: row?.scores !== false, badge: row?.badge !== false,
+    seenAt: seen ? new Date(seen).toISOString() : null,
+    watching: !!(row?.token && seen && Date.now() - seen < WATCH_MS && seen > bye),
+  };
 };
 
 r.get('/me', requireAuth, wrap(async (req, res) => {
@@ -34,7 +48,7 @@ r.get('/me', requireAuth, wrap(async (req, res) => {
     if (p?.is_test) {
       const token = crypto.randomBytes(18).toString('base64url');
       await setKeys(req.userId, { 'share-token': token, 'share-scores': cur.scores });
-      return res.json({ token, scores: cur.scores });
+      return res.json({ ...cur, token });
     }
   }
   res.json(cur);
@@ -46,18 +60,20 @@ r.post('/', requireAuth, wrap(async (req, res) => {
   const token = crypto.randomBytes(18).toString('base64url');   // 24글자, 짐작할 수 없게
   const scores = req.body?.scores !== false;
   await setKeys(req.userId, { 'share-token': token, 'share-scores': scores });
-  res.json({ token, scores });
+  res.json({ ...cur, token, scores });
 }));
 
 r.post('/options', requireAuth, wrap(async (req, res) => {
-  const scores = req.body?.scores !== false;
-  await setKeys(req.userId, { 'share-scores': scores });
-  res.json({ ...(await mine(req.userId)), scores });
+  const patch = {};
+  if (typeof req.body?.scores === 'boolean') patch['share-scores'] = req.body.scores;   // 점수도 보여 주기
+  if (typeof req.body?.badge === 'boolean') patch['share-badge'] = req.body.badge;      // 보고 있을 때 홈에 표시하기
+  if (Object.keys(patch).length) await setKeys(req.userId, patch);
+  res.json(await mine(req.userId));
 }));
 
 r.delete('/', requireAuth, wrap(async (req, res) => {
-  await q(`UPDATE public.app_store SET data = data - 'share-token' WHERE user_id = $1`, [req.userId]);
-  res.json({ token: null });
+  await q(`UPDATE public.app_store SET data = data - 'share-token' - 'share-seen' - 'share-bye' WHERE user_id = $1`, [req.userId]);
+  res.json(await mine(req.userId));
 }));
 
 r.get('/:token', wrap(async (req, res) => {
@@ -79,11 +95,22 @@ r.get('/:token', wrap(async (req, res) => {
   const from = new Date(Date.now() - 400 * 86400000).toISOString().slice(0, 10);
   se = se.filter((s) => s && s.day >= from).map((s) => ({ day: s.day, mins: s.mins }));
   const scores = row.show !== false;
+  /* 부모님이 봤어요 (학생 화면의 "보고 있어요" · "마지막으로 본 때") */
+  await q(`UPDATE public.app_store SET data = data || jsonb_build_object('share-seen', $2::text) WHERE data->>'share-token' = $1`, [t, new Date().toISOString()]);
   res.set('Cache-Control', 'no-store');
   res.json({
     scores,
     data: { 'stamp-exams': row.ex || '[]', 'stamp-sessions': JSON.stringify(se), 'stamp-scores': scores ? row.sc || '[]' : '[]' },
   });
+}));
+
+/* 부모님이 화면을 닫거나 다른 데로 가면 바로 "보는 중"을 꺼요 */
+r.post('/:token/bye', wrap(async (req, res) => {
+  const t = String(req.params.token || '');
+  if (/^[A-Za-z0-9_-]{20,40}$/.test(t)) {
+    await q(`UPDATE public.app_store SET data = data || jsonb_build_object('share-bye', $2::text) WHERE data->>'share-token' = $1`, [t, new Date().toISOString()]);
+  }
+  res.status(204).end();
 }));
 
 export default r;

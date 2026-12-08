@@ -809,6 +809,7 @@
       <div id="shOn" hidden>
         <div class="sh-link"><input id="shUrl" type="text" readonly aria-label="공유 링크"><button type="button" class="st-line" id="shCopy">복사</button><button type="button" class="st-btn" id="shSend">보내기</button></div>
         <label class="st-row st-sw"><span><b>점수도 보여 주기</b><small>끄면 도장·공부 시간·시험만 보여요</small></span><input type="checkbox" id="shScores"><span class="sw" aria-hidden="true"></span></label>
+        <label class="st-row st-sw"><span><b>보고 있을 때 표시하기</b><small>홈과 공부 기록에 부모님이 보는지 알려 드려요</small></span><input type="checkbox" id="shBadge"><span class="sw" aria-hidden="true"></span></label>
         <div class="st-row"><span><b>공유 끊기</b><small>끊으면 보낸 링크가 바로 안 열려요</small></span><button type="button" class="st-line sh-stop" id="shStop">끊기</button></div>
       </div>
     </section>
@@ -1136,9 +1137,19 @@
           $('shOff').hidden = !!sh.token; $('shOn').hidden = !sh.token;
           if (sh.token) $('shUrl').value = link();
           $('shScores').checked = sh.scores !== false;
+          $('shBadge').checked = sh.badge !== false;
         };
         if (!window.WY || !WY.loggedIn || !WY.loggedIn()) return;
-        WY.get('/share/me').then(function (d) { sh = d; loaded = true; drawShare(); }).catch(function () {});
+        var jumped = false;   /* 공부 기록에서 눌러서 왔으면 공유 칸으로 내려가요 */
+        function refresh() { return WY.get('/share/me').then(function (d) { sh = d; loaded = true; drawShare();
+          if (!jumped && location.hash === '#share' && !$('share').hidden) { jumped = true; $('share').scrollIntoView({ block: 'center' }); }
+        }).catch(function () {}); }
+        refresh();
+        $('shBadge').addEventListener('change', function () {
+          var v = this.checked;
+          WY.post('/share/options', { badge: v }).then(function (d) { sh = d; drawShare(); toast(v ? '부모님이 보고 있으면 알려 드릴게요' : '표시하지 않을게요'); })
+            .catch(function () { $('shBadge').checked = !v; toast('바꾸지 못했어요'); });
+        });
         $('shMake').addEventListener('click', function () {
           var b = this; b.disabled = true;
           WY.post('/share', { scores: true }).then(function (d) { sh = d; drawShare(); toast('공유 링크를 만들었어요. 부모님께 보내 주세요'); })
@@ -1161,7 +1172,7 @@
         });
         $('shStop').addEventListener('click', function () {
           if (!confirm('공유를 끊을까요? 보낸 링크가 바로 안 열려요')) return;
-          WY.del('/share').then(function () { sh = { token: null, scores: true }; drawShare(); toast('공유를 끊었어요'); })
+          WY.del('/share').then(function (d) { sh = d && 'token' in d ? d : { token: null, scores: true, badge: true }; drawShare(); toast('공유를 끊었어요'); })
             .catch(function () { toast('끊지 못했어요. 잠시 뒤 다시 해 주세요'); });
         });
       })();

@@ -249,7 +249,10 @@
       load();
       /* 실시간: 열어 둔 동안 1분마다, 다시 볼 때마다 새로 받아요 */
       setInterval(function () { if (!document.hidden) load(); }, 60000);
-      document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+      /* 다른 데로 가거나 닫으면 학생 화면의 "보고 있어요"를 바로 꺼요 */
+      function bye() { if (code && navigator.sendBeacon) navigator.sendBeacon('/api/share/' + encodeURIComponent(code) + '/bye'); }
+      document.addEventListener('visibilitychange', function () { if (document.hidden) bye(); else load(); });
+      addEventListener('pagehide', bye);
     })();
   </script>
 </body>

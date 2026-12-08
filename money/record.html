@@ -628,6 +628,15 @@
     /* ===================== 공부 기록 ===================== */
     .rc-page .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
     .rc-hero { margin-top: 14px; }
+    /* 부모님과 공유 중일 때: 부모님이 이 기록을 언제 봤는지 */
+    .rc-parent { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 6px 12px 6px 11px; border-radius: 99px; background: #f4f1ec; color: #6b655c; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .rc-parent[hidden] { display: none; }
+    .rc-parent i { width: 7px; height: 7px; border-radius: 50%; background: #c9c2b8; }
+    .rc-parent em { font-style: normal; font-size: 15px; color: #b3aca2; }
+    .rc-parent.on { background: #eaf7ef; color: #1f7a4a; }
+    .rc-parent.on i { background: #2fb36d; animation: rc-blink 1.6s ease-in-out infinite; }
+    .rc-parent:hover { filter: brightness(.97); }
+    @keyframes rc-blink { 50% { opacity: .35; } }
     .rc-hero small { font-size: 13.5px; font-weight: 700; color: #a39d95; }
     .rc-hero b { display: block; margin-top: 2px; font-size: 40px; font-weight: 800; letter-spacing: -1.5px; color: #f24631; }
     .rc-hero p { margin-top: 4px; font-size: 14px; color: #999; }
@@ -855,6 +864,7 @@
     <div class="page-head rise">
       <div>
         <h1>공부 기록</h1>
+        <a class="rc-parent" id="rcParent" href="./settings.html#share" hidden><i></i><span id="rcParentTx"></span><em>›</em></a>
         <div class="rc-hero" id="rcHero"></div>
       </div>
       <div class="rc-tabs" id="rcTabs" role="tablist" aria-label="기간">
@@ -1263,8 +1273,32 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNoti(); });
     })();
   </script>
-
-
-
+  <script>
+    /* 부모님과 공유 중이면 "부모님이 ○○에 이 기록을 봤어요" (초·중·고 · 로그인한 경우만) */
+    (function () {
+      if (window.STAMP_MODE === 'guest' || !window.WY || !WY.loggedIn || !WY.loggedIn()) return;
+      var box = document.getElementById('rcParent'), tx = document.getElementById('rcParentTx');
+      function when(iso) {
+        var d = new Date(iso), n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()),
+            days = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000),
+            h = d.getHours(), hm = (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+        return (days === 0 ? '오늘 ' : days === 1 ? '어제 ' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ') + hm;
+      }
+      function check() {
+        if (document.hidden) return;
+        var type = (window.EX && EX.getUser ? EX.getUser() : {}).type;
+        if (['elem', 'mid', 'high'].indexOf(type) < 0) { box.hidden = true; return; }
+        WY.get('/share/me').then(function (d) {
+          if (!d || !d.token || d.badge === false) { box.hidden = true; return; }
+          box.classList.toggle('on', !!d.watching);
+          tx.textContent = d.watching ? '지금 부모님이 이 기록을 보고 있어요' : d.seenAt ? '부모님이 ' + when(d.seenAt) + '에 이 기록을 봤어요' : '부모님과 공유 중';
+          box.hidden = false;
+        }).catch(function () { box.hidden = true; });
+      }
+      check();
+      setInterval(check, 30000);
+      document.addEventListener('visibilitychange', check);
+    })();
+  </script>
 </body>
 </html>

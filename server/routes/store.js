@@ -204,7 +204,7 @@ r.get(
       return res.json({ fresh: true, updated_at: row.updated_at, setup_done: !!p?.setup_completed_at, is_test: !!p?.is_test });
     }
     let out = row?.data ?? null;
-    if (out) { out = { ...out }; delete out['demo-slots']; delete out['demo-type']; delete out['push-subs']; delete out['push-sent']; delete out['share-token']; delete out['share-scores']; }   // 테스트 계정 보관함은 화면에 안 보내요
+    if (out) { out = { ...out }; delete out['demo-slots']; delete out['demo-type']; delete out['push-subs']; delete out['push-sent']; delete out['share-token']; delete out['share-scores']; delete out['share-badge']; delete out['share-seen']; delete out['share-bye']; }   // 테스트 계정 보관함은 화면에 안 보내요
     res.json({
       data: out,
       updated_at: row?.updated_at ?? null,

@@ -501,6 +501,12 @@
     .bd-home { display: flex; flex-direction: column; gap: 18px; }
     .bd-top { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; }
     .bd-date { margin: 0; font-size: 14px; font-weight: 600; color: #999; }
+    /* 부모님이 공유 링크를 보고 있을 때 (설정에서 끌 수 있어요) */
+    .bd-daterow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+    .bd-watch { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 99px; background: #eaf7ef; color: #1f7a4a; font-size: 12.5px; font-weight: 700; white-space: nowrap; animation: bd-fade .4s ease; }
+    .bd-watch[hidden] { display: none; }
+    .bd-watch i { width: 7px; height: 7px; border-radius: 50%; background: #2fb36d; animation: bd-blink 1.6s ease-in-out infinite; }
+    @keyframes bd-blink { 50% { opacity: .35; } }
     .bd-hello h1 { margin: 4px 0 0; font-size: 36px; font-weight: 800; letter-spacing: -1px; color: #141414; }
     .bd-hello h1 .bd-dday { color: #ec3e29; font-weight: 800; }
     .bd-hello h1 .bd-dname { margin-left: 10px; font-size: .6em; font-weight: 700; letter-spacing: -.4px; color: #8a847c; }
@@ -802,7 +808,7 @@
     <!-- 다가오는 시험: 위에 작게 -->
     <div class="bd-top up">
       <div class="bd-hello">
-        <p class="bd-date" id="bdDate"></p>
+        <div class="bd-daterow"><p class="bd-date" id="bdDate"></p><span class="bd-watch" id="bdWatch" hidden><i></i>부모님이 보고 있어요 · 응원 중</span></div>
         <h1 id="bdTitle">오늘의 도장판</h1>
       </div>
       <div class="bd-exams" id="bdExams" aria-label="다가오는 시험"></div>
@@ -1014,6 +1020,20 @@
       window.addEventListener('resize', fitGrid);
       if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fitGrid(); }); [].forEach.call($('bdGrid').parentNode.children, function (c) { if (c.id !== 'bdGrid') ro.observe(c); }); }
       function render() { renderTop(); renderGrid(); if (window.SB_refresh) SB_refresh(); }
+
+      /* 부모님이 공유 링크를 보고 있으면 날짜 옆에 작게 (초·중·고 · 로그인 · 학생이 켜 둔 경우만) */
+      (function () {
+        if (window.STAMP_MODE === 'guest' || !window.WY || !WY.loggedIn || !WY.loggedIn()) return;
+        function check() {
+          if (document.hidden) return;
+          if (['elem', 'mid', 'high'].indexOf((E.getUser() || {}).type) < 0) { $('bdWatch').hidden = true; return; }
+          WY.get('/share/me').then(function (d) { $('bdWatch').hidden = !(d && d.token && d.badge && d.watching); })
+            .catch(function () { $('bdWatch').hidden = true; });
+        }
+        check();
+        setInterval(check, 30000);
+        document.addEventListener('visibilitychange', check);
+      })();
 
       /* 공부한 양 기록: 오늘 분량을 막 채우면 도장 쾅 */
       function addStudy(ex, v, si) {
