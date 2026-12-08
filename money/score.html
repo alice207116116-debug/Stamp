@@ -673,11 +673,18 @@
     .sc-row b small { margin-left: 1px; font-size: 11.5px; font-weight: 600; color: #aaa; }
     .sc-row b { white-space: nowrap; font-size: 18px; font-weight: 800; color: #141414; text-align: right; font-variant-numeric: tabular-nums; }
     .sc-row .g { font-size: 14px; color: #999; text-align: right; font-variant-numeric: tabular-nums; }
-    .sc-row > span:last-child { text-align: right; }
+    .sc-row > span:last-child { text-align: center; }
     /* 등급 (적은 과목이 하나라도 있을 때만 칸이 생겨요) */
     .sc-rows-h .rkh, .sc-row .rk { display: none; }
     .has-rk .sc-rows-h, .has-rk .sc-row { grid-template-columns: 90px minmax(0, 1fr) 64px 72px 44px 64px; }
     .has-rk .sc-rows-h .rkh, .has-rk .sc-row .rk { display: block; text-align: center; }
+    /* 지난번도 성취도처럼 가운데로 (오른쪽 끝에 붙어 간격이 벌어져 보이지 않게) */
+    .sc-rows-h > span:last-child { text-align: center; }
+    @media (min-width: 761px) {
+      .no-goal .sc-rows-h .gh, .no-goal .sc-row .g { display: none; }
+      .no-goal .sc-rows-h, .no-goal .sc-row { grid-template-columns: 90px minmax(0, 1fr) 64px 64px; }
+      .no-goal.has-rk .sc-rows-h, .no-goal.has-rk .sc-row { grid-template-columns: 90px minmax(0, 1fr) 64px 72px 64px; }
+    }
     .has-rk .sc-row .bar { margin-right: 60px; }
     .sc-row .rk i { display: inline-block; padding: 3px 7px; border-radius: 8px; background: #fff1ee; color: #c22f1e; font: 800 12.5px 'Pretendard', sans-serif; font-style: normal; white-space: nowrap; }
     .sc-row .rk i.top { background: #e8f5ee; color: #2f8a5b; }
@@ -1163,6 +1170,7 @@
         $('scTabs').innerHTML = s.map(function (t) { return '<button type="button" role="tab" data-t="' + t.id + '" aria-selected="' + (t.id === cur.id) + '">' + esc(t.name) + '</button>'; }).join('');
         /* 과목별 줄 */
         $('scBoard').classList.toggle('has-rk', cur.items.some(function (x) { return x.r || x.l; }));
+        $('scBoard').classList.toggle('no-goal', !cur.items.some(function (x) { return x.g; }));   /* 목표를 하나도 안 적었으면 목표 칸은 빼요 */
         $('scBoard').querySelector('.sc-rows-h .rkh').textContent = cur.items.some(function (x) { return x.l; }) ? (/^[A-E]$/.test((cur.items.filter(function (x) { return x.l; })[0] || {}).l) ? '성취도' : '학점') : '등급';
         var op = isOpic(cur.name), lvT = function (v) { return op ? opicLv(v) : v; };
         $('scRows').innerHTML = cur.items.map(function (x) {

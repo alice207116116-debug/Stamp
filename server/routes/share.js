@@ -38,10 +38,15 @@ const mine = async (userId) => {
     const p = await q1('SELECT is_test FROM public.profiles WHERE user_id = $1', [userId]);
     if (p?.is_test) {
       const SLOT = 5 * 60 * 1000, slot = Math.floor(Date.now() / SLOT);
-      const r = crypto.createHash('sha256').update(`${userId}:${slot}`).digest();
-      const watching = r[0] % 2 === 0;
-      /* 안 보고 있으면 마지막으로 본 때: 10분 ~ 하루 반 전 사이 */
-      const seen = watching ? Date.now() : slot * SLOT - (10 + (r.readUInt16BE(1) % 2150)) * 60000;
+      const roll = (n) => crypto.createHash('sha256').update(`${userId}:${n}`).digest()[0] % 2 === 0;
+      const watching = roll(slot);
+      /* 안 보고 있으면 마지막으로 본 때 = 가장 최근에 "보고 있던" 5분이 끝난 때 (방금까지 보고 있었으면 방금) */
+      let seen = Date.now();
+      if (!watching) {
+        let k = slot - 1;
+        while (k > slot - 600 && !roll(k)) k--;
+        seen = (k + 1) * SLOT;
+      }
       return { token: row.token, scores: row.scores !== false, badge: row.badge !== false, seenAt: new Date(seen).toISOString(), watching };
     }
   }
