@@ -14,13 +14,19 @@
   window.STAMP_MODE = mode;
   if (mode === 'me') return;   /* 로그인한 사람의 기록은 sync.js 가 서버와 맞춰요 */
 
-  /* 로그인 안 했으면 홈 말고는 로그인 페이지로 */
+  /* 로그인 안 했으면 예시로 둘러볼 수 있는 페이지만 열고, 나머지(설정 등)는 로그인 페이지로 */
   var page = location.pathname.split('/').pop() || 'home.html';
-  if (page !== 'home.html' && page !== 'index.html') { location.replace('./login.html'); return; }
+  var LOOK = { 'home.html': 1, 'index.html': 1, 'timer.html': 1, 'record.html': 1, 'plan.html': 1, 'score.html': 1 };
+  if (!LOOK[page]) { location.replace('./login.html'); return; }
 
   /* ---------- 로그인 안 한 사람: 빈 기록 ---------- */
   var mem = { 'stamp-exams': '[]', 'stamp-focus': null, 'stamp-sessions': '[]', 'stamp-scores': '[]', 'stamp-user': '{}',
               'stamp-avatar': null, 'wolyeoyu-name': null, 'wolyeoyu-mail': null };
+  /* 빈 홈 대신 예시(고2 학생) 기록을 보여 줘요 · 바꿔도 저장은 안 돼요 */
+  try {
+    var x = new XMLHttpRequest(); x.open('GET', '/api/sample', false); x.send();
+    if (x.status === 200) { var smp = JSON.parse(x.responseText); for (var k in smp) if (Object.prototype.hasOwnProperty.call(mem, k)) mem[k] = smp[k]; }
+  } catch (e) {}
 
   var LOUD = { 'stamp-exams': 1, 'stamp-scores': 1, 'stamp-sessions': 1, 'stamp-user': 1, 'stamp-avatar': 1, 'wolyeoyu-name': 1 };
 
@@ -41,22 +47,31 @@
     var el = e.target.closest && e.target.closest('a, button');
     if (!el) return;
     var href = el.getAttribute('href') || '';
-    if (el.id === 'bdFirst' || href.indexOf('#add') >= 0 || /시험 추가/.test(el.textContent)) {
+    if (el.id === 'bdFirst' || el.id === 'tmPlay' || el.id === 'scAddBtn' || href.indexOf('#add') >= 0 || /시험 추가/.test(el.textContent)) {
       e.preventDefault(); e.stopImmediatePropagation(); toLogin();
     }
   }, true);
   var css = '' +
     '.guest-login{display:inline-flex;align-items:center;gap:14px;margin-top:14px;padding:6px 6px 6px 18px;border-radius:999px;background:#fff1ee}' +
     '.guest-login span{font-size:15px;font-weight:600;color:#8a2a1c}' +
-    '.guest-login a{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:#f24631;color:#fff;font-size:14px;font-weight:700;text-decoration:none}' +
+    '.guest-login{max-width:100%}.guest-login span{min-width:0}.guest-login em{font-style:normal}' +
+    '.guest-login a{flex:none;white-space:nowrap;display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:#f24631;color:#fff;font-size:14px;font-weight:700;text-decoration:none}' +
     '.guest-login a:hover{background:#e03a26}' +
     '@media (max-width:600px){.guest-login{gap:10px;padding-left:14px}.guest-login span{font-size:13.5px}}';
   function mount() {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    var h = document.getElementById('bdTitle'); if (!h) return;
+    var h = document.getElementById('bdTitle') || document.querySelector('main h1'); if (!h) return;
     var box = document.createElement('div'); box.className = 'guest-login';
-    box.innerHTML = '<span>로그인하면 시험을 등록할 수 있어요</span><a href="./login.html">로그인</a>';
-    h.parentNode.insertBefore(box, h.nextSibling);
+    box.innerHTML = '<span>예시 화면이에요<em> · 로그인하면 내 기록으로 쓸 수 있어요</em></span><a href="./login.html">로그인</a>';
+    if (h.id === 'bdTitle') h.parentNode.insertBefore(box, h.nextSibling); else h.parentNode.appendChild(box);
+    /* 한 줄에 안 들어가면 뒷말을 빼서 로그인 버튼이 밑으로 안 내려가게 */
+    var sp = box.querySelector('span'), em = box.querySelector('em');
+    function fit() {
+      em.style.display = '';
+      var lh = parseFloat(getComputedStyle(sp).lineHeight) || parseFloat(getComputedStyle(sp).fontSize) * 1.5;
+      if (sp.offsetHeight > lh * 1.4 || box.getBoundingClientRect().right > box.parentNode.getBoundingClientRect().right + 1) em.style.display = 'none';
+    }
+    fit(); addEventListener('resize', fit);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();

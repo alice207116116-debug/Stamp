@@ -232,3 +232,12 @@ r.put(
 );
 
 export default r;
+
+/* 로그인 안 한 사람이 홈에서 보는 예시 (고2 학생 · 저장은 안 돼요) */
+export function sampleData() {
+  const h = seedHigh();
+  const data = { 'stamp-exams': h['stamp-exams'], 'stamp-focus': h['stamp-focus'], 'stamp-scores': h['stamp-scores'],
+    'stamp-user': JSON.stringify({ name: '예시', type: 'high', goalMins: 180 }), 'wolyeoyu-name': '예시', 'stamp-sessions': '[]' };
+  data['stamp-sessions'] = fillTest(data) || '[]';
+  return data;
+}

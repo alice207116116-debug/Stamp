@@ -14,7 +14,7 @@ import goalRoutes from './routes/goals.js';
 import assetRoutes from './routes/assets.js';
 import notificationRoutes from './routes/notifications.js';
 import supportRoutes from './routes/support.js';
-import storeRoutes from './routes/store.js';
+import storeRoutes, { sampleData } from './routes/store.js';
 import scanRoutes from './routes/scan.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -42,9 +42,11 @@ app.use('/api/goals', goalRoutes);
 app.use('/api/assets', assetRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/support', supportRoutes);
+app.get('/api/sample', (_req, res) => res.json(sampleData())); // 로그인 전 홈 예시
 app.use('/api/store', storeRoutes);
 
 /** 프론트(money 폴더)를 그대로 서빙 → http://localhost:4000/home.html */
+app.get('/', (_req, res) => res.redirect('/home.html')); // 주소만 열어도 첫 화면이 뜨게
 app.use(express.static(path.join(__dirname, '..', 'money')));
 
 app.use((req, res) => res.status(404).json({ error: `찾을 수 없는 주소예요: ${req.method} ${req.path}` }));
