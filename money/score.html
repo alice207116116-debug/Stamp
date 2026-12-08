@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./app-icon.png">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="도장깨기">
+  <script src="./js/pwa.js?v=1"></script>
   <script src="./js/theme.js?v=20261202b"></script>
   <script src="./js/demo.js?v=20261225"></script>
   <script src="./js/sync.js?v=20261221"></script>
@@ -1684,6 +1690,13 @@
       });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('scModal').hidden) closeForm(); });
       if (location.hash === '#add') openForm(null);
+      else if (location.hash.indexOf('#add?') === 0) {   /* 홈 "시험 끝났어요" 카드에서 왔을 때: 시험 이름·날짜를 채워서 열어요 */
+        var qs = {}; location.hash.slice(5).split('&').forEach(function (kv) { var p = kv.split('='); qs[p[0]] = decodeURIComponent(p[1] || ''); });
+        openForm(null);
+        if (qs.name) namePk.set(qs.name);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(qs.date || '')) { $('sDate').value = qs.date; $('sDate').dispatchEvent(new Event('change')); }
+        history.replaceState(null, '', location.pathname);
+      }
       render();
     })();
   </script>

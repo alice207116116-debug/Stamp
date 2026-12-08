@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./app-icon.png">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="도장깨기">
+  <script src="./js/pwa.js?v=1"></script>
   <script src="./js/theme.js?v=20261202b"></script>
   <script src="./js/demo.js?v=20261225"></script>
   <script src="./js/sync.js?v=20261221"></script>
@@ -501,6 +507,17 @@
 
     .bd-exams { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .bd-ex-label { margin-right: 4px; font-size: 13px; font-weight: 700; color: #aaa; }
+    /* 시험이 끝나면 점수 적기로 이어 줘요 */
+    .bd-ended:empty { display: none; }
+    .bd-ended { display: grid; gap: 10px; margin: 0 0 18px; }
+    .bd-end { display: flex; align-items: center; gap: 14px; padding: 14px 16px 14px 18px; border-radius: 18px; background: #fff7f5; border: 1px solid #fbd9d2; }
+    .bd-end p { flex: 1; min-width: 0; margin: 0; font-size: 14.5px; color: #555; line-height: 1.45; }
+    .bd-end p b { display: block; font-size: 15.5px; color: #141414; font-weight: 800; }
+    .bd-end a { flex: none; display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 99px; background: #f24631; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .bd-end a:hover { background: #e03a26; }
+    .bd-end button { flex: none; border: 0; background: none; padding: 6px; font-size: 13px; color: #aaa; cursor: pointer; white-space: nowrap; }
+    .bd-end button:hover { color: #666; }
+    @media (max-width: 560px) { .bd-end { flex-wrap: wrap; gap: 10px; padding: 14px; } .bd-end p { flex-basis: 100%; } .bd-end a { flex: 1; justify-content: center; } }
     .bd-ex { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border: 1px solid #ececec; border-radius: 99px;
              background: #fff; font: 600 13.5px 'Pretendard', sans-serif; color: #444; cursor: pointer; }
     .bd-ex span { max-width: 140px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -533,7 +550,7 @@
 
     .bd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; align-items: start; }
     .bd-card { position: relative; padding: 24px 24px 22px; background: #fff; border: 1px solid #ececec; border-radius: 26px; }
-    .bd-card.flash { animation: bd-flash 1s ease; }
+    .bd-card.flash { opacity: 1; transform: none; animation: bd-flash 1s ease; }   /* 나타나는 움직임(.up)을 덮어써도 카드가 안 사라지게 */
     @keyframes bd-flash { 30% { box-shadow: 0 0 0 4px rgba(242,70,49,.25); } }
     .bd-head { display: flex; align-items: center; gap: 10px; }
     .bd-head h2 { margin: 0; overflow: hidden; font-size: 19px; font-weight: 800; letter-spacing: -.5px; color: #141414; white-space: nowrap; text-overflow: ellipsis; }
@@ -790,6 +807,7 @@
       </div>
       <div class="bd-exams" id="bdExams" aria-label="다가오는 시험"></div>
     </div>
+    <div class="bd-ended" id="bdEnded"></div>
 
     <!-- 시험 추가 (창) -->
     <div class="bd-modal" id="bdModal" hidden>
@@ -845,7 +863,30 @@
                '<b>' + dd(L) + '</b><span>' + esc(e.name) + '</span></button>';
         });
         $('bdExams').innerHTML = h;
+        renderEnded();
       }
+
+      /* 끝난 지 30일이 안 된 시험 중 점수를 아직 안 적은 것 → "점수 적기" 카드 */
+      function renderEnded() {
+        var t = today(), sc = [];
+        try { sc = JSON.parse(localStorage.getItem('stamp-scores') || '[]') || []; } catch (e) {}
+        var have = {}; sc.forEach(function (x) { if (x && x.name) have[x.name.replace(/\s/g, '')] = 1; });
+        var h = '';
+        exams.filter(function (e) {
+          var L = left(e);
+          return L < 0 && L >= -30 && !e.noScore && !have[String(e.name).replace(/\s/g, '')];
+        }).sort(function (x, y) { return parse(y.date) - parse(x.date); }).slice(0, 2).forEach(function (e) {
+          h += '<div class="bd-end"><p><b>' + esc(e.name) + ' 끝났어요, 고생했어요!</b>점수가 나왔으면 적어 두세요. 얼마나 올랐는지 보여 드려요</p>' +
+               '<a href="./score.html#add?name=' + encodeURIComponent(e.name) + '&date=' + e.date + '">점수 적기</a>' +
+               '<button type="button" data-noscore="' + e.id + '">안 적을래요</button></div>';
+        });
+        $('bdEnded').innerHTML = h;
+      }
+      $('bdEnded').addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-noscore]'); if (!b) return;
+        var e = byId(b.dataset.noscore); if (!e) return;
+        e.noScore = 1; save(); renderEnded();
+      });
 
       /* 시험 하나의 도장판 */
       function board(ex) {

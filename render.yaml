@@ -27,6 +27,10 @@ services:
         sync: false
       - key: ANTHROPIC_API_KEY  # 성적표 사진으로 채우기 (없으면 그 기능만 꺼져요)
         sync: false
+      - key: VAPID_PUBLIC_KEY   # 알림 보내기 (server/.env 의 값과 같게)
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
       - key: SOLAPI_API_KEY     # 문자 인증 (쓰고 있으면)
         sync: false
       - key: SOLAPI_API_SECRET

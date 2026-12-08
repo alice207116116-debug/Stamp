@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./app-icon.png">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="도장깨기">
+  <script src="./js/pwa.js?v=1"></script>
   <script src="./js/theme.js?v=20261202b"></script>
   <script src="./js/demo.js?v=20261225"></script>
   <script src="./js/sync.js?v=20261221"></script>
@@ -409,6 +415,7 @@
               border-top: 1px solid #f2f2f2; cursor: default; }
     .st-row:first-of-type { border-top: 0; padding-top: 4px; }
     .st-sw { cursor: pointer; }
+    .st-row[hidden], .st-line[hidden] { display: none !important; }
     .st-sw input { position: absolute; opacity: 0; pointer-events: none; }
     .sw { position: relative; flex-shrink: 0; width: 44px; height: 26px; border-radius: 99px; background: #ddd; transition: background .2s ease; }
     .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
@@ -749,10 +756,13 @@
       <!-- 왼쪽: 알림 -->
       <section class="st-card rise" id="notify">
         <h2>알림</h2>
+        <label class="st-row st-sw st-push"><span><b>이 기기로 알림 받기</b><small id="pushSub">켜면 아래 알림이 이 폰·컴퓨터로 와요</small></span><input type="checkbox" id="pushOn"><span class="sw" aria-hidden="true"></span></label>
         <label class="st-row st-sw"><span><b>아침 분량 알림</b><small>아침 8시에 오늘 할 분량을 알려 드려요</small></span><input type="checkbox" data-n="morning"><span class="sw" aria-hidden="true"></span></label>
         <label class="st-row st-sw"><span><b>저녁 응원 알림</b><small>밤 9시까지 도장을 못 받았으면 알려 드려요</small></span><input type="checkbox" data-n="evening"><span class="sw" aria-hidden="true"></span></label>
         <label class="st-row st-sw"><span><b>시험 D-day 알림</b><small>시험 7일 전과 하루 전에 알려 드려요</small></span><input type="checkbox" data-n="dday"><span class="sw" aria-hidden="true"></span></label>
         <label class="st-row st-sw"><span><b>주간 리포트</b><small>일요일 저녁에 이번 주 도장을 정리해 드려요</small></span><input type="checkbox" data-n="weekly"><span class="sw" aria-hidden="true"></span></label>
+        <div class="st-row" id="pushTestRow" hidden><span><b>알림 테스트</b><small>지금 이 기기로 알림을 한 번 보내요</small></span><button type="button" class="st-line" id="pushTest">보내 보기</button></div>
+        <div class="st-row" id="appRow" hidden><span><b>앱으로 쓰기</b><small id="appSub">홈 화면에 추가하면 앱처럼 바로 열려요</small></span><button type="button" class="st-line" id="appBtn">홈 화면에 추가</button></div>
       </section>
 
       <!-- 오른쪽: 공부 방식 · 화면 -->
@@ -1047,6 +1057,46 @@
       });
       drawGoal();
       var noti = user().notify || { morning: true, evening: true, dday: true, weekly: false };
+      /* 이 기기로 알림 받기 · 앱으로 쓰기 (js/pwa.js) */
+      (function () {
+        var A = window.STAMP_APP, box = $('pushOn');
+        if (!A) { $('pushOn').closest('label').hidden = true; return; }
+        function setOn(v) { box.checked = v; $('pushTestRow').hidden = !v; }
+        setOn(false);
+        if ('serviceWorker' in navigator && 'PushManager' in window && window.Notification && Notification.permission === 'granted') {
+          navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) { setOn(!!s); }).catch(function () {});
+        }
+        box.addEventListener('change', function () {
+          var want = box.checked;
+          A.push(want).then(function (r) {
+            if (r === 'ok') { setOn(true); toast('이 기기로 알림을 보내 드릴게요'); }
+            else if (r === 'off') { setOn(false); toast('이 기기로는 알림을 안 보낼게요'); }
+            else {
+              setOn(false);
+              toast(r === 'denied' ? '알림이 막혀 있어요. 브라우저 설정에서 이 사이트 알림을 허용해 주세요'
+                : r === 'ios' ? '아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있어요. 아래 ‘앱으로 쓰기’를 먼저 해 주세요'
+                : '이 브라우저는 알림을 받을 수 없어요');
+            }
+          }).catch(function () { setOn(false); toast('알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요'); });
+        });
+        $('pushTest').addEventListener('click', function () {
+          var b = this; b.disabled = true;
+          WY.post('/push/test', {}).then(function () { toast('알림을 보냈어요. 곧 도착해요'); })
+            .catch(function (e) { toast((e && e.message) || '알림을 보내지 못했어요'); })
+            .then(function () { b.disabled = false; });
+        });
+        function drawApp() {
+          var row = $('appRow'), btn = $('appBtn');
+          if (A.installed()) { row.hidden = true; return; }
+          row.hidden = false;
+          if (A.canInstall()) { btn.hidden = false; $('appSub').textContent = '홈 화면에 추가하면 앱처럼 바로 열려요'; }
+          else if (A.isIOS()) { btn.hidden = true; $('appSub').textContent = '사파리 아래 공유 버튼 → ‘홈 화면에 추가’를 눌러 주세요'; }
+          else { btn.hidden = true; $('appSub').textContent = '브라우저 메뉴(⋮)에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 눌러 주세요'; }
+        }
+        $('appBtn').addEventListener('click', function () { A.install().then(drawApp); });
+        document.addEventListener('stamp-install', drawApp);
+        drawApp();
+      })();
       document.querySelectorAll('[data-n]').forEach(function (cb) {
         cb.checked = !!noti[cb.dataset.n];
         cb.addEventListener('change', function () { noti[cb.dataset.n] = cb.checked; setU({ notify: noti }); toast('알림 설정을 저장했어요'); });
