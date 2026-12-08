@@ -886,11 +886,12 @@
     @keyframes sc-blink { 50% { opacity: .35; } }
     /* 좁은 화면(768px 이하)에서 제목이 오른쪽으로 쏠리지 않게 */
     @media (max-width: 768px) { .sc-page .page-head { align-items: flex-start; flex-direction: column; } }
-    /* 부모님 줄은 오른쪽 버튼 바로 위에 */
-    .sc-head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-    .sc-head-right .sc-parent { margin-top: 0; }
-    @media (max-width: 768px) { .sc-head-right { align-items: flex-start; align-self: stretch; } .sc-head-right .sc-parent { align-self: flex-end; } }
-    @media (max-width: 480px) { .sc-head-right .sc-parent { align-self: flex-start; } }
+    /* 부모님 줄은 공부 기록처럼 제목 줄 오른쪽 끝에 (폰처럼 아주 좁으면 제목 아래로) */
+    .sc-page .page-head { position: relative; }
+    .sc-page .sc-parent { position: absolute; top: 2px; right: 0; margin-top: 0; }
+    /* 넓은 화면은 오른쪽 버튼이 부모님 줄 아래로 내려가요 */
+    @media (min-width: 769px) { .sc-page .page-head:has(.sc-parent:not([hidden])) .sc-head-btns { margin-top: 46px; } }
+    @media (max-width: 480px) { .sc-page .sc-parent { position: static; margin-top: 10px; } }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
   <script src="./js/small-text.js?v=20261207" defer></script>
@@ -994,12 +995,10 @@
     <div class="page-head rise">
       <div>
         <h1>점수판</h1>
+        <a class="sc-parent" id="scParent" href="./settings.html#share" hidden><i></i><span id="scParentTx"></span><em>›</em></a>
         <p>시험 점수를 적으면 얼마나 올랐는지 한눈에 보여요</p>
       </div>
-      <div class="sc-head-right">
-        <a class="sc-parent" id="scParent" href="./settings.html#share" hidden><i></i><span id="scParentTx"></span><em>›</em></a>
-        <div class="sc-head-btns"><button type="button" class="pl-print" id="scPrint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>인쇄하기</button><button type="button" class="sc-add-btn" id="scAddBtn">+ 점수 적기</button></div>
-      </div>
+      <div class="sc-head-btns"><button type="button" class="pl-print" id="scPrint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>인쇄하기</button><button type="button" class="sc-add-btn" id="scAddBtn">+ 점수 적기</button></div>
     </div>
 
     <p class="sc-sample rise" id="scSample" hidden>지금 보이는 건 <b>예시 점수</b>예요. 내 점수를 적으면 예시는 사라져요.</p>
@@ -1887,8 +1886,21 @@
           box.classList.toggle('on', !!d.watching);
           tx.textContent = d.watching ? '지금 부모님이 이 점수를 보고 있어요' : d.seenAt ? '부모님이 ' + when(d.seenAt) + '에 이 점수를 봤어요' : '부모님과 공유 중';
           box.hidden = false;
+          fit();
         }).catch(function () { box.hidden = true; });
       }
+      /* 오른쪽 끝, 제목 높이에 맞춰요 */
+      function fit() {
+        box.style.top = '';
+        if (box.hidden) return;
+        /* 제목 글자 높이 가운데에 맞춰요 (밑 문구 쪽으로 처지지 않게) */
+        var h = box.parentNode.querySelector('h1');
+        if (h && getComputedStyle(box).position === 'absolute' && matchMedia('(max-width: 768px)').matches) {   /* 넓은 화면은 버튼 위 그대로 */
+          var hr = h.getBoundingClientRect(), pr0 = box.offsetParent.getBoundingClientRect();
+          box.style.top = Math.round(hr.top - pr0.top + (hr.height - box.offsetHeight) / 2) + 'px';
+        }
+      }
+      window.addEventListener('resize', fit);
       check();
       setInterval(check, 30000);
       document.addEventListener('visibilitychange', check);

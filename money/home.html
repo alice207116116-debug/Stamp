@@ -505,9 +505,9 @@
     .bd-daterow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
     .bd-watch { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 99px; background: #eaf7ef; color: #1f7a4a; font-size: 12.5px; font-weight: 700; white-space: nowrap; animation: bd-fade .4s ease; }
     .bd-watch[hidden] { display: none; }
-    /* 부모님 표시는 오른쪽 위에 */
-    .bd-top { position: relative; }
-    .bd-top > .bd-watch { position: absolute; top: 0; right: 0; }
+    /* 부모님 표시는 제목 바로 옆에 (좁으면 제목 아래로) */
+    .bd-titlerow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+    .bd-titlerow .bd-watch { margin-top: 4px; }
     .bd-watch i { width: 7px; height: 7px; border-radius: 50%; background: #2fb36d; animation: bd-blink 1.6s ease-in-out infinite; }
     @keyframes bd-blink { 50% { opacity: .35; } }
     .bd-hello h1 { margin: 4px 0 0; font-size: 36px; font-weight: 800; letter-spacing: -1px; color: #141414; }
@@ -812,10 +812,9 @@
   <main class="home ex bd-home">
     <!-- 다가오는 시험: 위에 작게 -->
     <div class="bd-top up">
-      <span class="bd-watch" id="bdWatch" hidden><i></i>부모님이 보고 있어요 · 응원 중</span>
       <div class="bd-hello">
         <div class="bd-daterow"><p class="bd-date" id="bdDate"></p></div>
-        <h1 id="bdTitle">오늘의 도장판</h1>
+        <div class="bd-titlerow"><h1 id="bdTitle">오늘의 도장판</h1><span class="bd-watch" id="bdWatch" hidden><i></i>부모님이 보고 있어요 · 응원 중</span></div>
       </div>
       <div class="bd-exams" id="bdExams" aria-label="다가오는 시험"></div>
     </div>
