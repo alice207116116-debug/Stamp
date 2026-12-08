@@ -591,17 +591,12 @@
       /* 구분 가로선 없이 (여백으로만 나눠요) */
     .st-row, .st-faq details, #help .st-faq details:nth-child(2), .st-help-foot, .st-links, .st-grade { border-top: 0 !important; }
       /* 하루 목표 */
-    .st-goal-save { display: block; width: 100%; height: 44px; margin-top: 12px; border: 0; border-radius: 14px; background: var(--main-fill); color: #fff;
-                    font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
-    .st-goal-save:hover { background: var(--main-dark); }
-    .st-goal-save.done { background: #fff1ee; color: var(--main-dark); cursor: default; }
-    .st-goal-save.pop { animation: gpop .35s ease; }
-    @keyframes gpop { 40% { transform: scale(1.04); } }
-    .st-goal-sub { margin: 4px 0 26px; font-size: 13px; color: #999; }
+    .st-goal-sub { margin: 4px 0 16px; font-size: 13px; color: #999; }
     .st-goal { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; padding: 8px; border-radius: 14px; background: #f6f4f1; }
     .st-goal b { font-size: 22px; font-weight: 800; letter-spacing: -.5px; color: #141414; }
     .st-goal button { width: 38px; height: 38px; border: 0; border-radius: 50%; background: #fff; font-size: 20px; color: #444; cursor: pointer; }
     .st-goal button:hover { color: var(--main-dark); }
+    .st-goal button:disabled { opacity: .35; cursor: default; }
     .st-goal-bar { height: 6px; margin-top: 14px; border-radius: 99px; background: #f1eeea; overflow: hidden; }
     .st-goal-bar i { display: block; height: 100%; border-radius: 99px; background: #f4735e; transition: width .3s; }
     .st-goal-now { display: block; margin-top: 7px; font-size: 12.5px; font-weight: 600; color: #999; }
@@ -779,13 +774,12 @@
       <div class="st-side">
         <section class="st-card rise" id="study">
           <h2>하루 공부 목표</h2>
-          <p class="st-goal-sub">공부 기록에서 목표만큼 했는지 보여요</p>
+          <p class="st-goal-sub">공부 기록과 타이머에서 목표만큼 했는지 보여요</p>
           <div class="st-goal">
             <button type="button" id="gMinus" aria-label="30분 줄이기">−</button>
             <b id="gVal">3시간</b>
             <button type="button" id="gPlus" aria-label="30분 늘리기">+</button>
           </div>
-          <button type="button" class="st-goal-save" id="gSave"></button>
         </section>
         <section class="st-card rise" id="theme">
           <h2>화면</h2>
@@ -1067,19 +1061,17 @@
       var savedM = +user().goalMins || 0, goalM = savedM || 180;
       function drawGoal() {
         $('gVal').textContent = hm(goalM);
-        var ok = savedM === goalM, b = $('gSave');
-        b.classList.toggle('done', ok);
-        b.textContent = ok ? '✓ 하루 ' + hm(goalM) + ' 목표로 등록됐어요' : '이 목표로 등록하기';
+        $('gMinus').disabled = goalM <= 30; $('gPlus').disabled = goalM >= 720;
       }
-      function stepGoal(d) { goalM = Math.min(Math.max(goalM + d, 30), 720); drawGoal(); }
+      /* 누르면 바로 저장해요 (여러 번 빠르게 누르면 알림은 마지막에 한 번만) */
+      function stepGoal(d) {
+        goalM = Math.min(Math.max(goalM + d, 30), 720); drawGoal();
+        if (goalM === savedM) return;
+        savedM = goalM; setU({ goalMins: goalM });
+        clearTimeout(stepGoal.t); stepGoal.t = setTimeout(function () { toast('하루 목표를 ' + hm(goalM) + '으로 바꿨어요'); }, 600);
+      }
       $('gMinus').addEventListener('click', function () { stepGoal(-30); });
       $('gPlus').addEventListener('click', function () { stepGoal(30); });
-      $('gSave').addEventListener('click', function () {
-        if (savedM === goalM) return;
-        savedM = goalM; setU({ goalMins: goalM }); drawGoal();
-        var b = $('gSave'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
-        toast('하루 목표를 ' + hm(goalM) + '으로 등록했어요');
-      });
       drawGoal();
       var noti = user().notify || { morning: true, evening: true, dday: true };
       /* 이 기기로 알림 받기 · 앱으로 쓰기 (js/pwa.js) */
