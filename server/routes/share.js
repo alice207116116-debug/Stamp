@@ -33,11 +33,16 @@ const mine = async (userId) => {
     [userId]
   );
   const seen = row?.seen ? Date.parse(row.seen) : 0, bye = row?.bye ? Date.parse(row.bye) : 0;
-  /* 테스트 계정은 부모님이 늘 보고 있는 모습으로 보여 줘요 */
+  /* 테스트 계정은 부모님이 보고 있을 때도, 아닐 때도 있게 보여 줘요 (5분마다 랜덤으로 바뀌어요, 그 5분 동안은 그대로) */
   if (row?.token) {
     const p = await q1('SELECT is_test FROM public.profiles WHERE user_id = $1', [userId]);
     if (p?.is_test) {
-      return { token: row.token, scores: row.scores !== false, badge: row.badge !== false, seenAt: new Date().toISOString(), watching: true };
+      const SLOT = 5 * 60 * 1000, slot = Math.floor(Date.now() / SLOT);
+      const r = crypto.createHash('sha256').update(`${userId}:${slot}`).digest();
+      const watching = r[0] % 2 === 0;
+      /* 안 보고 있으면 마지막으로 본 때: 10분 ~ 하루 반 전 사이 */
+      const seen = watching ? Date.now() : slot * SLOT - (10 + (r.readUInt16BE(1) % 2150)) * 60000;
+      return { token: row.token, scores: row.scores !== false, badge: row.badge !== false, seenAt: new Date(seen).toISOString(), watching };
     }
   }
   return {
