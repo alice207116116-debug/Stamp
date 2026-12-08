@@ -1,0 +1,35 @@
+# 도장깨기를 Render에 올리는 설정 (늘 켜져 있는 주소)
+# Render 대시보드 → New → Blueprint → 이 저장소를 고르면 이 파일대로 만들어져요.
+# 비밀 값(sync: false)은 Render 화면에서 직접 넣어요. 이 파일에는 값을 적지 않아요.
+services:
+  - type: web
+    name: dojangkkaegi
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node app.js
+    plan: free
+    healthCheckPath: /home.html
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_URL          # Render가 준 주소 (예: https://dojangkkaegi.onrender.com)
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: PG_SSL
+        sync: false
+      - key: ANTHROPIC_API_KEY  # 성적표 사진으로 채우기 (없으면 그 기능만 꺼져요)
+        sync: false
+      - key: SOLAPI_API_KEY     # 문자 인증 (쓰고 있으면)
+        sync: false
+      - key: SOLAPI_API_SECRET
+        sync: false
+      - key: SMS_SENDER
+        sync: false

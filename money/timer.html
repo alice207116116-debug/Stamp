@@ -401,6 +401,11 @@
     .tm-pick button.soon i { color: #d6382a; }
     .tm-pick button.free { padding-left: 13px; }
     .tm-pick button.on { border-color: #f24631; background: #f24631; color: #fff; }
+    /* 시험이 하나도 없을 때만: 시험을 추가하면 시험별로 쌓인다고 한 줄로 */
+    .tm-noex { margin: 14px 0 -6px; font-size: 13px; font-weight: 600; color: #999; text-align: center; }
+    .tm-noex[hidden] { display: none; }
+    .tm-noex a { color: #e2412f; font-weight: 800; text-decoration: none; white-space: nowrap; }
+    .tm-noex a:hover { text-decoration: underline; }
     .tm-pick button.on i { background: rgba(255,255,255,.25); color: #fff; }
     .tm-pick.lock button { cursor: default; }
     .tm-pick.lock button:not(.on) { opacity: .4; }
@@ -801,6 +806,7 @@
           <button type="button" role="radio" data-up="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>스톱워치</button>
         </div>
         <div class="tm-pick" id="tmPick" role="radiogroup" aria-label="무슨 공부 할지 고르기"></div>
+        <p class="tm-noex" id="tmNoEx" hidden>시험을 추가하면 시험별로 공부 시간이 쌓여요 · <a href="./home.html#add">시험 추가</a></p>
 
         <div class="tm-dial" id="tmDial">
           <div class="tm-fire" id="tmFire" aria-hidden="true"></div>
@@ -956,6 +962,7 @@
         }
         var ex = curEx(), id = ex ? ex.id : '', on = null;
         box.hidden = st.mode !== 'focus';
+        $('tmNoEx').hidden = !!u.length || st.mode !== 'focus';
         box.classList.toggle('lock', !!st.running);
         Array.prototype.forEach.call(box.children, function (b) {
           var me = b.dataset.id === id; if (me) on = b;
