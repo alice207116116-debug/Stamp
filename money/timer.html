@@ -484,9 +484,24 @@
     .tm-done-form span { font-size: 15px; color: #777; }
     .tm-btn { height: 46px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--main-fill); color: #fff; font-size: 15px; font-weight: 700; }
     .tm-ghost { height: 46px; padding: 0 14px; border: 0; border-radius: 14px; background: #f3f3f3; color: #555; font-size: 15px; font-weight: 600; }
+    /* 스톱워치를 오래 켜 둔 채 끝낼 때: 맞는지 묻고, 줄여서 기록할 수 있어요 */
+    .tm-long .tm-long-ic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #fff4e5; font-size: 30px; }
+    .tm-long-form { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px; }
+    .tm-long-time { display: flex; align-items: center; gap: 6px; }
+    .tm-long-time input { width: 64px; height: 46px; padding: 0 10px; border: 1.5px solid #e6e6e6; border-radius: 14px; outline: 0;
+                          font: inherit; font-size: 18px; font-weight: 700; text-align: right; }
+    .tm-long-time input:focus { border-color: var(--main-fill); }
+    .tm-long-time span { font-size: 15px; color: #777; margin-right: 4px; }
+    .tm-long-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
     .tm-err { min-height: 18px; font-size: 13px !important; color: #c9483b !important; }
 
     .tm-today { margin-top: 6px; font-size: 40px; font-weight: 800; letter-spacing: -1.4px; color: var(--main-dark); }
+    /* 오늘 목표 (설정의 하루 공부 목표) */
+    .tm-goal { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .tm-goal span { flex: 0 1 160px; height: 6px; border-radius: 99px; background: #efebe6; overflow: hidden; }
+    .tm-goal i { display: block; height: 100%; border-radius: 99px; background: #f4735e; transition: width .4s ease; }
+    .tm-goal em { font-size: 13px; font-style: normal; font-weight: 700; color: #a39d95; white-space: nowrap; }
+    .tm-goal.done em { color: var(--main-dark); }
     .tm-today-sub { margin-top: 2px; font-size: 13.5px; color: #999; }
     .tm-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 120px; margin-top: 18px; }
     .tm-bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
@@ -504,7 +519,7 @@
     .tm-log .nm { flex: 1; min-width: 0; overflow: hidden; color: #333; white-space: nowrap; text-overflow: ellipsis; }
     .tm-log b { flex-shrink: 0; color: var(--main-dark); }
     .tm-log .empty { justify-content: center; padding: 18px 0; color: #aaa; border: 0; }
-    .tm-set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .tm-set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
     .tm-set label { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: #888; }
     .tm-set select { height: 40px; padding: 0 10px; border: 1.5px solid #e6e6e6; border-radius: 12px; background: #fff; font: inherit; font-size: 14.5px; font-weight: 600; color: #141414; }
     .tm-toggle { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; font-size: 14.5px; font-weight: 600; color: #333; cursor: pointer; }
@@ -586,7 +601,7 @@
     }
 
     /* ===== 타이머 설정: 예전처럼 세 칸 + 예쁘게 펼쳐지는 목록 ===== */
-    .tm-set { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; flex-direction: row; gap: 8px !important; margin-top: 12px !important; }
+    .tm-set { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; flex-direction: row; gap: 8px !important; margin-top: 12px !important; }
     .tm-dd-col { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: #888; }
     .tm-dd { position: relative; }
     .tm-dd-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 42px; padding: 0 10px 0 14px;
@@ -804,8 +819,7 @@
       <section class="tm-card tm-main rise">
         <div class="tm-modes" role="tablist" aria-label="타이머 종류">
           <button type="button" role="tab" data-mode="focus">집중</button>
-          <button type="button" role="tab" data-mode="break">짧은 휴식</button>
-          <button type="button" role="tab" data-mode="long">긴 휴식</button>
+          <button type="button" role="tab" data-mode="break">휴식</button>
         </div>
         <div class="tm-kind" id="tmKind" role="radiogroup" aria-label="집중 방식">
           <button type="button" role="radio" data-up="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>타이머</button>
@@ -849,6 +863,24 @@
           </form>
           <p class="tm-err" id="tmErr" role="alert"></p>
         </div>
+
+        <!-- 스톱워치를 오래 켜 두고 끝낼 때 -->
+        <div class="tm-done tm-long" id="tmLong" hidden role="dialog" aria-labelledby="tmLongTitle">
+          <div class="tm-long-ic" aria-hidden="true">⏰</div>
+          <b id="tmLongTitle">3시간 12분, 맞아요?</b>
+          <p>켜 두고 자리를 비웠다면, 실제로 공부한 만큼으로 줄여 주세요</p>
+          <form class="tm-long-form" id="tmLongForm" novalidate>
+            <div class="tm-long-time">
+              <input id="tmLongH" type="text" inputmode="numeric" aria-label="시간"><span>시간</span>
+              <input id="tmLongM" type="text" inputmode="numeric" aria-label="분"><span>분</span>
+            </div>
+            <div class="tm-long-btns">
+              <button type="submit" class="tm-btn">이만큼 기록하기</button>
+              <button type="button" class="tm-ghost" id="tmLongNo">기록 안 하기</button>
+            </div>
+          </form>
+          <p class="tm-err" id="tmLongErr" role="alert"></p>
+        </div>
       </section>
 
       <!-- 오른쪽: 오늘 · 이번 주 · 기록 · 설정 -->
@@ -859,6 +891,7 @@
             <span class="tm-more-tx">공부 기록<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
           </a>
           <p class="tm-today" id="tmToday">0분</p>
+          <div class="tm-goal" id="tmGoal"><span><i id="tmGoalBar"></i></span><em id="tmGoalTx"></em></div>
           <p class="tm-today-sub" id="tmTodaySub" hidden>아직 집중한 시간이 없어요</p>
           <div class="tm-week" id="tmWeek" aria-label="이번 주 공부 시간"></div>
         </section>
@@ -867,12 +900,10 @@
           <p class="tm-label">타이머 설정</p>
           <div class="tm-set">
             <div class="tm-dd-col"><span>집중</span><div class="tm-dd" data-for="tmFocusMin"></div></div>
-            <div class="tm-dd-col"><span>짧은 휴식</span><div class="tm-dd" data-for="tmBreakMin"></div></div>
-            <div class="tm-dd-col"><span>긴 휴식</span><div class="tm-dd" data-for="tmLongMin"></div></div>
+            <div class="tm-dd-col"><span>휴식</span><div class="tm-dd" data-for="tmBreakMin"></div></div>
             <div class="tm-hidden-selects" hidden>
             <label>집중<select id="tmFocusMin"><option value="25">25분</option><option value="30">30분</option><option value="45">45분</option><option value="50">50분</option><option value="60">60분</option></select></label>
-            <label>짧은 휴식<select id="tmBreakMin"><option value="5">5분</option><option value="10">10분</option></select></label>
-            <label>긴 휴식<select id="tmLongMin"><option value="15">15분</option><option value="20">20분</option><option value="30">30분</option></select></label>
+            <label>휴식<select id="tmBreakMin"><option value="5">5분</option><option value="10">10분</option><option value="15">15분</option><option value="20">20분</option></select></label>
             </div>
           </div>
           <div class="tm-kind-row">
@@ -899,18 +930,13 @@
     (function () {
       var E = window.EX, $ = function (id) { return document.getElementById(id); };
       var PKEY = 'stamp-timer', STKEY = 'stamp-timer-state';
-      var LABEL = { focus: '집중', break: '짧은 휴식', long: '긴 휴식' };
+      var LABEL = { focus: '집중', break: '휴식', long: '휴식' };
       function load(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
       function keep(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
       var pref = load(PKEY, { focus: 50, break: 10, long: 30, auto: false, sound: true, v50: 1, l30: 1 });
       var st = load(STKEY, { mode: 'focus', running: false, endAt: 0, left: 0, count: 0, exId: null });
       delete st.awayAt;   /* 다른 페이지에서 잠깐 남긴 '비운 시각'은 여기선 안 써요 (마지막으로 본 시각으로 따져요) */
-      /* 긴 휴식 기본 30분: 예전 기본값(15분)을 쓰던 사람만 한 번 바꿔요 */
-      if (!pref.l30) {
-        if (+pref.long === 15) { pref.long = 30; if (!st.running && st.mode === 'long' && st.left === 900000) st.left = 1800000; }
-        pref.l30 = 1; keep(PKEY, pref);
-      }
       /* 기본 집중 시간을 50분으로: 예전 기본값(25분)을 쓰던 사람만 한 번 바꿔요 */
       if (!pref.v50) {
         if (+pref.focus === 25) { pref.focus = 50; if (+pref.break === 5) pref.break = 10; if (!st.running) st.left = 0; }
@@ -919,6 +945,8 @@
       /* 멈춰 있던 예전 25분 타이머도 새 시간으로 */
       if (!st.v50) { if (!st.running && st.mode === 'focus' && st.left === 1500000 && +pref.focus !== 25) st.left = 0; st.v50 = 1; }
       function dur(m) { return (m === 'focus' ? pref.focus : m === 'break' ? pref.break : pref.long) * 60000; }
+      /* 휴식은 하나로 합쳤어요: 예전 '긴 휴식'에 있던 사람은 휴식으로 */
+      if (st.mode === 'long') { st.mode = 'break'; if (!st.running) st.left = 0; else st.endAt = Math.min(st.endAt, Date.now() + dur('break')); }
       if (!st.left) st.left = dur(st.mode);
       /* 집중 방식: st.up 이면 스톱워치 (0초부터 올라가요) · 마지막에 고른 걸 기억해요 */
       if (st.up === undefined) st.up = !!pref.up;
@@ -1068,6 +1096,11 @@
       function drawStats() {
         var t = E.today(), k = E.ymd(t), today = E.minsOn(k), list = E.sessions().filter(function (s) { return s.day === k; });
         $('tmToday').textContent = E.hm(today);
+        /* 오늘 목표: 목표 3시간 · 1시간 40분 남았어요 */
+        var gM = +((E.getUser ? E.getUser() : {}).goalMins) || 180, gP = Math.min(Math.round(today / gM * 100), 100);
+        $('tmGoalBar').style.width = gP + '%';
+        $('tmGoalTx').textContent = '목표 ' + E.hm(gM) + ' · ' + (today >= gM ? '달성!' : E.hm(gM - today) + ' 남았어요');
+        $('tmGoal').classList.toggle('done', today >= gM);
         /* 집중률: 공부한 시간 ÷ (공부한 시간 + 자리 비운 시간) */
         var fm = 0, aw = 0; list.forEach(function (s) { fm += s.mins; aw += s.away || 0; });
         var rate = fm ? Math.round(fm / (fm + aw) * 100) : 0;
@@ -1115,8 +1148,10 @@
       function pause() { stopAt(Date.now()); keep(STKEY, st); loop(); paint(); }
       function setMode(m) { st.mode = m; st.running = false; st.left = dur(m); keep(STKEY, st); loop(); paint(); }
       /* 스톱워치 끝내기: 지금까지 한 시간을 기록하고 0으로 */
+      var LONG = 2 * 3600000;   /* 2시간 넘게 켜 뒀으면 끝낼 때 한 번 물어봐요 */
       function finishUp() {
         var e = upNow(), mins = Math.floor(e / 60000);
+        if (e >= LONG) { stopAt(Date.now()); keep(STKEY, st); loop(); paint(); return askLong(mins); }
         st.running = false; st.upBase = 0; keep(STKEY, st); loop();
         if (mins >= 1) { var ex = record(mins); showDone(mins, ex); }
         else if (e > 0) hint('1분은 넘어야 기록돼요');
@@ -1187,7 +1222,7 @@
       }
 
       function next() {
-        if (st.mode === 'focus') { st.count++; setMode(st.count % 4 === 0 ? 'long' : 'break'); }
+        if (st.mode === 'focus') { st.count++; setMode('break'); }
         else setMode('focus');
       }
 
@@ -1227,6 +1262,30 @@
         if (e.code !== 'Space' || e.target.closest('input, select, textarea, button')) return;
         e.preventDefault(); st.running ? pause() : start();
       });
+
+      /* ---------- 스톱워치를 오래 켜 둔 채 끝낼 때: 맞는지 묻기 (늘리기는 안 돼요) ---------- */
+      var longMax = 0;
+      function hm(m) { return (Math.floor(m / 60) ? Math.floor(m / 60) + '시간' : '') + (m % 60 ? (m >= 60 ? ' ' : '') + m % 60 + '분' : ''); }
+      function askLong(mins) {
+        longMax = mins;
+        $('tmLongTitle').textContent = hm(mins) + ', 맞아요?';
+        $('tmLongH').value = Math.floor(mins / 60); $('tmLongM').value = mins % 60;
+        $('tmLongErr').textContent = '';
+        $('tmLong').hidden = false;
+      }
+      function closeLong() { $('tmLong').hidden = true; st.upBase = 0; keep(STKEY, st); paint(); }
+      ['tmLongH', 'tmLongM'].forEach(function (id) {
+        $(id).addEventListener('input', function () { this.value = this.value.replace(/[^0-9]/g, '').slice(0, 3); $('tmLongErr').textContent = ''; });
+      });
+      $('tmLongForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var m = (+$('tmLongH').value || 0) * 60 + (+$('tmLongM').value || 0);
+        if (m < 1) { $('tmLongErr').textContent = '1분은 넘어야 기록돼요'; return; }
+        if (m > longMax) { $('tmLongErr').textContent = '스톱워치 시간(' + hm(longMax) + ')보다 길게는 못 적어요'; return; }
+        closeLong();
+        var ex = record(m); showDone(m, ex);
+      });
+      $('tmLongNo').addEventListener('click', function () { closeLong(); st.awayMs = 0; st.leaves = 0; keep(STKEY, st); hint('이번 시간은 기록하지 않았어요'); });
 
       /* ---------- 집중 끝: 진도에 더하기 ---------- */
       var doneEx = null;
@@ -1278,17 +1337,17 @@
 
       /* ---------- 설정 ---------- */
       /* 직접 입력한 값: 목록에 없으면 '직접' 항목으로 넣어 둬요 (하나만) */
-      var MAXMIN = { tmFocusMin: 180, tmBreakMin: 60, tmLongMin: 90 };
+      var MAXMIN = { tmFocusMin: 180, tmBreakMin: 60 };
       function ensureOpt(sel, v) {
         v = +v;
         if (Array.prototype.some.call(sel.options, function (o) { return !o.dataset.custom && +o.value === v; })) return;
         Array.prototype.slice.call(sel.options).forEach(function (o) { if (o.dataset.custom) o.remove(); });
         var o = new Option(v + '분 (직접)', v); o.dataset.custom = '1'; sel.add(o);
       }
-      ensureOpt($('tmFocusMin'), pref.focus); ensureOpt($('tmBreakMin'), pref.break); ensureOpt($('tmLongMin'), pref.long);
-      $('tmFocusMin').value = pref.focus; $('tmBreakMin').value = pref.break; $('tmLongMin').value = pref.long;
+      ensureOpt($('tmFocusMin'), pref.focus); ensureOpt($('tmBreakMin'), pref.break);
+      $('tmFocusMin').value = pref.focus; $('tmBreakMin').value = pref.break;
       $('tmAuto').checked = !!pref.auto; $('tmSound').checked = pref.sound !== false;
-      [['tmFocusMin', 'focus'], ['tmBreakMin', 'break'], ['tmLongMin', 'long']].forEach(function (p) {
+      [['tmFocusMin', 'focus'], ['tmBreakMin', 'break']].forEach(function (p) {
         $(p[0]).addEventListener('change', function () {
           pref[p[1]] = +this.value; keep(PKEY, pref);
           if (!st.running && st.mode === p[1]) { st.left = dur(st.mode); keep(STKEY, st); }
