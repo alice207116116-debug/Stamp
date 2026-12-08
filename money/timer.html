@@ -395,13 +395,18 @@
     .tm-kind button { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border: 1.5px solid #ececec; border-radius: 99px; background: #fff; font-size: 13px; font-weight: 600; color: #999; white-space: nowrap; }
     .tm-kind button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .tm-kind button.on { border-color: #24211d; background: #24211d; color: #fff; }
-    /* 무슨 공부: 알약 버튼 한 줄 (넘치면 옆으로 밀어요) */
-    .tm-pick { display: flex; gap: 6px; max-width: 100%; margin: 12px 0 -4px; padding: 2px 2px 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    /* 무슨 공부: 알약 버튼 한 줄 (넘칠 때만 양옆에 화살표) */
+    .tm-pickw { position: relative; display: flex; max-width: 100%; min-width: 0; }
+    .tm-pick { display: flex; gap: 6px; max-width: 100%; min-width: 0; margin: 12px 0 -4px; padding: 2px 2px 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+    .tm-pick > :first-child { margin-left: auto; }
+    .tm-pick > :last-child { margin-right: auto; }
+    .tm-pa { position: absolute; top: 14px; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1.5px solid #ececec; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.12); color: #555; font-size: 18px; line-height: 1; cursor: pointer; }
+    .tm-pa:hover { color: #f24631; border-color: #f24631; }
+    .tm-pa.l { left: -4px; } .tm-pa.r { right: -4px; }
+    .tm-pa[hidden], .tm-pick[hidden] ~ .tm-pa { display: none; }
     .tm-grid > * { min-width: 0; }   /* 알약 줄이 길어도 카드가 넓어지지 않게 */
     .tm-pick::-webkit-scrollbar { display: none; }
     .tm-pick[hidden] { display: none; }
-    .tm-pick > :first-child { margin-left: auto; }
-    .tm-pick > :last-child { margin-right: auto; }
     .tm-pick button { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px 0 6px; border: 1.5px solid #ececec; border-radius: 99px; background: #fff; font-size: 13px; font-weight: 600; color: #555; white-space: nowrap; cursor: pointer; }
     .tm-pick button i { font-style: normal; padding: 3px 7px; border-radius: 99px; background: #f3f3f3; font-size: 11px; font-weight: 800; color: #888; }
     .tm-pick button.soon i { color: #d6382a; }
@@ -415,7 +420,7 @@
     .tm-pick button.on i { background: rgba(255,255,255,.25); color: #fff; }
     .tm-pick.lock button { cursor: default; }
     .tm-pick.lock button:not(.on) { opacity: .4; }
-    html.tm-zen .tm-pick { display: none; }
+    html.tm-zen .tm-pickw { display: none; }
     .tm-up-tip { margin: 10px 0 0; text-align: center; font-size: 13px; color: #999; }
     .tm-up-tip[hidden] { display: none; }
     .tm-time.long { font-size: 52px; }
@@ -825,7 +830,7 @@
           <button type="button" role="radio" data-up="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>타이머</button>
           <button type="button" role="radio" data-up="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>스톱워치</button>
         </div>
-        <div class="tm-pick" id="tmPick" role="radiogroup" aria-label="무슨 공부 할지 고르기"></div>
+        <div class="tm-pickw"><div class="tm-pick" id="tmPick" role="radiogroup" aria-label="무슨 공부 할지 고르기"></div><button type="button" class="tm-pa l" id="tmPickL" aria-label="앞 시험 보기" hidden>‹</button><button type="button" class="tm-pa r" id="tmPickR" aria-label="뒤 시험 보기" hidden>›</button></div>
         <p class="tm-noex" id="tmNoEx" hidden>시험을 추가하면 시험별로 공부 시간이 쌓여요 · <a href="./home.html#add">시험 추가</a></p>
 
         <div class="tm-dial" id="tmDial">
@@ -1003,6 +1008,7 @@
           b.classList.toggle('on', me); b.setAttribute('aria-checked', me ? 'true' : 'false');
           b.setAttribute('aria-disabled', st.running && !me ? 'true' : 'false');
         });
+        setTimeout(pickArrows, 0);
         return on;
       }
       function showPick(b) {   /* 고른 버튼이 보이는 자리로 */
@@ -1011,6 +1017,17 @@
         if (l < box.scrollLeft) box.scrollLeft = l - 12;
         else if (r > box.scrollLeft + box.clientWidth) box.scrollLeft = r - box.clientWidth + 12;
       }
+      /* 시험이 많아 넘칠 때만 화살표 */
+      function pickArrows() {
+        var box = $('tmPick'), over = box.scrollWidth > box.clientWidth + 2;
+        $('tmPickL').hidden = !over || box.scrollLeft <= 2;
+        $('tmPickR').hidden = !over || box.scrollLeft + box.clientWidth >= box.scrollWidth - 2;
+      }
+      $('tmPick').addEventListener('scroll', pickArrows, { passive: true });
+      window.addEventListener('resize', pickArrows);
+      if (window.ResizeObserver) new ResizeObserver(pickArrows).observe($('tmPick'));
+      $('tmPickL').addEventListener('click', function () { var b = $('tmPick'); b.scrollLeft -= b.clientWidth * 0.7; });
+      $('tmPickR').addEventListener('click', function () { var b = $('tmPick'); b.scrollLeft += b.clientWidth * 0.7; });
       $('tmPick').addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         if (st.running) { if (!b.classList.contains('on')) hint('멈추면 바꿀 수 있어요'); return; }

@@ -782,6 +782,10 @@
       .rc-page .page-head > .rc-tabs { align-self: flex-end; }
       .rc-page .page-head { margin-bottom: 12px; gap: 12px; }   /* 학원 줄 ↔ 탭 ↔ 달력 사이를 똑같이 12px */
     }
+    /* 부모님 줄은 제목 줄 오른쪽에 (폰처럼 아주 좁으면 제목 아래로) */
+    .rc-page .page-head { position: relative; }
+    .rc-page .rc-parent { position: absolute; top: 2px; right: 0; margin-top: 0; }
+    @media (max-width: 480px) { .rc-page .rc-parent { position: static; margin-top: 10px; } }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
   <script src="./js/small-text.js?v=20261207" defer></script>
