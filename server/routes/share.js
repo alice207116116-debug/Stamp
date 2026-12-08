@@ -9,7 +9,7 @@ import { requireAuth, wrap } from '../middleware/auth.js';
  * POST   /api/share           (로그인) { scores? } → 링크 만들기 (이미 있으면 그대로)
  * POST   /api/share/options   (로그인) { scores } → 점수도 보여 줄지
  * DELETE /api/share           (로그인) → 공유 끊기 (그 링크는 바로 안 열려요)
- * GET    /api/share/:token    (누구나) → { data, scores } 시험·도장·공부 시간·(점수)만, 이름·이메일은 안 보내요
+ * GET    /api/share/:token    (누구나, 초·중·고 유형일 때만) → { data, scores } 시험·도장·공부 시간·(점수)만, 이름·이메일은 안 보내요
  * 링크 코드는 app_store.data['share-token'], 점수 보여 주기는 data['share-scores'] 에 둬요
  */
 const r = Router();
@@ -26,7 +26,19 @@ const mine = async (userId) => {
   return { token: row?.token || null, scores: row?.scores !== false };
 };
 
-r.get('/me', requireAuth, wrap(async (req, res) => res.json(await mine(req.userId))));
+r.get('/me', requireAuth, wrap(async (req, res) => {
+  const cur = await mine(req.userId);
+  /* 테스트 계정은 늘 공유 중인 모습으로 보여 줘요 (링크가 없으면 만들어 둬요) */
+  if (!cur.token) {
+    const p = await q1('SELECT is_test FROM public.profiles WHERE user_id = $1', [req.userId]);
+    if (p?.is_test) {
+      const token = crypto.randomBytes(18).toString('base64url');
+      await setKeys(req.userId, { 'share-token': token, 'share-scores': cur.scores });
+      return res.json({ token, scores: cur.scores });
+    }
+  }
+  res.json(cur);
+}));
 
 r.post('/', requireAuth, wrap(async (req, res) => {
   const cur = await mine(req.userId);
@@ -52,11 +64,15 @@ r.get('/:token', wrap(async (req, res) => {
   const t = String(req.params.token || '');
   if (!/^[A-Za-z0-9_-]{20,40}$/.test(t)) return res.status(404).json({ error: '공유가 끝난 링크예요' });
   const row = await q1(
-    `SELECT data->>'stamp-exams' AS ex, data->>'stamp-sessions' AS se, data->>'stamp-scores' AS sc, data->'share-scores' AS show
+    `SELECT data->>'stamp-exams' AS ex, data->>'stamp-sessions' AS se, data->>'stamp-scores' AS sc, data->'share-scores' AS show, data->>'stamp-user' AS u
        FROM public.app_store WHERE data->>'share-token' = $1`,
     [t]
   );
   if (!row) return res.status(404).json({ error: '공유가 끝난 링크예요' });
+  /* 초·중·고 학생일 때만 열려요 (다른 유형으로 바꾸면 링크도 멈춰요, 다시 학생으로 바꾸면 그대로 열려요) */
+  let type = null;
+  try { type = JSON.parse(row.u || '{}').type || null; } catch { type = null; }
+  if (!['elem', 'mid', 'high'].includes(type)) return res.status(404).json({ error: '공유가 끝난 링크예요' });
   /* 공부 기록은 최근 400일만 (연속 공부 계산용) */
   let se = [];
   try { se = JSON.parse(row.se || '[]') || []; } catch { se = []; }

@@ -543,7 +543,8 @@
     .st-mecard .st-avatar { width: 76px; height: 76px; font-size: 30px; }
     .st-mecard .st-me-name { font-size: 26px; letter-spacing: -.8px; }
     .st-mecard .st-me-head small { margin-top: 4px; font-size: 14.5px; color: #8a8a8a; }
-    .st-mecard .st-me-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+    .st-mecard .st-me-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 22px; }
+    .st-me-form label, .st-me-form input { min-width: 0; width: 100%; }   /* 칸이 좁아져도 카드 밖으로 안 나가게 */
     .st-mecard .st-me-form label { font-size: 13px; }
     .st-mecard .st-me-form input { height: 46px; font-size: 15.5px; }
     .st-mecard .st-me-btns { grid-column: 1 / -1; }
@@ -1125,13 +1126,13 @@
         cb.addEventListener('change', function () { noti[cb.dataset.n] = cb.checked; setU({ notify: noti }); toast('알림 설정을 저장했어요'); });
       });
 
-      /* 부모님과 공유: 초·중·고 학생만 보여요 (이미 공유 중이면 끊을 수 있게 다른 유형에도 보여요) */
+      /* 부모님과 공유: 초·중·고 학생만 보여요 (다른 유형이면 칸도 없고, 보낸 링크도 안 열려요) */
       (function () {
         var sh = { token: null, scores: true }, loaded = false;
         function link() { return location.origin + '/parent.html?t=' + sh.token; }
         function student() { return ['elem', 'mid', 'high'].indexOf(user().type) >= 0; }
         window.drawShare = function () {
-          $('share').hidden = !loaded || !(student() || sh.token);
+          $('share').hidden = !loaded || !student();
           $('shOff').hidden = !!sh.token; $('shOn').hidden = !sh.token;
           if (sh.token) $('shUrl').value = link();
           $('shScores').checked = sh.scores !== false;
