@@ -589,7 +589,9 @@
     .bd-c:not(.got):not(.today):not(.exam) { border: 0 !important; background: none !important; }
     .bd-c:not(.got):not(.today):not(.exam) b { display: none; }
     .bd-c:not(.got):not(.today):not(.exam)::after { content: ''; width: 22%; min-width: 5px; max-width: 8px; aspect-ratio: 1; border-radius: 50%; background: #ddd6cc; }
-    .bd-c.miss::after { background: #ece7e0 !important; }
+    /* 도장 못 찍은 지난날: 흐린 회색 도장 */
+    .bd-c.miss::after { display: none; }
+    .bd-c.miss svg { position: absolute; inset: -6%; width: 112%; height: 112%; filter: grayscale(1); opacity: .3; }
     .bd-c.thud svg { animation: bd-thud .45s cubic-bezier(.2,1.6,.4,1); }
     @keyframes bd-thud { from { transform: scale(1.8) rotate(-12deg); opacity: 0; } }
 
@@ -908,7 +910,7 @@
           var stamped = lg && lg.g > 0 && lg.a >= lg.g;
           if (stamped) { got++; cls += ' got'; inner = stampSvg(((i * 37) % 25) - 12); tip += ' 도장'; }
           else if (+d === +end) { cls += ' exam'; inner = '<b>시험</b>'; tip += ' 시험 날'; }
-          else if (d < t) { cls += ' miss'; inner = '<b>' + d.getDate() + '</b>'; tip += ' 지나간 날'; }
+          else if (d < t) { cls += ' miss'; inner = stampSvg(((i * 37) % 25) - 12); tip += ' 도장 못 찍은 날'; }
           else if (p && p.kind === 'review' && !p.fill) { cls += ' rev'; inner = '<b>복습</b>'; tip += ' 복습일'; }
           else { inner = '<b>' + d.getDate() + '</b>'; if (p && p.amount) tip += p.parts && E.mixed(ex) ? ' · ' + p.parts.map(function (q) { return q.n; }).join('·') : ' · ' + fmt(p.amount) + ex.unit; }
           if (+d === +t) cls += ' today';

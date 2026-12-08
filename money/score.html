@@ -884,6 +884,8 @@
     .sc-parent.on i { background: #2fb36d; animation: sc-blink 1.6s ease-in-out infinite; }
     .sc-parent:hover { filter: brightness(.97); }
     @keyframes sc-blink { 50% { opacity: .35; } }
+    /* 좁은 화면(768px 이하)에서 제목이 오른쪽으로 쏠리지 않게 */
+    @media (max-width: 768px) { .sc-page .page-head { align-items: flex-start; flex-direction: column; } }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
   <script src="./js/small-text.js?v=20261207" defer></script>
