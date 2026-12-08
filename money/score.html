@@ -642,8 +642,6 @@
     .sc-page .dn { font-size: 13px; font-weight: 700; color: #a39d95; }
     .sc-card { margin-bottom: 16px; }
     .sc-head-btns { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
-    .sc-head-btns .pl-print { height: 46px; border-radius: 14px; cursor: pointer; }
-    @media (max-width: 640px) { .pl-print { display: none !important; } }   /* 폰에서는 인쇄를 거의 안 해서 숨겨요 */
     /* 인쇄: 버튼 · 안내 · 고치기 같은 건 빼고 점수표와 그래프만 */
     @media print {
       .sc-head-btns, .sc-sample, .sc-modal, .sc-foot button, .sc-tabs button[aria-selected="false"] { display: none !important; }
@@ -656,10 +654,10 @@
     .sc-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: #f3f2f0; }
     .sc-tabs button { height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: none; font: 700 13px 'Pretendard', sans-serif; color: #888; cursor: pointer; }
     .sc-tabs button[aria-selected="true"] { background: #24211d; color: #fff; }
-    .sc-rows-h, .sc-row { display: grid; grid-template-columns: 90px minmax(0, 1fr) 64px 56px 64px; align-items: center; gap: 14px; }
+    .sc-rows-h, .sc-row { display: grid; grid-template-columns: 90px minmax(0, 1fr) 56px 56px; align-items: center; gap: 14px; }
     .sc-rows-h { padding: 4px 4px 8px; font-size: 12.5px; font-weight: 700; color: #aaa; }
     .sc-rows-h small { font-weight: 600; color: #c4c4c4; }
-    .sc-rows-h span:nth-child(n+3) { text-align: right; }
+    .sc-rows-h span:nth-child(n+3) { text-align: center; }
     .sc-row { padding: 12px 4px; border-top: 1px solid #f2f0ed; }
     .sc-row .nm { overflow: hidden; font-size: 15px; font-weight: 700; color: #222; white-space: nowrap; text-overflow: ellipsis; }
     .sc-row .bar { position: relative; height: 12px; border-radius: 12px; background: #f3f2f0; }
@@ -671,21 +669,15 @@
     .sc-row:not(.miss) .bar em { background: #2f8a5b; }
     .sc-row:not(.miss) .bar em::after { background: #2f8a5b; }
     .sc-row b small { margin-left: 1px; font-size: 11.5px; font-weight: 600; color: #aaa; }
-    .sc-row b { white-space: nowrap; font-size: 18px; font-weight: 800; color: #141414; text-align: right; font-variant-numeric: tabular-nums; }
-    .sc-row .g { font-size: 14px; color: #999; text-align: right; font-variant-numeric: tabular-nums; }
+    .sc-row b { white-space: nowrap; font-size: 18px; font-weight: 800; color: #141414; text-align: center; font-variant-numeric: tabular-nums; }
     .sc-row > span:last-child { text-align: center; }
     /* 등급 (적은 과목이 하나라도 있을 때만 칸이 생겨요) */
     .sc-rows-h .rkh, .sc-row .rk { display: none; }
-    .has-rk .sc-rows-h, .has-rk .sc-row { grid-template-columns: 90px minmax(0, 1fr) 64px 72px 44px 64px; }
+    .has-rk .sc-rows-h, .has-rk .sc-row { grid-template-columns: 90px minmax(0, 1fr) 56px 56px 56px; }   /* 점수·성취도·지난번은 같은 너비, 남는 건 막대가 써요 */
     .has-rk .sc-rows-h .rkh, .has-rk .sc-row .rk { display: block; text-align: center; }
     /* 지난번도 성취도처럼 가운데로 (오른쪽 끝에 붙어 간격이 벌어져 보이지 않게) */
     .sc-rows-h > span:last-child { text-align: center; }
-    @media (min-width: 761px) {
-      .no-goal .sc-rows-h .gh, .no-goal .sc-row .g { display: none; }
-      .no-goal .sc-rows-h, .no-goal .sc-row { grid-template-columns: 90px minmax(0, 1fr) 64px 64px; }
-      .no-goal.has-rk .sc-rows-h, .no-goal.has-rk .sc-row { grid-template-columns: 90px minmax(0, 1fr) 64px 72px 64px; }
-    }
-    .has-rk .sc-row .bar { margin-right: 60px; }
+    .has-rk .sc-row .bar { margin-right: 6px; }
     .sc-row .rk i { display: inline-block; padding: 3px 7px; border-radius: 8px; background: #fff1ee; color: #c22f1e; font: 800 12.5px 'Pretendard', sans-serif; font-style: normal; white-space: nowrap; }
     .sc-row .rk i.top { background: #e8f5ee; color: #2f8a5b; }
     .sc-row .rk i.mid { background: #f3f3f3; color: #555; }   /* 학점 B~D, P */
@@ -706,11 +698,14 @@
       /* 아주 좁으면 막대는 빼고 숫자·등급만 */
       .sc-rows-h span:nth-child(2), .sc-row .bar { display: none; }
       .sc-rows-h, .sc-row { grid-template-columns: minmax(0, 1fr) 44px 44px !important; }
-      .has-rk .sc-rows-h, .has-rk .sc-row { grid-template-columns: minmax(0, 1fr) 44px 56px 44px !important; gap: 8px !important; }
+      .has-rk .sc-rows-h, .has-rk .sc-row { grid-template-columns: minmax(0, 1fr) 44px 44px 44px !important; gap: 8px !important; }
     }
     .sc-foot button { border: 0; background: none; padding: 0; font: 600 13px 'Pretendard', sans-serif; color: #888; cursor: pointer; }
     .sc-foot button:hover { color: #141414; text-decoration: underline; }
     .sc-foot .del:hover { color: #c9483b; }
+    /* 시험 탭 ↔ 표 ↔ 고치기·지우기 사이를 똑같이 18px */
+    #scBoard .sc-rows-h { padding-top: 18px; }
+    #scBoard .sc-foot { padding-top: 6px; }   /* 마지막 줄 아래 12px + 6px */
     .sc-chart svg { display: block; width: 100%; height: auto; }
     .sc-tabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
     .sc-tabs::-webkit-scrollbar { display: none; }
@@ -875,9 +870,8 @@
     .sc-save { background: #f24631; color: #fff; }
     @media (max-width: 760px) {
       .sc-kpi { grid-template-columns: 1fr; }
-      .sc-rows-h, .sc-row { grid-template-columns: 64px minmax(0, 1fr) 40px 56px; gap: 10px; }
-      .sc-rows-h .gh, .sc-row .g { display: none; }
-      .has-rk .sc-rows-h, .has-rk .sc-row { grid-template-columns: 56px minmax(0, 1fr) 34px 56px 52px; gap: 8px; }
+      .sc-rows-h, .sc-row { grid-template-columns: 64px minmax(0, 1fr) 46px 46px; gap: 10px; }
+      .has-rk .sc-rows-h, .has-rk .sc-row { grid-template-columns: 56px minmax(0, 1fr) 46px 46px 46px; gap: 8px; }
       .has-rk .sc-row .bar { margin-right: 0; }
       .sc-row b small { display: block; margin: -2px 0 0; font-size: 10.5px; }
       .sc-f-top { grid-template-columns: 1fr; }
@@ -892,7 +886,7 @@
     .sc-parent:hover { filter: brightness(.97); }
     @keyframes sc-blink { 50% { opacity: .35; } }
     /* 좁은 화면(768px 이하)에서 제목이 오른쪽으로 쏠리지 않게 */
-    @media (max-width: 768px) { .sc-page .page-head { align-items: flex-start; flex-direction: column; } }
+    @media (max-width: 768px) { .sc-page .page-head { align-items: flex-start; flex-direction: column; } .sc-page .sc-head-btns { align-self: flex-end; } }   /* 점수 적기는 오른쪽에 */
     /* 부모님 줄은 공부 기록처럼 제목 줄 오른쪽 끝에 (폰처럼 아주 좁으면 제목 아래로) */
     .sc-page .page-head { position: relative; }
     .sc-page .sc-parent { position: absolute; top: 2px; right: 0; margin-top: 0; }
@@ -1005,7 +999,7 @@
         <a class="sc-parent" id="scParent" href="./settings.html#share" hidden><i></i><span id="scParentTx"></span><em>›</em></a>
         <p>시험 점수를 적으면 얼마나 올랐는지 한눈에 보여요</p>
       </div>
-      <div class="sc-head-btns"><button type="button" class="pl-print" id="scPrint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>인쇄하기</button><button type="button" class="sc-add-btn" id="scAddBtn">+ 점수 적기</button></div>
+      <div class="sc-head-btns"><button type="button" class="sc-add-btn" id="scAddBtn">+ 점수 적기</button></div>
     </div>
 
     <p class="sc-sample rise" id="scSample" hidden>지금 보이는 건 <b>예시 점수</b>예요. 내 점수를 적으면 예시는 사라져요.</p>
@@ -1041,7 +1035,7 @@
 
     <section class="panel rise sc-card" id="scBoard">
       <div class="panel-head"><h2>과목별 점수</h2><div class="sc-tabs" id="scTabs" role="tablist" aria-label="시험 고르기"></div></div>
-      <div class="sc-rows-h"><span>과목</span><span>점수 <small>세로줄 = 목표</small></span><span>점수</span><span class="rkh">등급</span><span class="gh">목표</span><span>지난번</span></div>
+      <div class="sc-rows-h"><span>과목</span><span>점수 <small>세로줄 = 목표</small></span><span>점수</span><span class="rkh">등급</span><span>지난번</span></div>
       <div id="scRows"></div>
       <div class="sc-foot" id="scFoot"></div>
     </section>
@@ -1170,14 +1164,13 @@
         $('scTabs').innerHTML = s.map(function (t) { return '<button type="button" role="tab" data-t="' + t.id + '" aria-selected="' + (t.id === cur.id) + '">' + esc(t.name) + '</button>'; }).join('');
         /* 과목별 줄 */
         $('scBoard').classList.toggle('has-rk', cur.items.some(function (x) { return x.r || x.l; }));
-        $('scBoard').classList.toggle('no-goal', !cur.items.some(function (x) { return x.g; }));   /* 목표를 하나도 안 적었으면 목표 칸은 빼요 */
         $('scBoard').querySelector('.sc-rows-h .rkh').textContent = cur.items.some(function (x) { return x.l; }) ? (/^[A-E]$/.test((cur.items.filter(function (x) { return x.l; })[0] || {}).l) ? '성취도' : '학점') : '등급';
         var op = isOpic(cur.name), lvT = function (v) { return op ? opicLv(v) : v; };
         $('scRows').innerHTML = cur.items.map(function (x) {
           var p = subIn(prev, x.sub), ok = !x.g || x.s >= x.g, low = cutLow(cur, x);
           return '<div class="sc-row' + (ok ? '' : ' miss') + (low ? ' fail' : '') + '"><span class="nm">' + esc(x.sub) + (low ? '<em>과락</em>' : '') + (x.ss ? '<small>표점 ' + x.ss + '</small>' : '') + (x.pp ? '<small>백분위 ' + x.pp + '</small>' : '') + '</span>' +
             '<span class="bar"><i style="width:' + Math.min(pc(x), 100) + '%"></i>' + (x.g ? '<em style="left:' + Math.min(pc(x, x.g), 100) + '%" title="목표 ' + x.g + '점" data-g="목표 ' + x.g + '"></em>' : '') + '</span>' +
-            '<b>' + lvT(x.s) + (x.m && !op ? '<small>/' + x.m + '</small>' : '') + '</b><span class="rk">' + (x.l ? '<i class="' + (/^A/.test(x.l) ? 'top' : x.l === 'F' || x.l === 'E' ? '' : 'mid') + '">' + x.l + '</i>' : x.r ? '<i' + (x.r === 1 ? ' class="top"' : '') + '>' + x.r + '등급</i>' : '<i class="no">–</i>') + '</span><span class="g">' + (x.g ? lvT(x.g) : '–') + '</span>' + (p ? delta(mx(p) === mx(x) ? x.s - p.s : pc(x) - pc(p)) : '<span class="dn">–</span>') + '</div>';
+            '<b>' + lvT(x.s) + (x.m && !op ? '<small>/' + x.m + '</small>' : '') + '</b><span class="rk">' + (x.l ? '<i class="' + (/^A/.test(x.l) ? 'top' : x.l === 'F' || x.l === 'E' ? '' : 'mid') + '">' + x.l + '</i>' : x.r ? '<i' + (x.r === 1 ? ' class="top"' : '') + '>' + x.r + '등급</i>' : '<i class="no">–</i>') + '</span>' + (p ? delta(mx(p) === mx(x) ? x.s - p.s : pc(x) - pc(p)) : '<span class="dn">–</span>') + '</div>';
         }).join('');
         /* 이 시험 평균 등급 (소수점 두 자리) */
         function rkAvg(list) { var v = list.filter(function (x) { return x.r; }); return v.length ? (v.reduce(function (a, x) { return a + x.r; }, 0) / v.length).toFixed(2) : ''; }
@@ -1260,7 +1253,6 @@
         var extra = window.innerHeight - pad - 24 - (card.getBoundingClientRect().bottom + window.scrollY);
         return Math.round(Math.max(200, Math.min(480, svg.getBoundingClientRect().height + extra)));
       }
-      $('scPrint').addEventListener('click', function () { window.print(); });
       function drawChart(s, again) {
         lastS = s;
         var op = LANG && line === '오픽', fv = function (v) { return op ? opicLv(v) : r1(v); };
@@ -1283,17 +1275,23 @@
         var lo = Math.max(floor0, Math.floor((vmin - st * .6) / st) * st), hi = Math.min(cap, Math.ceil((vmax + st * .4) / st) * st);
         if (hi - lo < st * 2) lo = Math.max(floor0, hi - st * 2);
         if (hi - lo < st * 2) hi = Math.min(cap, lo + st * 2);
-        var W = Math.max($('scChart').clientWidth || 760, 300), H = chartH(), L = 40, Rr = goal ? 84 : 30, T = 24, B = 44;
+        var W = Math.max($('scChart').clientWidth || 760, 300), narrow = W < 560, H = narrow ? 240 : chartH(), L = narrow ? 32 : 40, Rr = narrow ? 22 : goal ? 84 : 30, T = 24, B = 44;
+        /* 좁은 화면: 목표 표시는 그래프 안 오른쪽에 올려서, 그래프가 옆 끝까지 넓게 */
         var X = function (i) { return L + (W - L - Rr) * (pts.length === 1 ? .5 : i / (pts.length - 1)); };
         var Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
         var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(line) + ' 점수 변화">';
         for (var v = lo; v <= hi; v += st) h += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="grid"/><text x="' + (L - 10) + '" y="' + (Y(v) + 4) + '" class="ax" text-anchor="end">' + (op ? opicLv(v) : v) + '</text>';
         if (goal) {
-          var gy = Y(goal), gt = '목표 ' + fv(goal), gw = gt.length * 8 + 14, gx = W - Rr + 12;
+          var gy = Y(goal), gt = '목표 ' + fv(goal), gw = gt.length * 8 + 14, gx = W - Rr + 12, py = gy - 11;
+          if (narrow) {
+            gx = W - Rr - gw;
+            var up = pts[pts.length - 1].v < goal && gy - 30 >= 0;   /* 마지막 점수가 목표보다 낮으면 선 위에, 아니면 선 아래에 */
+            py = up ? gy - 30 : gy + 8;
+          }
           h += '<rect x="' + L + '" y="' + T + '" width="' + (W - L - Rr) + '" height="' + Math.max(0, gy - T) + '" class="goal-band"/>' +
-               '<line x1="' + L + '" x2="' + (gx - 4) + '" y1="' + gy + '" y2="' + gy + '" class="goal"/>' +
-               '<rect x="' + gx + '" y="' + (gy - 11) + '" width="' + gw + '" height="22" rx="11" class="goal-pill"/>' +
-               '<text x="' + (gx + gw / 2) + '" y="' + (gy + 4) + '" class="goal-t" text-anchor="middle">' + gt + '</text>';
+               '<line x1="' + L + '" x2="' + (narrow ? W - Rr : gx - 4) + '" y1="' + gy + '" y2="' + gy + '" class="goal"/>' +
+               '<rect x="' + gx + '" y="' + py + '" width="' + gw + '" height="22" rx="11" class="goal-pill"/>' +
+               '<text x="' + (gx + gw / 2) + '" y="' + (py + 15) + '" class="goal-t" text-anchor="middle">' + gt + '</text>';
         }
         h += '<polyline class="ln" points="' + pts.map(function (p, i) { return X(i) + ',' + Y(p.v); }).join(' ') + '"/>';
         /* 점이 촘촘하면(휴대폰) 점수 숫자도 몇 개 건너뛰어 써요 */
