@@ -1094,7 +1094,7 @@
 
       /* 오늘 · 이번 주 · 기록 */
       function drawStats() {
-        var t = E.today(), k = E.ymd(t), today = E.minsOn(k), list = E.sessions().filter(function (s) { return s.day === k; });
+        var t = E.today(), k = E.ymd(t), today = E.minsOn(k), list = E.sessions().filter(function (s) { return s.day === k && s.kind !== 'aca'; });   /* 학원은 집중 횟수·집중률에 안 넣어요 */
         $('tmToday').textContent = E.hm(today);
         /* 오늘 목표: 목표 3시간 · 1시간 40분 남았어요 */
         var gM = +((E.getUser ? E.getUser() : {}).goalMins) || 180, gP = Math.min(Math.round(today / gM * 100), 100);

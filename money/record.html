@@ -644,6 +644,20 @@
     .rc-goal span { width: 160px; height: 6px; border-radius: 99px; background: #efebe6; overflow: hidden; }
     .rc-goal i { display: block; height: 100%; border-radius: 99px; background: #f4735e; }
     .rc-goal em { font-size: 13px; font-style: normal; font-weight: 700; color: #a39d95; }
+    /* 학원 다녀왔어요 (초·중·고) */
+    .rc-split { margin-top: 6px; font-size: 13px; font-weight: 600; color: #a39d95; }
+    .rc-aca { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+    .rc-aca button { height: 34px; padding: 0 14px; border: 0; border-radius: 99px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .rc-aca .go { background: #eef0f6; color: #3f4766; }
+    .rc-aca .go:hover { background: #e4e7f1; }
+    .rc-aca .edit { padding: 0 10px; background: none; color: #a39d95; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+    .rc-aca .step { display: inline-flex; align-items: center; gap: 6px; padding: 3px; border-radius: 99px; background: #f4f1ec; }
+    .rc-aca .step button { width: 28px; height: 28px; padding: 0; border-radius: 50%; background: #fff; color: #555; font-size: 16px; }
+    .rc-aca .step button:disabled { opacity: .35; cursor: default; }
+    .rc-aca .step b { min-width: 64px; margin: 0; font-size: 14px; letter-spacing: 0; color: #141414; text-align: center; }
+    .rc-aca .ok { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 6px 0 14px; border-radius: 99px; background: #eef0f6; color: #3f4766; font-size: 13.5px; font-weight: 700; }
+    .rc-aca .ok button { height: 26px; padding: 0 10px; background: #fff; color: #888; font-size: 12.5px; font-weight: 600; }
+    .rc-tot-aca { margin-left: 6px; font-size: 13px; font-weight: 600; letter-spacing: 0; color: #a39d95; }
     .rc-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
     .rc-card { padding: 28px 30px 24px; border-radius: 26px; background: #fff; border: 1px solid #ededec; box-shadow: 0 1px 2px rgba(28,28,28,.04), 0 12px 32px -20px rgba(28,28,28,.12); }
     .rc-h { display: flex; justify-content: space-between; align-items: center; margin: 0 0 18px; font-size: 19px; font-weight: 700; letter-spacing: -.4px; color: #141414; }
@@ -917,6 +931,37 @@
       var P = 'month', mon = new Date(t.getFullYear(), t.getMonth(), 1), sel = todayK, hmon = new Date(t.getFullYear(), t.getMonth(), 1);
       function lvOf(v, mx) { return !v ? 0 : v / mx > .75 ? 4 : v / mx > .5 ? 3 : v / mx > .25 ? 2 : 1; }
 
+      /* ---------- 학원 다녀왔어요: 한 번 누르면 지난번 시간으로 기록 (초·중·고만) ---------- */
+      function isAca(x) { return x && x.kind === 'aca'; }
+      var acaEdit = false;
+      function acaOn() { return window.STAMP_MODE !== 'guest' && ['elem', 'mid', 'high'].indexOf((E.getUser ? E.getUser() : {}).type) >= 0; }
+      function acaMins() { return +((E.getUser ? E.getUser() : {}).acaMins) || 120; }
+      function acaRow(done) {
+        if (!acaOn()) return '';
+        if (done) return '<div class="rc-aca"><span class="ok">✓ 오늘 학원 ' + shortHm(done) + ' 기록했어요<button type="button" data-aca="undo">취소</button></span></div>';
+        if (acaEdit) {
+          var m = acaMins();
+          return '<div class="rc-aca"><span class="step"><button type="button" data-aca="-"' + (m <= 30 ? ' disabled' : '') + ' aria-label="30분 줄이기">−</button><b>' + shortHm(m) + '</b><button type="button" data-aca="+"' + (m >= 600 ? ' disabled' : '') + ' aria-label="30분 늘리기">+</button></span>' +
+            '<button type="button" class="go" data-aca="add">학원 ' + shortHm(m) + ' 기록하기</button></div>';
+        }
+        return '<div class="rc-aca"><button type="button" class="go" data-aca="add">🏫 학원 다녀왔어요 · ' + shortHm(acaMins()) + '</button><button type="button" class="edit" data-aca="edit">시간 바꾸기</button></div>';
+      }
+      $('rcHero').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-aca]'); if (!b) return;
+        var a = b.dataset.aca, u = E.getUser ? E.getUser() : {};
+        if (a === 'edit') acaEdit = true;
+        else if (a === '+' || a === '-') { u.acaMins = Math.min(Math.max(acaMins() + (a === '+' ? 30 : -30), 30), 600); E.setUser(u); }
+        else if (a === 'add') {
+          var now = new Date();
+          E.addSession({ day: todayK, time: ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2), exId: null, name: '학원', kind: 'aca', mins: acaMins(), away: 0, leaves: 0 });
+          acaEdit = false;
+        } else if (a === 'undo') {
+          var list = E.sessions().filter(function (x) { return !(isAca(x) && x.day === todayK); });
+          try { localStorage.setItem('stamp-sessions', JSON.stringify(list)); } catch (x) {}
+        }
+        draw();
+      });
+
       function draw() {
         var all = E.sessions(), byDay = {};
         all.forEach(function (x) { (byDay[x.day] = byDay[x.day] || []).push(x); });
@@ -924,8 +969,11 @@
         var first = Object.keys(byDay).sort()[0];
 
         var gM = +((E.getUser ? E.getUser() : {}).goalMins) || 180, tM = sumOf(todayK), gP = Math.min(Math.round(tM / gM * 100), 100);
+        var acaT = (byDay[todayK] || []).filter(isAca).reduce(function (a, x) { return a + (+x.mins || 0); }, 0);
         $('rcHero').innerHTML = '<small>오늘 공부한 시간</small><b>' + shortHm(tM) + '</b>' +
-          '<div class="rc-goal"><span><i style="width:' + gP + '%"></i></span><em>목표 ' + shortHm(gM) + ' · ' + (tM >= gM ? '달성!' : gP + '%') + '</em></div>';
+          (acaT ? '<p class="rc-split">집중 ' + shortHm(tM - acaT) + ' · 학원 ' + shortHm(acaT) + '</p>' : '') +
+          '<div class="rc-goal"><span><i style="width:' + gP + '%"></i></span><em>목표 ' + shortHm(gM) + ' · ' + (tM >= gM ? '달성!' : gP + '%') + '</em></div>' +
+          acaRow(acaT);
 
         /* 기간 */
         var y = mon.getFullYear(), mo = mon.getMonth(), last = new Date(y, mo + 1, 0), from, to;
@@ -970,6 +1018,7 @@
         else { hFrom = hmon; hTo = new Date(hmon.getFullYear(), hmon.getMonth() + 1, 0); if (hTo > t) hTo = t; }
         for (var d3 = hFrom; d3 <= hTo; d3 = E.addDays(d3, 1)) {
           (byDay[E.ymd(d3)] || []).forEach(function (x) {
+            if (isAca(x)) return;   /* 학원 시간은 '집중 시간대'에 넣지 않아요 */
             var m = +x.mins || 0, h = parseInt((x.time || '12').split(':')[0], 10);
             tot += m; hr[h < 6 ? '새벽' : h < 12 ? '오전' : h < 18 ? '오후' : h < 22 ? '저녁' : '밤'] += m;
           });
@@ -1036,7 +1085,7 @@
         var l = byDay[sel] || [];
         /* 그날: 하루 24시간 막대 위에 집중한 때 */
         /* 붙어 있거나 겹치는 집중은 한 덩어리로 묶어서 보여 줘요 */
-        var blocks = l.map(function (x) {
+        var blocks = l.filter(function (x) { return !isAca(x); }).map(function (x) {   /* 학원은 언제 했는지 몰라서 막대에 안 그려요 */
           var p = (x.time || '12:00').split(':'), st = (+p[0] || 0) * 60 + (+p[1] || 0);
           return { a: st, b: Math.min(st + (+x.mins || 0), 1440), m: +x.mins || 0 };
         }).sort(function (x, y) { return x.a - y.a; }).reduce(function (o, x) {
@@ -1054,7 +1103,8 @@
           drawByExam(all.filter(function (x) { return String(x.day).slice(0, 7) === hk; })); fit(); return;
         }
         $('rcTopT').textContent = '하루 공부 시간';
-        $('rcDay').innerHTML = (l.length ? '<p class="rc-tot">' + shortHm(sumOf(sel)) + '</p><div class="rc-24">' + segs + '</div><div class="rc-24x"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div>'
+        var dayAca = l.filter(isAca).reduce(function (a, x) { return a + (+x.mins || 0); }, 0);
+        $('rcDay').innerHTML = (l.length ? '<p class="rc-tot">' + shortHm(sumOf(sel)) + (dayAca ? ' <small class="rc-tot-aca">학원 ' + shortHm(dayAca) + ' 포함</small>' : '') + '</p><div class="rc-24">' + segs + '</div><div class="rc-24x"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div>'
             : '<p class="rc-empty">이날은 기록이 없어요</p>');
         fit();
       }

@@ -105,7 +105,7 @@ r.get('/:token', wrap(async (req, res) => {
   let se = [];
   try { se = JSON.parse(row.se || '[]') || []; } catch { se = []; }
   const from = new Date(Date.now() - 400 * 86400000).toISOString().slice(0, 10);
-  se = se.filter((s) => s && s.day >= from).map((s) => ({ day: s.day, mins: s.mins }));
+  se = se.filter((s) => s && s.day >= from).map((s) => (s.kind === 'aca' ? { day: s.day, mins: s.mins, kind: 'aca' } : { day: s.day, mins: s.mins }));   // 학원 시간은 따로 보여 줘요
   const scores = row.show !== false;
   /* 부모님이 봤어요 (학생 화면의 "보고 있어요" · "마지막으로 본 때") */
   await q(`UPDATE public.app_store SET data = data || jsonb_build_object('share-seen', $2::text) WHERE data->>'share-token' = $1`, [t, new Date().toISOString()]);
