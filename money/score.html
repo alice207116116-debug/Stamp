@@ -637,6 +637,7 @@
     .sc-card { margin-bottom: 16px; }
     .sc-head-btns { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
     .sc-head-btns .pl-print { height: 46px; border-radius: 14px; cursor: pointer; }
+    @media (max-width: 640px) { .pl-print { display: none !important; } }   /* 폰에서는 인쇄를 거의 안 해서 숨겨요 */
     /* 인쇄: 버튼 · 안내 · 고치기 같은 건 빼고 점수표와 그래프만 */
     @media print {
       .sc-head-btns, .sc-sample, .sc-modal, .sc-foot button, .sc-tabs button[aria-selected="false"] { display: none !important; }
@@ -984,7 +985,7 @@
     <section class="panel sc-form" id="scForm" role="dialog" aria-modal="true" aria-labelledby="scFormTitle">
       <div class="panel-head"><h2 id="scFormTitle">점수 적기</h2><button type="button" class="sc-x" id="scClose" aria-label="닫기">×</button></div>
       <form id="scF" novalidate>
-        <div class="sc-scan"><button type="button" class="sc-scan-btn" id="sScanBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="sScanLb">통지표 사진으로 채우기</span></button><input type="file" id="sScanFile" accept="image/*" hidden><p class="sc-scan-msg" id="sScanMsg" role="status"></p></div>
+        <div class="sc-scan" id="sScan" hidden><button type="button" class="sc-scan-btn" id="sScanBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="sScanLb">통지표 사진으로 채우기</span></button><input type="file" id="sScanFile" accept="image/*" hidden><p class="sc-scan-msg" id="sScanMsg" role="status"></p></div>
         <div class="sc-f-top">
           <div class="sc-name"><span>시험 이름</span><input id="sName" type="text" maxlength="24" placeholder="시험 이름을 적어 주세요" aria-label="시험 이름"></div>
           <label>시험 본 날<input id="sDate" type="date"></label>
@@ -1541,6 +1542,8 @@
       }
       /* ---------- 통지표 사진으로 채우기: 사진을 줄여서 서버로 보내고, 읽은 값으로 칸을 채워요 (저장은 학생이 확인하고) ---------- */
       $('sScanLb').textContent = (UNIV || LANG || CIVIL || CERT || ETC ? '성적표' : '통지표') + ' 사진으로 채우기';
+      /* AI 키가 있을 때만 사진으로 채우기 버튼을 보여 줘요 (키는 비용이 들어서 아직 안 넣었어요) */
+      fetch('/api/scan/ready').then(function (r) { return r.json(); }).then(function (d) { if (d && d.ready) $('sScan').hidden = false; }).catch(function () {});
       function scanMsg(t, ok) { $('sScanMsg').textContent = t; $('sScanMsg').className = 'sc-scan-msg' + (ok ? ' ok' : ''); }
       function shrink(f) {
         return new Promise(function (ok, no) {

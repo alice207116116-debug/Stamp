@@ -8,10 +8,12 @@ import { requireAuth, wrap } from '../middleware/auth.js';
  * 사진은 읽기만 하고 어디에도 저장하지 않아요. AI 키(ANTHROPIC_API_KEY)가 없으면 503.
  */
 const r = Router();
+const ready = () => !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+/* 키가 있을 때만 점수판에 "사진으로 채우기" 버튼을 보여 줘요 */
+r.get('/ready', (_req, res) => res.json({ ready: ready() }));
 r.use(express.json({ limit: '8mb' }));   // 사진이라 다른 주소(1mb)보다 크게
 r.use(requireAuth);
 
-const ready = () => !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
 let client = null;
 
 /* 한 사람이 하루에 쓸 수 있는 횟수 (비용 때문에) */
