@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <title>부모님 보기 | 도장깨기</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Pretendard', sans-serif; background: #f6f5f3; color: #252525; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 36px 24px 72px; }
+
+    /* 위: 로고 · 제목 */
+    .pv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .pv-logo { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; letter-spacing: -.4px; }
+    .pv-logo img { width: 26px; height: 26px; }
+    .pv-tag { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 99px; background: #fff; border: 1px solid #ece8e1; font-size: 12.5px; font-weight: 700; color: #8a847a; white-space: nowrap; }
+    .pv-tag i { width: 7px; height: 7px; border-radius: 50%; background: #2fb36d; box-shadow: 0 0 0 3px rgba(47,179,109,.15); }
+    .pv-head { margin-top: 28px; }
+    .pv-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -1px; line-height: 1.3; }
+    .pv-head p { margin-top: 8px; font-size: 14.5px; color: #8a847a; }
+    .pv-sample { display: none; margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: #fff1ee; color: #8a2a1c; font-size: 13.5px; font-weight: 600; }
+    .is-sample .pv-sample { display: block; }
+
+    /* 카드 */
+    .pv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+    .card { padding: 22px 22px 20px; border-radius: 22px; background: #fff; border: 1px solid #ece8e1; }
+    .card.full { grid-column: 1 / -1; }
+    .card[hidden] { display: none; }
+    .card h2 { font-size: 16px; font-weight: 800; letter-spacing: -.3px; }
+    .card h2 small { margin-left: 6px; font-size: 12.5px; font-weight: 600; color: #aaa39a; }
+
+    /* 이번 주 숫자 3개 */
+    .pv-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+    .pv-stat { padding: 14px 14px 12px; border-radius: 16px; background: #faf8f5; }
+    .pv-stat span { display: block; font-size: 12.5px; font-weight: 600; color: #8a847a; }
+    .pv-stat b { display: block; margin-top: 6px; font-size: 24px; font-weight: 800; letter-spacing: -.8px; color: #141414; }
+    .pv-stat b em { margin-left: 2px; font-size: 14px; font-style: normal; font-weight: 700; color: #8a847a; }
+    .pv-stat.red b { color: #ec3e29; }
+
+    /* 이번 주 7일 막대 */
+    .pv-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 150px; margin-top: 18px; }
+    .pv-day { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+    .pv-bar { width: 100%; max-width: 34px; min-height: 4px; border-radius: 8px 8px 4px 4px; background: #f6c9c1; }
+    .pv-day.got .pv-bar { background: #ec3e29; }
+    .pv-day.today .pv-bar { outline: 2px solid #ec3e29; outline-offset: 2px; }
+    .pv-day small { font-size: 11px; font-weight: 700; color: #aaa39a; font-variant-numeric: tabular-nums; }
+    .pv-day b { font-size: 12px; font-weight: 700; color: #8a847a; }
+    .pv-day.today b { color: #ec3e29; }
+    .pv-stamp { flex: none; width: 18px; height: 18px; }
+    .pv-day small { flex: none; }
+    .pv-stamp.off { opacity: 0; }
+    .pv-legend { display: flex; gap: 14px; margin-top: 12px; font-size: 12px; color: #8a847a; }
+    .pv-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 3px; vertical-align: -1px; }
+
+    /* 다가오는 시험 */
+    .pv-exams { display: grid; gap: 12px; margin-top: 14px; }
+    .pv-ex { padding: 14px 16px; border-radius: 16px; background: #faf8f5; }
+    .pv-ex-top { display: flex; align-items: center; gap: 8px; }
+    .pv-dd { flex: none; padding: 3px 8px; border-radius: 7px; background: #f0ece6; font-size: 12px; font-weight: 800; color: #6b655c; }
+    .pv-ex.soon .pv-dd { background: #fdecea; color: #d6382a; }
+    .pv-ex-top b { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pv-today { flex: none; font-size: 12.5px; font-weight: 700; color: #aaa39a; }
+    .pv-today.ok { color: #2fb36d; }
+    .pv-prog { height: 8px; margin-top: 10px; border-radius: 99px; background: #ece8e1; overflow: hidden; }
+    .pv-prog i { display: block; height: 100%; border-radius: 99px; background: #ec3e29; }
+    .pv-ex-foot { display: flex; justify-content: space-between; margin-top: 7px; font-size: 12.5px; color: #8a847a; }
+    .pv-ex-foot b { color: #252525; }
+
+    /* 점수 변화 */
+    .pv-score-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .pv-score-top b { font-size: 26px; font-weight: 800; letter-spacing: -.8px; }
+    .pv-score-top span { font-size: 13px; color: #8a847a; }
+    .pv-up { font-weight: 800; color: #2fb36d; }
+    .pv-down { font-weight: 800; color: #d6382a; }
+    .pv-chart { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible; }
+    .pv-subs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .pv-subs span { padding: 5px 10px; border-radius: 99px; background: #faf8f5; font-size: 12.5px; color: #6b655c; }
+    .pv-subs span b { margin-left: 4px; color: #141414; }
+    .pv-empty { margin-top: 14px; padding: 18px; border-radius: 14px; background: #faf8f5; font-size: 14px; color: #8a847a; text-align: center; }
+
+    .pv-foot { margin-top: 26px; font-size: 12.5px; line-height: 1.7; color: #aaa39a; text-align: center; word-break: keep-all; }
+    .pv-err { margin-top: 60px; padding: 40px 24px; border-radius: 22px; background: #fff; border: 1px solid #ece8e1; text-align: center; }
+    .pv-err b { display: block; font-size: 20px; font-weight: 800; }
+    .pv-err p { margin-top: 8px; font-size: 14.5px; color: #8a847a; }
+
+    @media (max-width: 680px) {
+      .wrap { padding: 22px 16px 56px; }
+      .pv-head { margin-top: 20px; }
+      .pv-head h1 { font-size: 24px; }
+      .pv-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 18px; }
+      .card { padding: 18px 16px 16px; border-radius: 20px; }
+      .pv-stat { padding: 12px 10px 10px; }
+      .pv-stat b { font-size: 20px; }
+      .pv-week { gap: 5px; height: 130px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="pv">
+    <div class="pv-top">
+      <span class="pv-logo"><img src="./app-icon-192.png?v=2" alt="">도장깨기</span>
+      <span class="pv-tag"><i></i>실시간 · 보기 전용</span>
+    </div>
+    <div class="pv-head">
+      <h1>우리 아이 공부 기록</h1>
+      <p id="pvAt"></p>
+      <p class="pv-sample">예시 화면이에요. 학생이 보낸 링크로 열면 실제 기록이 보여요</p>
+    </div>
+
+    <div class="pv-grid">
+      <section class="card full">
+        <h2>이번 주</h2>
+        <div class="pv-stats" id="pvStats"></div>
+        <div class="pv-week" id="pvWeek" aria-label="이번 주 하루 공부 시간"></div>
+        <div class="pv-legend"><span><i style="background:#ec3e29"></i>도장 받은 날</span><span><i style="background:#f6c9c1"></i>공부만 한 날</span></div>
+      </section>
+      <section class="card" id="pvExamCard">
+        <h2>다가오는 시험</h2>
+        <div class="pv-exams" id="pvExams"></div>
+      </section>
+      <section class="card" id="pvScoreCard">
+        <h2>점수 변화 <small id="pvScoreSub"></small></h2>
+        <div id="pvScore"></div>
+      </section>
+    </div>
+
+    <p class="pv-foot">학생이 공유한 보기 전용 페이지예요. 학생이 공유를 끊으면 더 이상 열리지 않아요.<br>점수보다 매일 쌓은 도장을 먼저 칭찬해 주세요.</p>
+  </main>
+
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var DAY = 86400000, WD = ['일', '월', '화', '수', '목', '금', '토'];
+      function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+      function parse(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+      function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+      function hm(m) { m = Math.round(m); var h = Math.floor(m / 60), r = m % 60; return h ? h + '시간' + (r ? ' ' + r + '분' : '') : r + '분'; }
+      function json(s, d) { try { var v = JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } }
+      var STAMP = '<svg class="pv-stamp" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20.5" fill="none" stroke="#ec3e29" stroke-width="3.2"/><path d="M15.4 24.5l5.8 5.8 11.5-12.5" fill="none" stroke="#ec3e29" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+      function stamped(lg) { return !!(lg && lg.g > 0 && lg.a >= lg.g); }
+
+      function draw(d) {
+        var exams = json(d['stamp-exams'], []), sessions = json(d['stamp-sessions'], []), tests = json(d['stamp-scores'], []);
+        var t = today(), tk = ymd(t), now = new Date();
+        $('pvAt').textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ' 기준 · 학생이 기록하면 바로 바뀌어요';
+
+        /* 날마다: 공부 시간 · 도장 */
+        var mins = {}, stamps = {};
+        sessions.forEach(function (s) { if (s && s.day) mins[s.day] = (mins[s.day] || 0) + (+s.mins || 0); });
+        exams.forEach(function (e) { Object.keys(e.log || {}).forEach(function (k) { if (stamped(e.log[k])) stamps[k] = (stamps[k] || 0) + 1; }); });
+
+        /* 이번 주 (오늘까지 7일) */
+        var days = [], wMins = 0, wStamps = 0, maxM = 60;
+        for (var i = 6; i >= 0; i--) {
+          var dd = new Date(t.getTime() - i * DAY), k = ymd(dd), m = mins[k] || 0, s = stamps[k] || 0;
+          days.push({ d: dd, k: k, m: m, s: s }); wMins += m; wStamps += s; if (m > maxM) maxM = m;
+        }
+        var streak = 0;
+        for (var j = 0; j < 400; j++) {
+          var kk = ymd(new Date(t.getTime() - j * DAY));
+          if (stamps[kk] || mins[kk]) streak++;
+          else if (j > 0) break;   /* 오늘은 아직 안 했어도 어제까지 이어졌으면 세요 */
+        }
+        $('pvStats').innerHTML =
+          '<div class="pv-stat red"><span>모은 도장</span><b>' + wStamps + '<em>개</em></b></div>' +
+          '<div class="pv-stat"><span>공부 시간</span><b>' + (wMins >= 60 ? Math.floor(wMins / 60) + '<em>시간</em>' + (wMins % 60 ? ' ' + (wMins % 60) + '<em>분</em>' : '') : wMins + '<em>분</em>') + '</b></div>' +
+          '<div class="pv-stat"><span>연속 공부</span><b>' + streak + '<em>일째</em></b></div>';
+        $('pvWeek').innerHTML = days.map(function (x) {
+          var h = Math.max(4, Math.round(x.m / maxM * 100));
+          return '<div class="pv-day' + (x.s ? ' got' : '') + (x.k === tk ? ' today' : '') + '" title="' + (x.d.getMonth() + 1) + '/' + x.d.getDate() + ' · ' + hm(x.m) + (x.s ? ' · 도장 ' + x.s + '개' : '') + '">' +
+            STAMP.replace('pv-stamp', 'pv-stamp' + (x.s ? '' : ' off')) +
+            '<small>' + (x.m ? (x.m >= 60 ? (x.m / 60).toFixed(1).replace(/\.0$/, '') + 'h' : x.m + 'm') : '') + '</small>' +
+            '<i class="pv-bar" style="height:' + h + '%"></i><b>' + (x.k === tk ? '오늘' : WD[x.d.getDay()]) + '</b></div>';
+        }).join('');
+
+        /* 다가오는 시험 */
+        var up = exams.filter(function (e) { return e && e.date && parse(e.date) >= t; }).sort(function (a, b) { return parse(a.date) - parse(b.date); });
+        $('pvExams').innerHTML = up.length ? up.map(function (e) {
+          var L = Math.round((parse(e.date) - t) / DAY), pct = e.total ? Math.min(100, Math.round((e.done || 0) / e.total * 100)) : 0, ok = stamped((e.log || {})[tk]);
+          return '<div class="pv-ex' + (L <= 7 ? ' soon' : '') + '"><div class="pv-ex-top"><span class="pv-dd">' + (L ? 'D-' + L : 'D-DAY') + '</span><b>' + esc(e.name) + '</b>' +
+            '<span class="pv-today' + (ok ? ' ok' : '') + '">' + (ok ? '오늘 도장 ✓' : '오늘 아직') + '</span></div>' +
+            '<div class="pv-prog"><i style="width:' + pct + '%"></i></div>' +
+            '<div class="pv-ex-foot"><span>' + (parse(e.date).getMonth() + 1) + '월 ' + parse(e.date).getDate() + '일</span><span>범위 <b>' + pct + '%</b> 끝냈어요</span></div></div>';
+        }).join('') : '<div class="pv-empty">등록된 시험이 없어요</div>';
+
+        /* 점수 변화 (평균 · 100점 기준) */
+        var list = tests.filter(function (x) { return x && x.items && x.items.some(function (it) { return it.s != null && it.s !== ''; }); })
+                        .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+        function avg(x) {
+          var n = 0, sum = 0;
+          x.items.forEach(function (it) { if (it.s == null || it.s === '') return; sum += +it.s / (+it.m || 100) * 100; n++; });
+          return n ? sum / n : null;
+        }
+        if ($('pvScoreCard').hidden) return;
+        if (!list.length) { $('pvScore').innerHTML = '<div class="pv-empty">아직 적은 점수가 없어요</div>'; $('pvScoreSub').textContent = ''; return; }
+        var pts = list.slice(-6).map(function (x) { return { n: x.name, d: x.date, v: avg(x), x: x }; });
+        var last = pts[pts.length - 1], prev = pts.length > 1 ? pts[pts.length - 2] : null, diff = prev ? last.v - prev.v : 0;
+        $('pvScoreSub').textContent = '평균 · 100점 기준';
+        var lo = Math.min.apply(null, pts.map(function (p) { return p.v; })), hi = Math.max.apply(null, pts.map(function (p) { return p.v; }));
+        lo = Math.max(0, Math.floor((lo - 5) / 5) * 5); hi = Math.min(100, Math.ceil((hi + 3) / 5) * 5); if (hi - lo < 10) lo = Math.max(0, hi - 10);
+        var W = 320, H = 120, P = 14, step = pts.length > 1 ? (W - P * 2) / (pts.length - 1) : 0;
+        var xy = pts.map(function (p, i) { return [P + i * step, P + (1 - (p.v - lo) / (hi - lo)) * (H - P * 2)]; });
+        var path = xy.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
+        var svg = '<svg class="pv-chart" viewBox="0 0 ' + W + ' ' + (H + 18) + '" role="img" aria-label="시험별 평균 점수">' +
+          '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + (H - P) + '" y2="' + (H - P) + '" stroke="#ece8e1"/>' +
+          '<path d="' + path + '" fill="none" stroke="#ec3e29" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+          xy.map(function (q, i) {
+            var lastOne = i === xy.length - 1;
+            return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + (lastOne ? 5 : 3.5) + '" fill="' + (lastOne ? '#ec3e29' : '#fff') + '" stroke="#ec3e29" stroke-width="2"/>' +
+              '<text x="' + q[0] + '" y="' + (q[1] - 9) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (lastOne ? '#ec3e29' : '#8a847a') + '">' + pts[i].v.toFixed(1).replace(/\.0$/, '') + '</text>' +
+              '<text x="' + q[0] + '" y="' + (H + 12) + '" text-anchor="middle" font-size="10" fill="#aaa39a">' + (+pts[i].d.slice(5, 7)) + '/' + (+pts[i].d.slice(8, 10)) + '</text>';
+          }).join('') + '</svg>';
+        $('pvScore').innerHTML =
+          '<div class="pv-score-top"><b>' + last.v.toFixed(1).replace(/\.0$/, '') + '점</b><span>' + esc(last.n) +
+          (prev ? ' · 지난번보다 <span class="' + (diff >= 0 ? 'pv-up' : 'pv-down') + '">' + (diff >= 0 ? '▲ ' : '▼ ') + Math.abs(diff).toFixed(1).replace(/\.0$/, '') + '</span>' : '') + '</span></div>' + svg +
+          '<div class="pv-subs">' + last.x.items.filter(function (it) { return it.s != null && it.s !== ''; }).map(function (it) {
+            return '<span>' + esc(it.sub) + '<b>' + it.s + (it.m && +it.m !== 100 ? '/' + it.m : '') + '</b></span>';
+          }).join('') + '</div>';
+      }
+
+      function fail(msg) {
+        $('pv').innerHTML = '<div class="pv-err"><b>' + esc(msg) + '</b><p>학생에게 새 링크를 받아 주세요</p></div>';
+      }
+
+      /* ?t=공유코드 → 그 학생 기록 (보기 전용) · 없으면 예시 */
+      var code = new URLSearchParams(location.search).get('t');
+      var url = code ? '/api/share/' + encodeURIComponent(code) : '/api/sample';
+      if (!code) document.body.classList.add('is-sample');
+      function load() {
+        return fetch(url, { cache: 'no-store' }).then(function (r) {
+          if (r.status === 404) throw new Error('gone');
+          if (!r.ok) throw new Error('net');
+          return r.json();
+        }).then(function (d) {
+          var hide = d.scores === false;   /* 학생이 점수는 안 보여 주기로 했으면 점수 칸을 빼요 */
+          $('pvScoreCard').hidden = hide; $('pvExamCard').classList.toggle('full', hide);
+          draw(d.data || d);
+        }).catch(function (e) {
+          if (e.message === 'gone') fail('공유가 끝난 링크예요');
+          else if (!$('pvStats').innerHTML) fail('기록을 불러오지 못했어요');
+        });
+      }
+      load();
+      /* 실시간: 열어 둔 동안 1분마다, 다시 볼 때마다 새로 받아요 */
+      setInterval(function () { if (!document.hidden) load(); }, 60000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+    })();
+  </script>
+</body>
+</html>

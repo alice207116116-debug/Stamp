@@ -415,6 +415,15 @@
               border-top: 1px solid #f2f2f2; cursor: default; }
     .st-row:first-of-type { border-top: 0; padding-top: 4px; }
     .st-sw { cursor: pointer; }
+    .st-share[hidden], #shOff[hidden], #shOn[hidden] { display: none !important; }
+    .sh-desc { margin-top: 10px; font-size: 14.5px; line-height: 1.6; color: #666; word-break: keep-all; }
+    #shOff .st-btn { margin-top: 14px; }
+    .sh-link { display: flex; gap: 8px; margin-top: 14px; }
+    .sh-link input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1.5px solid #e6e6e6; border-radius: 12px; background: #faf8f5; font: 500 14px 'Pretendard', sans-serif; color: #555; }
+    .sh-link .st-line { height: 44px; }
+    .sh-link .st-btn { flex: none; padding: 0 18px; }
+    .sh-stop { color: #d6382a; }
+    @media (max-width: 480px) { .sh-link { flex-wrap: wrap; } .sh-link input { flex-basis: 100%; } .sh-link .st-line, .sh-link .st-btn { flex: 1; } }
     .st-row[hidden], .st-line[hidden] { display: none !important; }
     .st-sw input { position: absolute; opacity: 0; pointer-events: none; }
     .sw { position: relative; flex-shrink: 0; width: 44px; height: 26px; border-radius: 99px; background: #ddd; transition: background .2s ease; }
@@ -789,6 +798,20 @@
       </div>
     </div>
 
+    <!-- 부모님과 공유 (초·중·고 학생만) -->
+    <section class="st-card rise st-share" id="share" hidden>
+      <div class="st-card-head"><h2>부모님과 공유</h2><small>보기만 되고, 고치거나 지울 수는 없어요</small></div>
+      <div id="shOff">
+        <p class="sh-desc">링크를 보내면 부모님이 이번 주 도장·공부 시간·다가오는 시험·점수 변화를 볼 수 있어요. 이름과 이메일은 보이지 않아요.</p>
+        <button type="button" class="st-btn" id="shMake">공유 링크 만들기</button>
+      </div>
+      <div id="shOn" hidden>
+        <div class="sh-link"><input id="shUrl" type="text" readonly aria-label="공유 링크"><button type="button" class="st-line" id="shCopy">복사</button><button type="button" class="st-btn" id="shSend">보내기</button></div>
+        <label class="st-row st-sw"><span><b>점수도 보여 주기</b><small>끄면 도장·공부 시간·시험만 보여요</small></span><input type="checkbox" id="shScores"><span class="sw" aria-hidden="true"></span></label>
+        <div class="st-row"><span><b>공유 끊기</b><small>끊으면 보낸 링크가 바로 안 열려요</small></span><button type="button" class="st-line sh-stop" id="shStop">끊기</button></div>
+      </div>
+    </section>
+
     <!-- 도움말 -->
     <section class="st-card rise" id="help">
       <div class="st-card-head"><h2>도움말</h2>
@@ -1016,7 +1039,7 @@
           b.innerHTML = '<span class="ty-ic" aria-hidden="true" style="color:' + t.fg + '">' + t.icon + '</span>' + t.name;
           b.title = '추천: ' + E.presets(t.id).map(function (p) { return p[0]; }).join(', ');
           b.setAttribute('aria-label', t.name);
-          b.addEventListener('click', function () { var g = user().type === t.id ? user().grade : null; setU({ type: t.id, grade: g }); var demo = window.STAMP_RELOAD && STAMP_RELOAD(); drawTypes(); drawGrade(); drawMe(); toast(t.name + '(으)로 바꿨어요' + (demo ? ' · 시험·기록·점수도 ' + t.name + ' 예시로' : '')); });
+          b.addEventListener('click', function () { var g = user().type === t.id ? user().grade : null; setU({ type: t.id, grade: g }); var demo = window.STAMP_RELOAD && STAMP_RELOAD(); drawTypes(); drawGrade(); drawMe(); if (window.drawShare) drawShare(); toast(t.name + '(으)로 바꿨어요'); });
           box.appendChild(b);
         });
       }
@@ -1101,6 +1124,46 @@
         cb.checked = !!noti[cb.dataset.n];
         cb.addEventListener('change', function () { noti[cb.dataset.n] = cb.checked; setU({ notify: noti }); toast('알림 설정을 저장했어요'); });
       });
+
+      /* 부모님과 공유: 초·중·고 학생만 보여요 (이미 공유 중이면 끊을 수 있게 다른 유형에도 보여요) */
+      (function () {
+        var sh = { token: null, scores: true }, loaded = false;
+        function link() { return location.origin + '/parent.html?t=' + sh.token; }
+        function student() { return ['elem', 'mid', 'high'].indexOf(user().type) >= 0; }
+        window.drawShare = function () {
+          $('share').hidden = !loaded || !(student() || sh.token);
+          $('shOff').hidden = !!sh.token; $('shOn').hidden = !sh.token;
+          if (sh.token) $('shUrl').value = link();
+          $('shScores').checked = sh.scores !== false;
+        };
+        if (!window.WY || !WY.loggedIn || !WY.loggedIn()) return;
+        WY.get('/share/me').then(function (d) { sh = d; loaded = true; drawShare(); }).catch(function () {});
+        $('shMake').addEventListener('click', function () {
+          var b = this; b.disabled = true;
+          WY.post('/share', { scores: true }).then(function (d) { sh = d; drawShare(); toast('공유 링크를 만들었어요. 부모님께 보내 주세요'); })
+            .catch(function () { toast('링크를 만들지 못했어요. 잠시 뒤 다시 해 주세요'); }).then(function () { b.disabled = false; });
+        });
+        $('shCopy').addEventListener('click', function () {
+          var u = link();
+          (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('링크를 복사했어요'); })
+            .catch(function () { $('shUrl').select(); document.execCommand('copy'); toast('링크를 복사했어요'); });
+        });
+        $('shSend').addEventListener('click', function () {
+          var u = link();
+          if (navigator.share) navigator.share({ title: '도장깨기 공부 기록', text: '내 공부 기록이에요. 매일 도장 모으는 중!', url: u }).catch(function () {});
+          else $('shCopy').click();
+        });
+        $('shScores').addEventListener('change', function () {
+          var v = this.checked;
+          WY.post('/share/options', { scores: v }).then(function (d) { sh = d; drawShare(); toast(v ? '점수도 보여 줄게요' : '점수는 안 보여 줄게요'); })
+            .catch(function () { $('shScores').checked = !v; toast('바꾸지 못했어요'); });
+        });
+        $('shStop').addEventListener('click', function () {
+          if (!confirm('공유를 끊을까요? 보낸 링크가 바로 안 열려요')) return;
+          WY.del('/share').then(function () { sh = { token: null, scores: true }; drawShare(); toast('공유를 끊었어요'); })
+            .catch(function () { toast('끊지 못했어요. 잠시 뒤 다시 해 주세요'); });
+        });
+      })();
 
       /* 도움말 (자주 묻는 질문) */
       var FAQ = [

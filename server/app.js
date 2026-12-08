@@ -17,6 +17,7 @@ import supportRoutes from './routes/support.js';
 import storeRoutes, { sampleData } from './routes/store.js';
 import scanRoutes from './routes/scan.js';
 import pushRoutes from './routes/push.js';
+import shareRoutes from './routes/share.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -46,6 +47,7 @@ app.use('/api/support', supportRoutes);
 app.get('/api/sample', (_req, res) => res.json(sampleData())); // 로그인 전 홈 예시
 app.use('/api/store', storeRoutes);
 app.use('/api/push', pushRoutes);   // 알림 받기 + 정해진 시간에 보내기
+app.use('/api/share', shareRoutes);   // 부모님과 공유 (보기 전용 링크)
 
 /** 프론트(money 폴더)를 그대로 서빙 → http://localhost:4000/home.html */
 app.get('/', (_req, res) => res.redirect('/home.html')); // 주소만 열어도 첫 화면이 뜨게
