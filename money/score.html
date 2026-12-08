@@ -876,6 +876,14 @@
       .sc-f-top { grid-template-columns: 1fr; }
       .sc-page .page-head { align-items: flex-start; flex-direction: column; }
     }
+    .sc-parent { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 6px 12px 6px 11px; border-radius: 99px; background: #f4f1ec; color: #6b655c; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .sc-parent[hidden] { display: none; }
+    .sc-parent i { width: 7px; height: 7px; border-radius: 50%; background: #c9c2b8; }
+    .sc-parent em { font-style: normal; font-size: 15px; color: #b3aca2; }
+    .sc-parent.on { background: #eaf7ef; color: #1f7a4a; }
+    .sc-parent.on i { background: #2fb36d; animation: sc-blink 1.6s ease-in-out infinite; }
+    .sc-parent:hover { filter: brightness(.97); }
+    @keyframes sc-blink { 50% { opacity: .35; } }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
   <script src="./js/small-text.js?v=20261207" defer></script>
@@ -980,6 +988,7 @@
       <div>
         <h1>점수판</h1>
         <p>시험 점수를 적으면 얼마나 올랐는지 한눈에 보여요</p>
+        <a class="sc-parent" id="scParent" href="./settings.html#share" hidden><i></i><span id="scParentTx"></span><em>›</em></a>
       </div>
       <div class="sc-head-btns"><button type="button" class="pl-print" id="scPrint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>인쇄하기</button><button type="button" class="sc-add-btn" id="scAddBtn">+ 점수 적기</button></div>
     </div>
@@ -1802,7 +1811,6 @@
         { i: 'cal',    k: '시험 D-day', t: '경영학원론 중간고사가 <b>12일</b> 남았어요' },
         { i: 'target', k: '오늘 분량',  t: '오늘은 <b>14쪽</b>만 하면 도장을 받아요' },
         { i: 'alert',  k: '밀린 분량',  t: '어제 <b>5쪽</b>이 밀려서 오늘 분량을 다시 잡았어요', warn: true },
-        { i: 'trend',  k: '주간 리포트', t: '이번 주 도장을 <b>4개</b> 모았어요' },
         { i: 'cal',    k: '시험 D-day', t: '토익이 <b>30일</b> 남았어요' },
         { i: 'target', k: '도장',      t: '<b>3일 연속</b>으로 도장을 모으고 있어요' },
         { i: 'info',   k: '팁',        t: '시험 전날에는 새 범위보다 <b>복습</b>에 집중해 보세요' },
@@ -1850,5 +1858,32 @@
 
 
 
+  <script>
+    /* 부모님과 공유 중이고 점수도 보여 주면 "부모님이 ○○에 이 점수를 봤어요" (초·중·고 · 로그인한 경우만) */
+    (function () {
+      if (window.STAMP_MODE === 'guest' || !window.WY || !WY.loggedIn || !WY.loggedIn()) return;
+      var box = document.getElementById('scParent'), tx = document.getElementById('scParentTx');
+      function when(iso) {
+        var d = new Date(iso), n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()),
+            days = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000),
+            h = d.getHours(), hm = (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+        return (days === 0 ? '오늘 ' : days === 1 ? '어제 ' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ') + hm;
+      }
+      function check() {
+        if (document.hidden) return;
+        var type = (window.EX && EX.getUser ? EX.getUser() : {}).type;
+        if (['elem', 'mid', 'high'].indexOf(type) < 0) { box.hidden = true; return; }
+        WY.get('/share/me').then(function (d) {
+          if (!d || !d.token || d.badge === false || d.scores === false) { box.hidden = true; return; }
+          box.classList.toggle('on', !!d.watching);
+          tx.textContent = d.watching ? '지금 부모님이 이 점수를 보고 있어요' : d.seenAt ? '부모님이 ' + when(d.seenAt) + '에 이 점수를 봤어요' : '부모님과 공유 중';
+          box.hidden = false;
+        }).catch(function () { box.hidden = true; });
+      }
+      check();
+      setInterval(check, 30000);
+      document.addEventListener('visibilitychange', check);
+    })();
+  </script>
 </body>
 </html>

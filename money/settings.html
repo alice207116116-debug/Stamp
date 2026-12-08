@@ -570,6 +570,7 @@
     .st-side { gap: 16px; }
     .st-side .st-card { margin-top: 0 !important; flex: 1; }
     .st-grid > .st-card { margin-top: 16px; }
+    #notify .st-row { flex: 1 1 auto; }   /* 알림 칸이 오른쪽 높이에 맞춰 늘어나면, 남는 자리를 줄 사이에 고르게 나눠요 (밑이 비지 않게) */
     .st-side { margin-top: 16px; }
     .st-theme { display: inline-flex; flex-shrink: 0; gap: 4px; padding: 4px; border-radius: 12px; background: #f4f4f4; }
     .st-theme button { height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: none; font: 700 13.5px 'Pretendard', sans-serif; color: #888; cursor: pointer; }
@@ -768,9 +769,8 @@
         <h2>알림</h2>
         <label class="st-row st-sw st-push"><span><b>이 기기로 알림 받기</b><small id="pushSub">켜면 아래 알림이 이 폰·컴퓨터로 와요</small></span><input type="checkbox" id="pushOn"><span class="sw" aria-hidden="true"></span></label>
         <label class="st-row st-sw"><span><b>아침 분량 알림</b><small>아침 8시에 오늘 할 분량을 알려 드려요</small></span><input type="checkbox" data-n="morning"><span class="sw" aria-hidden="true"></span></label>
-        <label class="st-row st-sw"><span><b>저녁 응원 알림</b><small>밤 9시까지 도장을 못 받았으면 알려 드려요</small></span><input type="checkbox" data-n="evening"><span class="sw" aria-hidden="true"></span></label>
-        <label class="st-row st-sw"><span><b>시험 D-day 알림</b><small>시험 7일 전과 하루 전에 알려 드려요</small></span><input type="checkbox" data-n="dday"><span class="sw" aria-hidden="true"></span></label>
-        <label class="st-row st-sw"><span><b>주간 리포트</b><small>일요일 저녁에 이번 주 도장을 정리해 드려요</small></span><input type="checkbox" data-n="weekly"><span class="sw" aria-hidden="true"></span></label>
+        <label class="st-row st-sw"><span><b>저녁 도장 알림</b><small>밤 9시까지 도장을 못 받았으면 알려 드려요</small></span><input type="checkbox" data-n="evening"><span class="sw" aria-hidden="true"></span></label>
+        <label class="st-row st-sw"><span><b>시험 다가오면 알림</b><small>시험 7일 전과 하루 전에 알려 드려요</small></span><input type="checkbox" data-n="dday"><span class="sw" aria-hidden="true"></span></label>
         <div class="st-row" id="pushTestRow" hidden><span><b>알림 테스트</b><small>지금 이 기기로 알림을 한 번 보내요</small></span><button type="button" class="st-line" id="pushTest">보내 보기</button></div>
         <div class="st-row" id="appRow" hidden><span><b>앱으로 쓰기</b><small id="appSub">홈 화면에 추가하면 앱처럼 바로 열려요</small></span><button type="button" class="st-line" id="appBtn">홈 화면에 추가</button></div>
       </section>
@@ -1081,7 +1081,7 @@
         toast('하루 목표를 ' + hm(goalM) + '으로 등록했어요');
       });
       drawGoal();
-      var noti = user().notify || { morning: true, evening: true, dday: true, weekly: false };
+      var noti = user().notify || { morning: true, evening: true, dday: true };
       /* 이 기기로 알림 받기 · 앱으로 쓰기 (js/pwa.js) */
       (function () {
         var A = window.STAMP_APP, box = $('pushOn');
@@ -1342,7 +1342,6 @@
         { i: 'cal',    k: '시험 D-day', t: '경영학원론 중간고사가 <b>12일</b> 남았어요' },
         { i: 'target', k: '오늘 분량',  t: '오늘은 <b>14쪽</b>만 하면 도장을 받아요' },
         { i: 'alert',  k: '밀린 분량',  t: '어제 <b>5쪽</b>이 밀려서 오늘 분량을 다시 잡았어요', warn: true },
-        { i: 'trend',  k: '주간 리포트', t: '이번 주 도장을 <b>4개</b> 모았어요' },
         { i: 'cal',    k: '시험 D-day', t: '토익이 <b>30일</b> 남았어요' },
         { i: 'target', k: '도장',      t: '<b>3일 연속</b>으로 도장을 모으고 있어요' },
         { i: 'info',   k: '팁',        t: '시험 전날에는 새 범위보다 <b>복습</b>에 집중해 보세요' },

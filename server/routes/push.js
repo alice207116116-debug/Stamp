@@ -72,7 +72,7 @@ async function sendAll(userId, subs, msg) {
 /* ---------- 정해진 시간에 보내기 (1분마다 확인) ---------- */
 function seoul() {
   const d = new Date(Date.now() + 9 * 3600 * 1000), pad = (n) => String(n).padStart(2, '0');
-  return { ymd: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`, h: d.getUTCHours(), wd: d.getUTCDay() };
+  return { ymd: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`, h: d.getUTCHours() };
 }
 const parse = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
 const daysLeft = (date, today) => Math.round((parse(date) - parse(today)) / 86400000);
@@ -100,14 +100,6 @@ export function pick({ exams, notify, sent, now }) {
   if (now.h >= 21 && now.h < 23 && want('evening', true) && sent.evening !== now.ymd) {
     const left = up.filter((e) => daysLeft(e.date, now.ymd) > 0 && !stamped(e.log?.[now.ymd]));
     if (left.length) out.push({ k: 'evening', msg: { title: '아직 오늘 도장이 남았어요', body: `${left.map((e) => e.name).slice(0, 2).join(', ')}${left.length > 2 ? ` 외 ${left.length - 2}개` : ''} · 조금만 해도 도장에 가까워져요`, tag: 'evening' } });
-  }
-  if (now.wd === 0 && now.h >= 20 && now.h < 23 && want('weekly', false) && sent.weekly !== now.ymd) {
-    let n = 0;
-    for (let i = 0; i < 7; i++) {
-      const k = new Date(parse(now.ymd) - i * 86400000).toISOString().slice(0, 10);
-      exams.forEach((e) => { if (stamped(e.log?.[k])) n++; });
-    }
-    out.push({ k: 'weekly', msg: { title: '이번 주 도장 정리', body: n ? `이번 주에 도장 ${n}개를 받았어요. 다음 주도 같이 모아요` : '이번 주는 도장이 없었어요. 다음 주는 하루 하나부터 시작해요', tag: 'weekly', url: './record.html' } });
   }
   return out;
 }

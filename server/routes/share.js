@@ -33,6 +33,13 @@ const mine = async (userId) => {
     [userId]
   );
   const seen = row?.seen ? Date.parse(row.seen) : 0, bye = row?.bye ? Date.parse(row.bye) : 0;
+  /* 테스트 계정은 부모님이 늘 보고 있는 모습으로 보여 줘요 */
+  if (row?.token) {
+    const p = await q1('SELECT is_test FROM public.profiles WHERE user_id = $1', [userId]);
+    if (p?.is_test) {
+      return { token: row.token, scores: row.scores !== false, badge: row.badge !== false, seenAt: new Date().toISOString(), watching: true };
+    }
+  }
   return {
     token: row?.token || null, scores: row?.scores !== false, badge: row?.badge !== false,
     seenAt: seen ? new Date(seen).toISOString() : null,
@@ -48,7 +55,7 @@ r.get('/me', requireAuth, wrap(async (req, res) => {
     if (p?.is_test) {
       const token = crypto.randomBytes(18).toString('base64url');
       await setKeys(req.userId, { 'share-token': token, 'share-scores': cur.scores });
-      return res.json({ ...cur, token });
+      return res.json(await mine(req.userId));
     }
   }
   res.json(cur);
