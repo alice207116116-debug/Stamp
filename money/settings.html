@@ -538,6 +538,8 @@
     .st-wrap .st-card { margin-top: 16px; }
     .st-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
     .st-top .st-card { display: flex; flex-direction: column; }
+    /* 제목 줄 ↔ 첫 칸 간격을 다른 페이지(22px)와 같게: 첫 줄 카드의 위 여백 16px만큼 당겨요 */
+    .st-top { margin-top: -16px; }
     .st-mecard { padding: 30px 32px; }
     .st-mecard .st-me-head { gap: 18px; }
     .st-mecard .st-avatar { width: 76px; height: 76px; font-size: 30px; }
