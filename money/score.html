@@ -886,12 +886,17 @@
     .sc-parent:hover { filter: brightness(.97); }
     @keyframes sc-blink { 50% { opacity: .35; } }
     /* 좁은 화면(768px 이하)에서 제목이 오른쪽으로 쏠리지 않게 */
-    @media (max-width: 768px) { .sc-page .page-head { align-items: flex-start; flex-direction: column; } .sc-page .sc-head-btns { align-self: flex-end; } }   /* 점수 적기는 오른쪽에 */
+    /* 좁은 화면도 넓을 때처럼: 제목·부제목 왼쪽, 점수 적기는 같은 줄 오른쪽 */
+    @media (max-width: 768px) {
+      .sc-page .page-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+      .sc-page .page-head > div:first-child { min-width: 0; }
+      .sc-page .sc-head-btns { align-self: auto; flex-shrink: 0; }
+    }
     /* 부모님 줄은 공부 기록처럼 제목 줄 오른쪽 끝에 (폰처럼 아주 좁으면 제목 아래로) */
     .sc-page .page-head { position: relative; }
     .sc-page .sc-parent { position: absolute; top: 2px; right: 0; margin-top: 0; }
     /* 넓은 화면은 오른쪽 버튼이 부모님 줄 아래로 내려가요 */
-    @media (min-width: 769px) { .sc-page .page-head:has(.sc-parent:not([hidden])) .sc-head-btns { margin-top: 46px; } }
+    @media (min-width: 481px) { .sc-page .page-head:has(.sc-parent:not([hidden])) .sc-head-btns { margin-top: 46px; } }
     @media (max-width: 480px) { .sc-page .sc-parent { position: static; margin-top: 10px; } }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
@@ -1899,12 +1904,6 @@
       function fit() {
         box.style.top = '';
         if (box.hidden) return;
-        /* 제목 글자 높이 가운데에 맞춰요 (밑 문구 쪽으로 처지지 않게) */
-        var h = box.parentNode.querySelector('h1');
-        if (h && getComputedStyle(box).position === 'absolute' && matchMedia('(max-width: 768px)').matches) {   /* 넓은 화면은 버튼 위 그대로 */
-          var hr = h.getBoundingClientRect(), pr0 = box.offsetParent.getBoundingClientRect();
-          box.style.top = Math.round(hr.top - pr0.top + (hr.height - box.offsetHeight) / 2) + 'px';
-        }
       }
       window.addEventListener('resize', fit);
       check();
