@@ -31,9 +31,9 @@ services:
         sync: false
       - key: VAPID_PRIVATE_KEY
         sync: false
-      - key: SOLAPI_API_KEY     # 문자 인증 (안 쓰면 비워 둬요)
+      - key: SMTP_HOST          # 보호자 동의 메일 (Gmail 이면 smtp.gmail.com)
+        value: smtp.gmail.com
+      - key: SMTP_USER          # 보내는 메일 주소
         sync: false
-      - key: SOLAPI_API_SECRET
-        sync: false
-      - key: SMS_SENDER
+      - key: SMTP_PASS          # 구글 '앱 비밀번호'
         sync: false

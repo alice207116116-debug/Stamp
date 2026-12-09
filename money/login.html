@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-dark-parts>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="도장깨기">
   <script src="./js/pwa.js?v=1"></script>
+  <script src="./js/theme.js?v=20261209c"></script>
   <title>로그인 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -93,12 +94,19 @@
     .find { border: 0; background: none; font: inherit; font-size: 14px; color: #8a8f8d; }
     .finds { display: inline-flex; align-items: center; gap: 6px; }
     .finds i { font-style: normal; color: #d0d0d0; }
-    .id-hit { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
-    .id-hit[hidden] { display: none; }
-    .id-card { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border: 1.5px solid #ececea; border-radius: 16px; background: #faf9f7; }
-    .id-card span { font-size: 13px; font-weight: 600; color: #9a958d; }
-    .id-card b { font-size: 19px; font-weight: 800; letter-spacing: -.4px; color: #141414; word-break: break-all; }
-    .id-card small { font-size: 13px; color: #9a958d; }
+    .id-tips { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; padding: 0; list-style: none; }
+    .id-tips li { padding: 14px 16px; border-radius: 14px; background: #f6f5f3; font-size: 14px; line-height: 1.55; color: #555; word-break: keep-all; }
+    .id-tips b { color: #141414; }
+    .age-q { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+    .age-q button { height: 52px; border: 0; border-radius: 14px; font: 700 15.5px 'Pretendard', sans-serif; cursor: pointer; }
+    .age-q .yes { background: var(--red); color: #fff; }
+    .age-q .no { background: #f3f3f2; color: #333; }
+    .age-q button:disabled { opacity: .6; cursor: default; }
+    .age-fine { margin-top: 14px; font-size: 12.5px; line-height: 1.6; color: #a8a8a8; text-align: center; word-break: keep-all; }
+    .age-fine a { color: #888; text-decoration: underline; }
+    .age-g .f { margin-top: 14px; }
+    .age-done { margin-top: 18px; padding: 18px; border-radius: 16px; background: #f6f5f3; font-size: 14.5px; line-height: 1.65; color: #555; word-break: keep-all; }
+    .age-done b { color: #141414; word-break: break-all; }
     .id-none { padding: 20px; border-radius: 16px; background: #f6f5f3; font-size: 14.5px; line-height: 1.6; color: #666; text-align: center; word-break: keep-all; }
     .m-acts { display: flex; gap: 10px; margin-top: 20px; }
     .m-acts button { height: 50px; border: 0; border-radius: 14px; font: 700 15.5px 'Pretendard', sans-serif; cursor: pointer; }
@@ -182,6 +190,10 @@
     .social button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 14px;
                      font-size: 14.5px; font-weight: 700; transition: filter .15s ease, background .15s ease; }
     .social svg { width: 18px; height: 18px; }
+    /* 다크 모드: 카카오 · 구글 버튼만 빼고 나머지를 어둡게 (theme.js 의 .dark-part) */
+    html[data-theme="dark"] body > :not(.page), html[data-theme="dark"] .page > :not(.side),
+    html[data-theme="dark"] .side > :not(.form-wrap), html[data-theme="dark"] .form-wrap > :not(.social) { filter: invert(.92) hue-rotate(180deg); }
+    html[data-theme="dark"] .side { background: #141414; }
     .s-kakao { border: 0; background: #FEE500; color: #191919; }
     .s-kakao:hover { filter: brightness(.96); }
     .s-google { border: 1px solid #e3e3e3; background: #fff; color: #222; }
@@ -189,19 +201,7 @@
     .age-note { margin-top: 12px; font-size: 12px; line-height: 1.6; color: #a8a8a8; text-align: center; word-break: keep-all; }
     .social button:disabled { opacity: .6; cursor: default; }
     /* 휴대폰 인증 */
-    .pv-row { display: flex; gap: 8px; }
-    .pv-row + .pv-row { margin-top: 8px; }
-    .pv-row[hidden], .pv-btn[hidden] { display: none; }
-    .pv-row .in, .pv-code { flex: 1; min-width: 0; }
-    .pv-btn { flex: none; min-width: 112px; height: 54px; padding: 0 16px; border: 1.5px solid #e6e6e5; border-radius: 15px; background: #fff;
               font: inherit; font-size: 14px; font-weight: 700; color: #333; white-space: nowrap; transition: background .15s ease; }
-    .pv-btn:hover { background: #f6f6f5; }
-    .pv-btn:disabled { color: #aaa; cursor: default; }
-    .pv-code .in { padding-right: 64px; }
-    .pv-timer { position: absolute; top: 50%; right: 18px; transform: translateY(-50%); font-size: 14px; font-weight: 700; color: var(--red); }
-    .pv-ok { margin-top: 8px; font-size: 13px; font-weight: 700; color: #2f9e5b; }
-    .pv-ok::before { content: '✓ '; }
-    [data-pv="tel"][readonly] { background: #f7f7f6; color: #555; }
     .vnote { margin-top: 14px; padding: 13px 16px; border-radius: 14px; background: #fff4f1; font-size: 14px; line-height: 1.55; color: #8a3b2e; }
     .vnote button { margin-left: 4px; border: 0; background: none; font: inherit; font-weight: 800; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
     .vnote button:disabled { opacity: .5; cursor: default; text-decoration: none; }
@@ -234,6 +234,7 @@
     <!-- 오른쪽: 로그인 -->
     <section class="side">
       <div class="side-top">
+        <a href="./terms.html">이용약관</a>
         <a href="./privacy.html">개인정보 처리방침</a>
         <a href="#" data-help role="button" aria-haspopup="dialog">고객센터</a>
       </div>
@@ -272,38 +273,68 @@
           <button type="button" class="s-kakao" data-oauth="kakao"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 3.5c-5.1 0-9.2 3.2-9.2 7.2 0 2.6 1.7 4.8 4.3 6.1l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.4 0 .8.1 1.2.1 5.1 0 9.2-3.2 9.2-7.2S17.1 3.5 12 3.5z"/></svg>카카오</button>
           <button type="button" class="s-google" data-oauth="google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.4-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8C4 20.6 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.8 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V7H2.2C1.4 8.5 1 10.2 1 12s.4 3.5 1.2 5l3.6-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1C17.4 2.1 15 1 12 1 7.7 1 4 3.4 2.2 7l3.6 2.8c.9-2.6 3.3-4.4 6.2-4.4z"/></svg>구글</button>
         </div>
-        <p class="age-note">카카오·구글로 처음 시작하면 만 14세 이상이며<br>이용약관과 개인정보 수집·이용에 동의한 것으로 봐요.</p>
+        <p class="age-note">카카오·구글로 처음 시작할 때는 만 14세 이상인지 확인해요.</p>
 
         <p class="join">처음이신가요?<a href="./signup.html">회원가입</a></p>
       </div>
     </section>
   </div>
 
-  <!-- 아이디 찾기 -->
+  <!-- 아이디 찾기 (도장깨기는 이메일이 아이디예요) -->
   <div class="modal" id="idModal" hidden>
-    <form class="sheet" id="idForm" role="dialog" aria-modal="true" aria-labelledby="idTitle" novalidate>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="idTitle">
       <button type="button" class="x" aria-label="닫기">×</button>
       <h3 id="idTitle">아이디 찾기</h3>
-      <p id="idDesc">가입할 때 인증한 휴대폰 번호를 넣으면 가입한 이메일을 알려 드려요.</p>
-      <div class="f" id="f-idtel">
-        <label for="idTel">휴대폰 번호</label>
-        <div class="pv-row">
-          <input class="in" id="idTel" data-pv="tel" type="tel" inputmode="numeric" placeholder="010-1234-5678" autocomplete="tel" maxlength="13">
-          <button type="button" class="pv-btn" data-pv="send">인증번호 받기</button>
-        </div>
-        <div class="pv-row" data-pv="row" hidden>
-          <div class="box pv-code"><input class="in" data-pv="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="인증번호 6자리" aria-label="인증번호"><span class="pv-timer" data-pv="timer">3:00</span></div>
-          <button type="button" class="pv-btn" data-pv="check">확인</button>
-        </div>
-        <p class="pv-ok" data-pv="ok" hidden>인증됐어요</p>
-        <p class="msg" data-pv="msg">휴대폰 번호를 확인해 주세요.</p>
-      </div>
-      <div class="id-hit" id="idHit" hidden></div>
+      <p>도장깨기는 <b>가입한 이메일</b>이 아이디예요.</p>
+      <ul class="id-tips">
+        <li><b>카카오·구글로 가입했다면</b> 아래 카카오·구글 버튼으로 로그인하면 돼요.</li>
+        <li>쓰는 메일함에서 <b>‘도장깨기’</b>를 검색해 보세요. 가입할 때 받은 인증 메일이 온 주소가 아이디예요.</li>
+        <li>그래도 모르겠다면 고객센터 <b>1:1 문의</b>로 알려 주세요.</li>
+      </ul>
       <div class="m-acts">
-        <button type="button" class="m-ghost" id="idSub">취소</button>
-        <button type="submit" class="m-main" id="idGo">아이디 찾기</button>
+        <button type="button" class="m-ghost" id="idSub">닫기</button>
+        <button type="button" class="m-main" id="idAsk">1:1 문의하기</button>
       </div>
-    </form>
+    </div>
+  </div>
+
+  <!-- 만 14세 확인 (카카오 · 구글로 처음 왔을 때) -->
+  <div class="modal" id="ageModal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ageTitle">
+      <button type="button" class="x" aria-label="닫기">×</button>
+      <div id="ageAsk">
+        <h3 id="ageTitle">만 14세 이상인가요?</h3>
+        <p>만 14세 미만은 법에 따라 보호자 동의가 있어야 도장깨기를 쓸 수 있어요.</p>
+        <div class="age-q">
+          <button type="button" class="yes" id="ageYes">네, 만 14세 이상이에요</button>
+          <button type="button" class="no" id="ageNo">아니요, 만 14세 미만이에요</button>
+        </div>
+        <p class="age-fine">시작하면 <a href="./terms.html" target="_blank">이용약관</a>과 <a href="./privacy.html" target="_blank">개인정보 처리방침</a>에 동의한 것으로 봐요.</p>
+      </div>
+      <form class="age-g" id="ageG" hidden novalidate>
+        <h3>보호자 동의가 필요해요</h3>
+        <p>보호자 이메일로 동의 요청 메일을 보내요. 보호자가 7일 안에 메일 속 링크에서 동의하면 로그인할 수 있어요.</p>
+        <div class="f" id="f-agname">
+          <label for="agName">보호자 이름</label>
+          <input class="in" id="agName" type="text" placeholder="홍길동" maxlength="20" autocomplete="off">
+          <p class="msg">보호자 이름을 적어 주세요.</p>
+        </div>
+        <div class="f" id="f-agmail">
+          <label for="agMail">보호자 이메일</label>
+          <input class="in" id="agMail" type="email" placeholder="parent@mail.com" maxlength="120" autocomplete="off">
+          <p class="msg" id="agMailMsg">보호자 이메일을 확인해 주세요.</p>
+        </div>
+        <div class="m-acts">
+          <button type="button" class="m-ghost" id="agBack">뒤로</button>
+          <button type="submit" class="m-main" id="agSend">동의 메일 보내기</button>
+        </div>
+      </form>
+      <div id="ageSent" hidden>
+        <h3>보호자 동의를 기다려요</h3>
+        <p class="age-done">보호자 <b id="agSentTo"></b>로 동의 요청 메일을 보냈어요. 보호자가 동의하면 다시 로그인해 주세요.</p>
+        <button type="button" class="submit" id="agClose">확인</button>
+      </div>
+    </div>
   </div>
 
   <!-- 비밀번호 찾기 -->
@@ -323,8 +354,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="./js/api.js?v=20261215"></script>
-  <script src="./js/phone-verify.js?v=20261203"></script>
+  <script src="./js/api.js?v=20261209a"></script>
   <script>
     (function () {
       var $ = function (id) { return document.getElementById(id); };
@@ -362,6 +392,10 @@
         history.replaceState(null, '', location.pathname);
         setTimeout(function () { showToast('로그인이 끝났어요. 다시 로그인하면 이어서 저장돼요'); }, 50);
       }
+      if (/[?&]age=1/.test(location.search)) {   /* 만 14세 확인 전에 다른 화면으로 갔을 때 */
+        history.replaceState(null, '', location.pathname);
+        setTimeout(function () { showToast('만 14세 이상인지 먼저 확인해야 해요. 다시 로그인해 주세요', 4000); }, 50);
+      }
       if (/[?&]verified=1/.test(location.search) && !/access_token/.test(location.hash)) {
         history.replaceState(null, '', location.pathname);
         setTimeout(function () { showToast('이메일 인증이 끝났어요. 로그인해 주세요'); }, 50);
@@ -376,8 +410,14 @@
         if (!at) { setTimeout(function () { showToast('로그인을 취소했거나 실패했어요'); }, 50); return; }
         var btn = $('submitBtn'); btn.disabled = true; btn.textContent = '로그인 중…';
         WY.setToken(at, true); WY.setRefresh(h.get('refresh_token'));
+        var oauthData;
         WY.post('/auth/oauth/finish', { access_token: at })
           .then(function (d) {
+            oauthData = d;
+            if (d && d.age === 'ask') return new Promise(function (ok) { askAge(ok); });
+          })
+          .then(function () {
+            var d = oauthData;
             var mail = (d && d.user && d.user.email) || '';
             try {
               localStorage.setItem('wolyeoyu-login', '1');
@@ -390,7 +430,7 @@
           .catch(function (err) {
             WY.clearToken && WY.clearToken();
             btn.disabled = false; btn.textContent = '로그인';
-            showToast(err.message);
+            showToast(err.message, err.code === 'guardian_pending' ? 5000 : 0);
           });
       })();
 
@@ -416,6 +456,7 @@
               localStorage.setItem('wolyeoyu-mail', mail);
               if (!get('wolyeoyu-name')) localStorage.setItem('wolyeoyu-name', mail.split('@')[0]);
             } catch (err) {}
+            if (data.age === 'ask') return new Promise(function (ok) { askAge(ok); }).then(function () { return WY.get('/profile'); });
             return WY.get('/profile');
           })
           .then(function (profile) {
@@ -449,6 +490,7 @@
           .catch(function (err) {
             btn.disabled = false;
             btn.textContent = '로그인';
+            if (err.code === 'guardian_pending') { showToast(err.message, 5000); return; }
             if (err.status === 403) { $('vnote').hidden = false; return; }
             $('f-pw').classList.add('err');
             $('pw').focus();
@@ -456,73 +498,70 @@
           });
       });
 
-      /* 아이디 찾기 (휴대폰 문자 인증) */
-      var idModal = $('idModal'), idFound = false;
-      var idPv = PhoneVerify.attach($('f-idtel'), {
-        purpose: 'find-id',
-        onChange: function (ok) { if (ok) findId(); }
-      });
-      function openId() {
-        idFound = false; idPv.reset();
-        $('idTel').value = ''; $('f-idtel').hidden = false;
-        $('idHit').hidden = true; $('idGo').textContent = '아이디 찾기'; $('idGo').disabled = false;
-        $('idSub').textContent = '취소'; $('idSub').className = 'm-ghost';
-        $('idDesc').textContent = '가입할 때 인증한 휴대폰 번호를 넣으면 가입한 이메일을 알려 드려요.';
-        idModal.hidden = false;
-        setTimeout(function () { $('idTel').focus(); }, 40);
-      }
+      /* 아이디 찾기 (안내만) */
+      var idModal = $('idModal');
       function closeId() { idModal.hidden = true; $('idBtn').focus(); }
-      $('idBtn').addEventListener('click', openId);
-      $('idSub').addEventListener('click', function () {
-        if (idFound === true) { idModal.hidden = true; openFind(); } else closeId();
+      $('idBtn').addEventListener('click', function () { idModal.hidden = false; setTimeout(function () { $('idSub').focus(); }, 40); });
+      $('idSub').addEventListener('click', closeId);
+      $('idAsk').addEventListener('click', function () {
+        idModal.hidden = true;
+        var h = document.querySelector('[data-help]'); h.click();
+        setTimeout(function () { var t = document.querySelector('[role="tab"][data-t="ask"]'); if (t) t.click(); }, 30);
       });
       idModal.querySelector('.x').addEventListener('click', closeId);
       idModal.addEventListener('click', function (e) { if (e.target === idModal) closeId(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !idModal.hidden) closeId(); });
-      function findId() {
-        var btn = $('idGo'); btn.disabled = true; btn.textContent = '찾는 중…';
-        WY.post('/auth/find-id', { phone: idPv.phone(), phone_token: idPv.token() })
-          .then(function (d) {
-            var list = (d && d.accounts) || ((d && d.emails) || []).map(function (m) { return { email: m }; });
-            var hit = $('idHit'); hit.innerHTML = ''; hit.hidden = false;
-            btn.disabled = false;
-            $('f-idtel').hidden = true;
-            idFound = true;
-            if (!list.length) {
-              $('idDesc').textContent = '이 번호로 가입한 이메일을 찾지 못했어요.';
-              var n = document.createElement('p'); n.className = 'id-none';
-              n.textContent = '카카오 · 구글로 가입했다면 그 버튼으로 로그인해 보세요.'; hit.appendChild(n);
-              $('idSub').textContent = '닫기'; btn.textContent = '회원가입';
-              idFound = 'none';
-              return;
-            }
-            $('idDesc').textContent = '입력한 정보로 가입된 이메일이에요.';
-            list.forEach(function (a) {
-              var c = document.createElement('div'); c.className = 'id-card';
-              var l = document.createElement('span'); l.textContent = '가입한 이메일';
-              var b = document.createElement('b'); b.textContent = a.email;
-              c.appendChild(l); c.appendChild(b);
-              if (a.joined) {
-                var j = new Date(a.joined), s = document.createElement('small');
-                s.textContent = j.getFullYear() + '년 ' + (j.getMonth() + 1) + '월 ' + j.getDate() + '일 가입';
-                c.appendChild(s);
-              }
-              hit.appendChild(c);
-            });
-            $('idSub').textContent = '비밀번호 찾기'; $('idSub').className = 'm-ghost wide';
-            btn.textContent = '로그인하기';
-          })
-          .catch(function (err) { idPv.reset(); btn.disabled = false; btn.textContent = '아이디 찾기'; idPv.error(err.message); });
+
+      /* 만 14세 확인 → 이상이면 next(), 미만이면 보호자 동의 메일 */
+      var ageModal = $('ageModal'), ageNext = null;
+      function ageView(v) { $('ageAsk').hidden = v !== 'ask'; $('ageG').hidden = v !== 'g'; $('ageSent').hidden = v !== 'sent'; }
+      function askAge(next) {
+        ageNext = next; ageView('ask'); ageModal.hidden = false;
+        $('ageYes').disabled = false;
+        setTimeout(function () { $('ageYes').focus(); }, 40);
       }
-      $('idForm').addEventListener('submit', function (e) {
+      function ageCancel() {   /* 확인 안 하고 닫으면 로그인도 안 한 걸로 */
+        ageModal.hidden = true;
+        WY.signOut ? WY.signOut() : WY.clearToken();
+        var b = $('submitBtn'); b.disabled = false; b.textContent = '로그인';
+      }
+      ageModal.querySelector('.x').addEventListener('click', ageCancel);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ageModal.hidden) ageCancel(); });
+      $('ageYes').addEventListener('click', function () {
+        var b = this; b.disabled = true;
+        WY.post('/auth/age', { over14: true })
+          .then(function () { ageModal.hidden = true; if (ageNext) ageNext(); })
+          .catch(function (err) { b.disabled = false; showToast(err.message); });
+      });
+      $('ageNo').addEventListener('click', function () { ageView('g'); setTimeout(function () { $('agName').focus(); }, 40); });
+      $('agBack').addEventListener('click', function () { ageView('ask'); });
+      ['agName', 'agMail'].forEach(function (id) { $(id).addEventListener('input', function () { this.closest('.f').classList.remove('err'); }); });
+      $('ageG').addEventListener('submit', function (e) {
         e.preventDefault();
-        if (idFound === 'none') { location.href = './signup.html'; return; }
-        if (idFound) { closeId(); return $('mail').focus(); }
-        if (!idPv.token()) { idPv.error('휴대폰 인증을 먼저 해 주세요.'); return idPv.focus(); }
-        findId();
+        var n = $('agName').value.trim(), m = $('agMail').value.trim();
+        $('f-agname').classList.toggle('err', !n);
+        $('f-agmail').classList.toggle('err', !MAIL_RE.test(m));
+        if (!n) return $('agName').focus();
+        if (!MAIL_RE.test(m)) return $('agMail').focus();
+        var b = $('agSend'); b.disabled = true; b.textContent = '보내는 중…';
+        WY.post('/auth/guardian', { name: n, email: m })
+          .then(function (d) {
+            if (d && d.dev_link) console.log('[개발 모드] 보호자 동의 링크:', d.dev_link);
+            $('agSentTo').textContent = m; ageView('sent');
+            WY.signOut ? WY.signOut() : WY.clearToken();
+          })
+          .catch(function (err) {
+            if (/이메일/.test(err.message)) { $('agMailMsg').textContent = err.message; $('f-agmail').classList.add('err'); }
+            else showToast(err.message);
+          })
+          .then(function () { b.disabled = false; b.textContent = '동의 메일 보내기'; });
+      });
+      $('agClose').addEventListener('click', function () {
+        ageModal.hidden = true;
+        var b = $('submitBtn'); b.disabled = false; b.textContent = '로그인';
       });
 
-      /* 비밀번호 찾기 */
+
       var modal = $('findModal');
       function openFind() {
         $('findMail').value = $('mail').value.trim();
@@ -559,12 +598,12 @@
       });
 
       var tId;
-      function showToast(msg) {
+      function showToast(msg, ms) {
         var t = $('toast'); t.textContent = msg; t.classList.add('show');
-        clearTimeout(tId); tId = setTimeout(function () { t.classList.remove('show'); }, 2000);
+        clearTimeout(tId); tId = setTimeout(function () { t.classList.remove('show'); }, ms || 2000);
       }
     })();
   </script>
-  <script src="./js/help.js?v=20261207c"></script>
+  <script src="./js/help.js?v=20261209"></script>
 </body>
 </html>

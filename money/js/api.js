@@ -91,6 +91,13 @@
         if (!res.ok) {
           var err = new Error(data.error || ('요청에 실패했어요 (' + res.status + ')'));
           err.status = res.status;
+          err.code = data.code;
+          /* 만 14세 확인을 안 한 계정이 앱 화면에 오면 로그인으로 돌려보내요 */
+          if (data.code === 'age_check' && !/login\.html$/.test(location.pathname)) {
+            clearToken();
+            try { localStorage.removeItem('wolyeoyu-login'); sessionStorage.removeItem('wolyeoyu-login'); } catch (e) {}
+            location.replace('./login.html?age=1');
+          }
           throw err;
         }
         return data;

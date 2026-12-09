@@ -1,7 +1,7 @@
 /* =============================================================
    고객센터 창 (로그인 · 회원가입에서 페이지 이동 없이 열어요)
    · [data-help] 를 누르면 열려요
-   · 자주 묻는 질문 · 1:1 문의(서버로 보내요) · 전화 상담
+   · 자주 묻는 질문 · 1:1 문의(서버로 보내요)
    ============================================================= */
 (function () {
   var css = document.createElement('style');
@@ -35,11 +35,6 @@
     '.hp-send:disabled{opacity:.6}',
     '.hp-err{min-height:18px;margin:0;font-size:13px;color:#c9483b}',
     '.hp-ok{padding:28px 10px;text-align:center;font-size:15px;color:#555}.hp-ok b{display:block;margin-bottom:6px;font-size:18px;color:#141414}',
-    '.hp-tel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:100%;box-sizing:border-box;padding:18px;border-radius:16px;background:#fafafa;text-align:center;text-decoration:none}',
-    '.hp-tel em{display:block;margin-top:14px;font-size:13px;font-style:normal;color:#bbb}',
-    '[data-p="tel"]{display:flex;flex-direction:column}',
-    '.hp-tel b{display:block;font-size:24px;font-weight:800;color:#141414;letter-spacing:-.5px}',
-    '.hp-tel small{display:block;margin-top:4px;font-size:13px;color:#999}'
   ].join('');
   document.head.appendChild(css);
 
@@ -60,7 +55,6 @@
       '<div class="hp-tabs" role="tablist">' +
         '<button type="button" role="tab" data-t="faq" aria-selected="true">자주 묻는 질문</button>' +
         '<button type="button" role="tab" data-t="ask" aria-selected="false">1:1 문의</button>' +
-        '<button type="button" role="tab" data-t="tel" aria-selected="false">전화 상담</button>' +
       '</div>' +
       '<div class="hp-body">' +
         '<div class="hp-faq" data-p="faq"></div>' +
@@ -71,7 +65,6 @@
           '<p class="hp-err" role="alert"></p>' +
           '<button type="submit" class="hp-send">문의 보내기</button>' +
         '</form>' +
-        '<div data-p="tel" hidden><a class="hp-tel" href="tel:15880000"><b>1588-0000</b><small>평일 09:00–18:00 · 점심 12:00–13:00 제외</small><em>휴대폰에서 누르면 바로 전화가 걸려요</em></a></div>' +
       '</div>' +
     '</div>';
   document.body.appendChild(m);
@@ -92,7 +85,7 @@
   function fit() {
     var body = m.querySelector('.hp-body'), max = 0;
     body.style.height = '';
-    ['ask', 'tel', 'faq'].forEach(function (t) { tab(t); max = Math.max(max, body.scrollHeight); });
+    ['ask', 'faq'].forEach(function (t) { tab(t); max = Math.max(max, body.scrollHeight); });
     var room = window.innerHeight * 0.88 - (body.getBoundingClientRect().top - m.querySelector('.hp-box').getBoundingClientRect().top);
     body.style.height = Math.min(max, room) + 'px';
   }

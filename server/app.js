@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 
-import authRoutes from './routes/auth.js';
+import authRoutes, { cleanupPending } from './routes/auth.js';
 import profileRoutes from './routes/profile.js';
 import fixedRoutes from './routes/fixedExpenses.js';
 import planRoutes from './routes/plans.js';
@@ -62,6 +62,10 @@ app.use((err, _req, res, _next) => {
 });
 
 const port = Number(process.env.PORT) || 4000;
+/* 보호자가 7일 안에 동의하지 않은 가입은 지워요 */
+cleanupPending();
+setInterval(cleanupPending, 6 * 60 * 60 * 1000).unref();
+
 app.listen(port, () => {
   console.log(`도장깨기 API 서버 실행 중: http://localhost:${port}`);
   console.log(`프론트 미리보기: http://localhost:${port}/home.html`);

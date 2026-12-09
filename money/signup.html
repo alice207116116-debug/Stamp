@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="도장깨기">
   <script src="./js/pwa.js?v=1"></script>
+  <script src="./js/theme.js?v=20261209c"></script>
   <title>회원가입 | 도장깨기</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <style>
@@ -196,6 +197,7 @@
     .term-body { display: flex; flex-direction: column; gap: 16px; overflow-y: auto; padding: 4px 28px 10px; }
     .term-body h4 { margin-bottom: 5px; font-size: 15px; font-weight: 700; color: #141414; }
     .term-body p { font-size: 14px; line-height: 1.7; color: #444; white-space: pre-line; word-break: keep-all; }
+    .term-full { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 600; color: #8a847a; }
     .term-foot { display: flex; gap: 10px; padding: 16px 28px 24px; border-top: 1px solid #eeeeee; }
     .term-close { flex: 0 0 110px; height: 50px; border: 0; border-radius: 14px; background: #f3f3f3; color: #444; font-size: 15px; font-weight: 700; }
     .term-ok { flex: 1; height: 50px; border: 0; border-radius: 14px; background: var(--main-fill); color: #fff; font-size: 15px; font-weight: 700; }
@@ -253,20 +255,7 @@
     .s-google { border: 1px solid #e3e3e3; background: #fff; color: #222; }
     .s-google:hover { background: #f7f7f7; }
     .social button:disabled { opacity: .6; cursor: default; }
-    /* 휴대폰 인증 */
-    .pv-row { display: flex; gap: 8px; }
-    .pv-row + .pv-row { margin-top: 8px; }
-    .pv-row[hidden], .pv-btn[hidden] { display: none; }
-    .pv-row .in, .pv-code { flex: 1; min-width: 0; }
-    .pv-btn { flex: none; min-width: 112px; height: 54px; padding: 0 16px; border: 1.5px solid #e6e6e5; border-radius: 15px; background: #fff;
               font: inherit; font-size: 14px; font-weight: 700; color: #333; white-space: nowrap; transition: background .15s ease; }
-    .pv-btn:hover { background: #f6f6f5; }
-    .pv-btn:disabled { color: #aaa; cursor: default; }
-    .pv-code .in { padding-right: 64px; }
-    .pv-timer { position: absolute; top: 50%; right: 18px; transform: translateY(-50%); font-size: 14px; font-weight: 700; color: var(--red); }
-    .pv-ok { margin-top: 8px; font-size: 13px; font-weight: 700; color: #2f9e5b; }
-    .pv-ok::before { content: '✓ '; }
-    [data-pv="tel"][readonly] { background: #f7f7f6; color: #555; }
     .vnote { margin-top: 14px; padding: 13px 16px; border-radius: 14px; background: #fff4f1; font-size: 14px; line-height: 1.55; color: #8a3b2e; }
     .vnote button { margin-left: 4px; border: 0; background: none; font: inherit; font-weight: 800; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
     .vnote button:disabled { opacity: .5; cursor: default; text-decoration: none; }
@@ -310,19 +299,6 @@
             <input class="in" id="mail" type="email" placeholder="study@mail.com" autocomplete="email" maxlength="60">
             <p class="msg" id="mailMsg">이메일 형식을 확인해 주세요.</p>
           </div>
-          <div class="f" id="f-tel">
-            <label for="tel">휴대폰 번호</label>
-            <div class="pv-row">
-              <input class="in" id="tel" data-pv="tel" type="tel" inputmode="numeric" placeholder="010-1234-5678" autocomplete="tel" maxlength="13">
-              <button type="button" class="pv-btn" data-pv="send">인증번호 받기</button>
-            </div>
-            <div class="pv-row" data-pv="row" hidden>
-              <div class="box pv-code"><input class="in" data-pv="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="인증번호 6자리" aria-label="인증번호"><span class="pv-timer" data-pv="timer">3:00</span></div>
-              <button type="button" class="pv-btn" data-pv="check">확인</button>
-            </div>
-            <p class="pv-ok" data-pv="ok" hidden>인증됐어요</p>
-            <p class="msg" data-pv="msg">휴대폰 번호를 확인해 주세요.</p>
-          </div>
           <div class="f" id="f-pw">
             <label for="pw">비밀번호</label>
             <div class="box">
@@ -359,28 +335,18 @@
           </div>
           <div class="guard" id="guard" hidden>
             <h3>보호자 동의가 필요해요</h3>
-            <p>만 14세 미만은 법에 따라 부모님 등 보호자의 동의가 있어야 가입할 수 있어요. 보호자 휴대폰으로 인증해 주세요.</p>
+            <p>만 14세 미만은 법에 따라 부모님 등 보호자의 동의가 있어야 가입할 수 있어요. 보호자 이메일로 동의 요청 메일을 보내요. 보호자가 메일 속 링크에서 동의하면 바로 쓸 수 있어요.</p>
             <div class="f" id="f-gname">
               <label for="gname">보호자 이름</label>
               <input class="in" id="gname" type="text" placeholder="홍길동" maxlength="20" autocomplete="off">
               <p class="msg">보호자 이름을 적어 주세요.</p>
             </div>
-            <div class="f" id="f-gtel">
-              <label for="gtel">보호자 휴대폰 번호</label>
-              <div class="pv-row">
-                <input class="in" id="gtel" data-pv="tel" type="tel" inputmode="numeric" placeholder="010-1234-5678" maxlength="13">
-                <button type="button" class="pv-btn" data-pv="send">인증번호 받기</button>
-              </div>
-              <div class="pv-row" data-pv="row" hidden>
-                <div class="box pv-code"><input class="in" data-pv="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="인증번호 6자리" aria-label="보호자 인증번호"><span class="pv-timer" data-pv="timer">3:00</span></div>
-                <button type="button" class="pv-btn" data-pv="check">확인</button>
-              </div>
-              <p class="pv-ok" data-pv="ok" hidden>인증됐어요</p>
-              <p class="msg" data-pv="msg">보호자 휴대폰 번호를 확인해 주세요.</p>
+            <div class="f" id="f-gmail">
+              <label for="gmail">보호자 이메일</label>
+              <input class="in" id="gmail" type="email" placeholder="parent@mail.com" maxlength="120" autocomplete="off">
+              <p class="msg" id="gmailMsg">보호자 이메일을 확인해 주세요.</p>
             </div>
-            <label class="guard-ok"><input type="checkbox" id="gagree">[필수] 보호자로서 아이의 도장깨기 가입과 개인정보 수집·이용에 동의해요</label>
-            <p class="msg" id="gagreeMsg">보호자 동의에 체크해 주세요.</p>
-          </div>
+                      </div>
 
           <button type="submit" class="submit" id="submitBtn">동의하고 회원가입</button>
         </form>
@@ -389,10 +355,10 @@
 
         <div class="sent" role="status">
           <div class="mail-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg></div>
-          <h2>메일을 확인해 주세요</h2>
-          <p><b id="sentMail"></b>로 확인 메일을 보냈어요.<br>메일 속 링크를 누르면 가입이 끝나요.</p>
+          <h2 id="sentTitle">메일을 확인해 주세요</h2>
+          <p id="sentText"><b id="sentMail"></b>로 확인 메일을 보냈어요.<br>메일 속 링크를 누르면 가입이 끝나요.</p>
           <a class="submit" href="./login.html">로그인하러 가기</a>
-          <p class="vnote">메일이 안 왔나요? 스팸함도 확인해 보세요.<button type="button" id="vResend">다시 보내기</button></p>
+          <p class="vnote" id="sentNote">메일이 안 왔나요? 스팸함도 확인해 보세요.<button type="button" id="vResend">다시 보내기</button></p>
         </div>
       </div>
     </section>
@@ -415,8 +381,7 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="./js/api.js?v=20261215"></script>
-  <script src="./js/phone-verify.js?v=20261203"></script>
+  <script src="./js/api.js?v=20261209a"></script>
   <script>
     (function () {
       var $ = function (id) { return document.getElementById(id); };
@@ -450,23 +415,24 @@
       var TERMS = {
         age: { req: true, title: '만 14세 이상 확인', body: [
           ['왜 확인하나요?', '법에 따라 만 14세 미만의 개인정보를 받으려면 부모님(법정대리인)의 동의가 필요해요. 만 14세 미만이면 아래에서 보호자 동의를 받아 가입해 주세요.'],
-          ['만 14세 미만이라면', '아래 ‘만 14세 미만이에요’를 누르고 보호자(부모님 등) 휴대폰 인증과 동의를 받으면 가입할 수 있어요.'],
+          ['만 14세 미만이라면', '아래 ‘만 14세 미만이에요’를 누르고 보호자(부모님 등) 이름과 이메일을 적으면, 보호자에게 동의 요청 메일이 가요. 보호자가 메일 속 링크에서 동의하면 쓸 수 있어요.'],
           ['사실과 다르게 체크하면', '나이를 속여 가입한 것이 확인되면 계정과 기록이 지워질 수 있어요.']
         ] },
         service: { req: true, title: '도장깨기 서비스 이용약관', body: [
           ['제1조 (목적)', '이 약관은 도장깨기(이하 "서비스")가 제공하는 시험 공부 계획 서비스를 이용하는 데 필요한 회원과 서비스 사이의 권리, 의무 및 책임 사항을 정해요.'],
           ['제2조 (용어의 뜻)', '① "회원"은 이 약관에 동의하고 가입해 서비스를 이용하는 사람이에요.\n② "시험 계획"은 회원이 직접 등록한 시험 이름, 날짜, 범위와 매일의 공부 기록이에요.'],
-          ['제3조 (서비스 내용)', '서비스는 다음 기능을 제공해요.\n1. 시험 범위를 하루 분량으로 나누는 계획표와 도장 달력\n2. 공부 타이머와 공부 시간 기록\n3. 공부 알림'],
+          ['제3조 (서비스 내용)', '서비스는 다음 기능을 무료로 제공해요.\n1. 시험 범위를 하루 분량으로 나누는 계획표와 도장 달력\n2. 공부 타이머와 공부 시간 기록\n3. 시험 점수를 적고 변화를 보는 점수판\n4. 공부 알림 (켠 경우)\n5. 보호자에게 보여 주는 보기 전용 공유 링크 (직접 만든 경우)'],
           ['제4조 (회원의 의무)', '회원은 가입할 때 정확한 정보를 입력하고, 자신의 계정을 다른 사람이 쓰지 않도록 관리해야 해요.'],
           ['제5조 (책임의 한계)', '하루 분량과 계획은 회원이 입력한 정보로 계산한 참고용이에요. 시험 결과를 보장하지는 않아요.'],
-          ['제6조 (회원 탈퇴)', '회원은 언제든지 설정에서 탈퇴하거나 기록을 지울 수 있어요.']
-        ] },
+          ['제6조 (회원 탈퇴)', '회원은 언제든지 설정 → ‘회원 탈퇴’에서 바로 탈퇴할 수 있어요. 탈퇴하면 계정과 기록이 모두 지워져요.']
+        ], link: './terms.html' },
         privacy: { req: true, title: '개인정보 수집·이용 동의', body: [
-          ['1. 수집하는 항목', '이메일 주소, 비밀번호, 휴대폰 번호, 이름(별명), 나의 유형, 시험 정보와 공부 기록'],
-          ['2. 수집·이용 목적', '회원 가입과 본인 확인, 아이디(이메일) 찾기, 하루 분량 계산, 공부 알림 발송, 고객 문의 응대'],
-          ['3. 보관 기간', '회원 탈퇴 시까지 보관해요. 단, 법령에 따라 보관해야 하는 정보는 정해진 기간 동안 보관해요.'],
-          ['4. 동의를 거부할 권리', '동의하지 않을 수 있어요. 다만 필수 항목이라 동의하지 않으면 회원가입을 할 수 없어요.']
-        ] },
+          ['1. 수집하는 항목', '이메일 주소, 비밀번호, 이름(별명), 나의 유형, 시험 정보와 공부 기록, 시험 점수\n(만 14세 미만) 보호자 이름과 보호자 이메일 주소, 동의한 날짜\n(알림을 켠 경우) 기기의 알림 주소'],
+          ['2. 수집·이용 목적', '회원 가입과 본인 확인, 보호자 동의 확인, 하루 분량 계산, 공부 알림 발송, 회원이 만든 공유 링크로 보호자에게 기록 보여 주기, 고객 문의 응대'],
+          ['3. 국외로 옮겨지는 정보', '서비스 운영을 위해 Supabase(저장 위치: 서울), Render, Google 등 해외 회사에 정보를 맡겨요. 자세한 내용은 개인정보 처리방침에 있어요.'],
+          ['4. 보관 기간', '회원 탈퇴 시까지 보관해요. 단, 법령에 따라 보관해야 하는 정보는 정해진 기간 동안 보관해요.'],
+          ['5. 동의를 거부할 권리', '동의하지 않을 수 있어요. 다만 필수 항목이라 동의하지 않으면 회원가입을 할 수 없어요.']
+        ], link: './privacy.html' },
         marketing: { req: false, title: '공부 응원 · 이벤트 알림 수신 동의', body: [
           ['1. 받는 내용', '새 기능 소개, 시험 기간 응원 메시지, 이벤트 소식을 보내 드려요.'],
           ['2. 받는 방법', '이메일'],
@@ -494,6 +460,7 @@
           var sec = document.createElement('section'), h = document.createElement('h4'), p = document.createElement('p');
           h.textContent = x[0]; p.textContent = x[1]; sec.appendChild(h); sec.appendChild(p); $('termBody').appendChild(sec);
         });
+        if (t.link) { var a = document.createElement('a'); a.href = t.link; a.target = '_blank'; a.rel = 'noopener'; a.className = 'term-full'; a.textContent = '전체 문서 보기 ›'; $('termBody').appendChild(a); }
         termModal.hidden = false; document.body.style.overflow = 'hidden';
         setTimeout(function () { $('termOk').focus(); }, 30);
       }
@@ -508,8 +475,6 @@
       termModal.addEventListener('click', function (e) { if (e.target === termModal) closeTerm(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !termModal.hidden) closeTerm(); });
 
-      var pv = PhoneVerify.attach($('f-tel'), { purpose: 'signup' });
-      var gpv = PhoneVerify.attach($('f-gtel'), { purpose: 'guardian' });
       var ageBox = document.querySelector('[data-term="age"]');
       $('u14').addEventListener('change', function () {
         var on = this.checked;
@@ -518,7 +483,7 @@
         syncAll();
       });
       $('gname').addEventListener('input', function () { $('f-gname').classList.remove('err'); });
-      $('gagree').addEventListener('change', function () { $('gagreeMsg').classList.remove('show'); $('gagreeMsg').style.display = ''; });
+      $('gmail').addEventListener('input', function () { $('f-gmail').classList.remove('err'); });
       $('mail').addEventListener('input', function () { $('mailMsg').textContent = '이메일 형식을 확인해 주세요.'; $('f-mail').classList.remove('err'); });
       $('mailMsg').addEventListener('click', function (e) { var a = e.target.closest('a'); if (a) { try { localStorage.setItem('wolyeoyu-mail', $('mail').value.trim()); } catch (x) {} } });
 
@@ -532,40 +497,46 @@
 
       $('joinForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        var mail = $('mail').value.trim(), pw = $('pw').value, pw2 = $('pw2').value; var tel = pv.phone(), okT = !!pv.token();
+        var mail = $('mail').value.trim(), pw = $('pw').value, pw2 = $('pw2').value;
         var okM = MAIL_RE.test(mail), okP = pw.length >= 6, okP2 = okP && pw === pw2, okA = requiredOk();
         $('f-mail').classList.toggle('err', !okM);
-        if (!okT) pv.error('휴대폰 인증을 해 주세요.');
         $('f-pw').classList.toggle('err', !okP);
         $('f-pw2').classList.toggle('err', okP && !okP2);
         $('agreeBox').classList.toggle('err', !okA);
         $('agreeMsg').classList.toggle('show', !okA);
         if (!okM) return $('mail').focus();
-        if (!okT) return pv.focus();
         if (!okP) return $('pw').focus();
         if (!okP2) return $('pw2').focus();
         if (!okA) return $('agreeAll').focus();
         var u14 = $('u14').checked, guardian = null;
         if (u14) {
-          var gn = $('gname').value.trim(), okGN = !!gn, okGT = !!gpv.token(), okGA = $('gagree').checked;
+          var gn = $('gname').value.trim(), gm = $('gmail').value.trim(), okGN = !!gn, okGM = MAIL_RE.test(gm) && gm.toLowerCase() !== mail.toLowerCase();
           $('f-gname').classList.toggle('err', !okGN);
-          if (!okGT) gpv.error('보호자 휴대폰 인증을 해 주세요.');
-          $('gagreeMsg').style.display = okGA ? '' : 'block';
+          $('gmailMsg').textContent = MAIL_RE.test(gm) ? '내 이메일 말고 보호자 이메일을 적어 주세요.' : '보호자 이메일을 확인해 주세요.';
+          $('f-gmail').classList.toggle('err', !okGM);
           if (!okGN) return $('gname').focus();
-          if (!okGT) return gpv.focus();
-          if (gpv.phone() === tel) { gpv.reset(); gpv.error('내 번호 말고 보호자 번호로 인증해 주세요.'); return gpv.focus(); }
-          if (!okGA) return $('gagree').focus();
-          guardian = { name: gn, phone: gpv.phone(), phone_token: gpv.token() };
+          if (!okGM) return $('gmail').focus();
+          guardian = { name: gn, email: gm };
         }
         try { localStorage.setItem('stamp-marketing', document.querySelector('[data-term="marketing"]').checked ? '1' : '0'); } catch (err) {}
 
         var btn = $('submitBtn');
         btn.disabled = true; btn.textContent = '만드는 중…';
 
-        WY.post('/auth/register', { email: mail, password: pw, phone: tel, phone_token: pv.token(), under14: u14, guardian: guardian })
+        WY.post('/auth/register', { email: mail, password: pw, under14: u14, guardian: guardian })
           .then(function (data) {
             try { localStorage.setItem('wolyeoyu-mail', mail); } catch (err) {}
 
+            /* 만 14세 미만: 보호자가 메일에서 동의해야 쓸 수 있어요 */
+            if (data && data.guardian_pending) {
+              $('sentTitle').textContent = '보호자 동의를 기다려요';
+              $('sentText').innerHTML = '';
+              $('sentText').append(document.createTextNode('보호자 '), Object.assign(document.createElement('b'), { textContent: guardian.email }), document.createTextNode('로 동의 요청 메일을 보냈어요.'), document.createElement('br'), document.createTextNode('보호자가 7일 안에 메일 속 링크에서 동의하면 로그인할 수 있어요.'));
+              $('sentNote').textContent = '메일이 안 왔다면 보호자에게 스팸함도 확인해 달라고 해 주세요.';
+              if (data.dev_link) console.log('[개발 모드] 보호자 동의 링크:', data.dev_link);
+              $('wrap').classList.add('done');
+              return;
+            }
             /* 이메일 확인을 켜 둔 프로젝트면 토큰이 없어요 */
             if (!data || !data.access_token) {
               $('sentMail').textContent = mail;
@@ -583,7 +554,6 @@
           .catch(function (err) {
             btn.disabled = false;
             btn.textContent = '동의하고 회원가입';
-            if (err.status === 400 && /휴대폰 인증/.test(err.message)) { pv.reset(); pv.error(err.message); return pv.focus(); }
             if (err.status === 409) {
               $('mailMsg').innerHTML = '이미 가입된 이메일이에요. <a href="./login.html">로그인하기 ›</a>';
               $('f-mail').classList.add('err');
@@ -601,6 +571,6 @@
       }
     })();
   </script>
-  <script src="./js/help.js?v=20261207c"></script>
+  <script src="./js/help.js?v=20261209"></script>
 </body>
 </html>

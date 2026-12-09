@@ -31,7 +31,10 @@ export const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, nex
 
 /** auth.users.id → 서비스 users.id 매핑 (없으면 첫 로그인이라 새로 만든다) */
 async function resolveAppUser(authUid) {
-  const existing = await q1('SELECT id, email FROM public.users WHERE auth_uid = $1', [authUid]);
+  const existing = await q1(
+    'SELECT u.id, u.email, p.age_ok FROM public.users u LEFT JOIN public.profiles p ON p.user_id = u.id WHERE u.auth_uid = $1',
+    [authUid]
+  );
   if (existing) return existing;
 
   const { data, error } = await supabase().auth.admin.getUserById(authUid);
@@ -42,7 +45,7 @@ async function resolveAppUser(authUid) {
     `INSERT INTO public.users (auth_uid, email)
      VALUES ($1, lower($2))
      ON CONFLICT (auth_uid) DO UPDATE SET auth_uid = EXCLUDED.auth_uid
-     RETURNING id, email`,
+     RETURNING id, email, false AS age_ok`,
     [authUid, email]
   );
   await q1(
@@ -72,6 +75,10 @@ export async function requireAuth(req, res, next) {
     const user = await resolveAppUser(req.authUid);
     req.userId = user.id;
     req.userEmail = user.email;
+    /* 만 14세 확인(또는 보호자 동의) 전에는 로그인 · 나이 확인 말고는 못 써요 */
+    if (!user.age_ok && !req.originalUrl.startsWith('/api/auth/')) {
+      return res.status(403).json({ error: '만 14세 이상인지 먼저 확인해 주세요', code: 'age_check' });
+    }
     next();
   } catch (err) {
     next(err);

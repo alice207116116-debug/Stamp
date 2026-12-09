@@ -2,7 +2,8 @@ import { Router } from 'express';
 import { supabase, freshClient } from '../supabase.js';
 import { q1 } from '../db.js';
 import { requireAuth, wrap } from '../middleware/auth.js';
-import { PHONE_RE, onlyDigits, sendCode, verifyCode, useToken } from '../sms.js';
+import crypto from 'node:crypto';
+import { sendMail, mailDevMode, canMail } from '../mail.js';
 
 const r = Router();
 
@@ -26,6 +27,59 @@ function maskEmail(m) {
 }
 
 const TAKEN = { error: '이미 가입된 이메일이에요', code: 'email_taken' };
+const MAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CONSENT_DAYS = 7; // 보호자가 이 안에 동의하지 않으면 가입 정보를 지워요
+const PENDING = { error: '보호자 동의를 기다리고 있어요. 보호자 메일의 링크에서 동의하면 로그인할 수 있어요', code: 'guardian_pending' };
+
+/** 나이 확인 상태: ok(쓸 수 있음) · pending(보호자 동의 기다림) · ask(만 14세 이상인지 아직 안 물어봄) */
+async function ageState(userId) {
+  const p = await q1('SELECT age_ok FROM public.profiles WHERE user_id = $1', [userId]);
+  if (p?.age_ok) return 'ok';
+  const g = await q1('SELECT 1 FROM public.guardian_consents WHERE user_id = $1 AND consented_at IS NULL AND token IS NOT NULL', [userId]);
+  return g ? 'pending' : 'ask';
+}
+const appUserId = async (authUid) => (await q1('SELECT id FROM public.users WHERE auth_uid = $1', [authUid]))?.id;
+
+/** 보호자에게 동의 메일 보내기 → { ok, dev_link? } 또는 { error, status } */
+async function requestGuardian(req, userId, childEmail, gName, gEmail) {
+  const token = crypto.randomBytes(24).toString('base64url');
+  await q1(
+    `INSERT INTO public.guardian_consents (user_id, guardian_name, guardian_email, token, requested_at, consented_at, guardian_phone)
+     VALUES ($1, $2, lower($3), $4, now(), NULL, NULL)
+     ON CONFLICT (user_id) DO UPDATE SET guardian_name = EXCLUDED.guardian_name, guardian_email = EXCLUDED.guardian_email,
+       token = EXCLUDED.token, requested_at = now(), consented_at = NULL, guardian_phone = NULL`,
+    [userId, gName, gEmail, token]
+  );
+  await q1('UPDATE public.profiles SET under14 = true, age_ok = false WHERE user_id = $1', [userId]);
+  const link = `${appUrl(req)}/guardian.html?t=${token}`;
+  const out = await sendMail({
+    to: gEmail,
+    subject: `[도장깨기] ${gName}님, 자녀의 가입 동의를 부탁드려요`,
+    text: `${gName}님, 안녕하세요.\n\n만 14세 미만 자녀가 시험 공부 계획 서비스 '도장깨기'에 가입하려고 해요 (가입 이메일: ${maskEmail(childEmail)}).\n법에 따라 보호자의 동의가 있어야 가입할 수 있어요.\n\n아래 링크에서 내용을 확인하고 동의하거나 거절해 주세요. 링크는 ${CONSENT_DAYS}일 동안 쓸 수 있고, 그 안에 동의하지 않으면 가입 정보는 지워져요.\n\n${link}\n\n자녀가 가입을 요청한 적이 없다면 이 메일은 무시해 주세요.`,
+    html: `<div style="font-family:sans-serif;line-height:1.7;color:#222;max-width:520px">
+<p>${esc(gName)}님, 안녕하세요.</p>
+<p>만 14세 미만 자녀가 시험 공부 계획 서비스 <b>도장깨기</b>에 가입하려고 해요<br>(가입 이메일: ${esc(maskEmail(childEmail))}).<br>법에 따라 보호자의 동의가 있어야 가입할 수 있어요.</p>
+<p><a href="${link}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#141414;color:#fff;text-decoration:none;font-weight:700">내용 확인하고 동의하기</a></p>
+<p style="font-size:13px;color:#888">링크는 ${CONSENT_DAYS}일 동안 쓸 수 있고, 그 안에 동의하지 않으면 가입 정보는 지워져요.<br>자녀가 가입을 요청한 적이 없다면 이 메일은 무시해 주세요.</p></div>`,
+  });
+  if (out.error) return out;
+  return mailDevMode() ? { ok: true, dev_link: link } : { ok: true };
+}
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+/** 보호자가 기한 안에 동의하지 않은 계정은 지워요 (서버가 켜질 때 + 6시간마다) */
+export async function cleanupPending() {
+  try {
+    const { rows } = await import('../db.js').then((m) => m.pool.query(
+      `SELECT u.auth_uid FROM public.guardian_consents g JOIN public.users u ON u.id = g.user_id
+        WHERE g.consented_at IS NULL AND g.token IS NOT NULL AND g.requested_at < now() - interval '${CONSENT_DAYS} days'`
+    ));
+    for (const r0 of rows) await supabase().auth.admin.deleteUser(r0.auth_uid).catch(() => {});
+    if (rows.length) console.log(`보호자 동의가 없는 계정 ${rows.length}개를 지웠어요`);
+  } catch (e) {
+    console.error('동의 기한 정리 실패:', e.message);
+  }
+}
 
 /** 서비스 프로필을 미리 만들어 둔다 (첫 로그인 대응) */
 async function ensureProfile(authUid, email) {
@@ -46,32 +100,28 @@ async function ensureProfile(authUid, email) {
   );
 }
 
-/** POST /api/auth/register  { email, password } */
+/** POST /api/auth/register  { email, password, under14, guardian: { name, email } } */
 r.post(
   '/register',
   wrap(async (req, res) => {
     const { email, password } = req.body ?? {};
-    const phone = onlyDigits(req.body?.phone);
     if (!email || !password) return res.status(400).json({ error: '이메일과 비밀번호를 입력해 주세요' });
+    if (!MAIL_RE.test(String(email))) return res.status(400).json({ error: '이메일 형식을 확인해 주세요' });
     if (String(password).length < 6) return res.status(400).json({ error: '비밀번호는 6자 이상이에요' });
-    if (!PHONE_RE.test(phone)) return res.status(400).json({ error: '휴대폰 번호를 확인해 주세요' });
-    /* 만 14세 미만: 보호자 이름 + 보호자 휴대폰 인증 + 동의가 있어야 가입 */
+    /* 만 14세 미만: 보호자 이름 + 보호자 이메일 → 보호자가 메일에서 동의해야 쓸 수 있어요 */
     const under14 = req.body?.under14 === true;
     const g = req.body?.guardian ?? {};
     const gName = String(g.name ?? '').trim().slice(0, 20);
-    const gPhone = onlyDigits(g.phone);
+    const gEmail = String(g.email ?? '').trim().slice(0, 120);
     if (under14) {
       if (!gName) return res.status(400).json({ error: '보호자 이름을 적어 주세요' });
-      if (!PHONE_RE.test(gPhone) || gPhone === phone) return res.status(400).json({ error: '보호자 휴대폰 번호를 확인해 주세요' });
-    }
-    if (!useToken(req.body?.phone_token, phone, 'signup')) {
-      return res.status(400).json({ error: '휴대폰 인증을 다시 해 주세요', code: 'phone_unverified' });
-    }
-    if (under14 && !useToken(g.phone_token, gPhone, 'guardian')) {
-      return res.status(400).json({ error: '보호자 휴대폰 인증을 다시 해 주세요', code: 'guardian_unverified' });
+      if (!MAIL_RE.test(gEmail) || gEmail.toLowerCase() === String(email).trim().toLowerCase()) {
+        return res.status(400).json({ error: '보호자 이메일을 확인해 주세요 (내 이메일과 달라야 해요)' });
+      }
+      if (!canMail()) return res.status(503).json({ error: '지금은 보호자 메일을 보낼 수 없어요. 잠시 뒤 다시 시도해 주세요' });
     }
 
-    const { data, error } = await supabase().auth.signUp({ email, password, options: { data: { phone }, emailRedirectTo: `${appUrl(req)}/login.html?verified=1` } });
+    const { data, error } = await supabase().auth.signUp({ email, password, options: { emailRedirectTo: `${appUrl(req)}/login.html?verified=1` } });
     if (error) {
       if (/already|registered|exists/i.test(error.message)) return res.status(409).json(TAKEN);
       return res.status(400).json({ error: error.message });
@@ -81,15 +131,14 @@ r.post(
       return res.status(409).json(TAKEN);
     }
 
-    if (under14 && data.user?.id) {
-      await ensureProfile(data.user.id, email);
-      const u = await q1('SELECT id FROM public.users WHERE auth_uid = $1', [data.user.id]);
-      await q1(
-        `INSERT INTO public.guardian_consents (user_id, guardian_name, guardian_phone) VALUES ($1, $2, $3)
-         ON CONFLICT (user_id) DO UPDATE SET guardian_name = EXCLUDED.guardian_name, guardian_phone = EXCLUDED.guardian_phone, consented_at = now()`,
-        [u.id, gName, gPhone]
-      );
-      await q1('UPDATE public.profiles SET under14 = true WHERE user_id = $1', [u.id]);
+    await ensureProfile(data.user.id, email);
+    const uid = await appUserId(data.user.id);
+    if (!under14) {
+      await q1('UPDATE public.profiles SET age_ok = true WHERE user_id = $1', [uid]);
+    } else {
+      const out = await requestGuardian(req, uid, email, gName, gEmail);
+      if (out.error) return res.status(out.status).json({ error: out.error });
+      return res.status(201).json({ guardian_pending: true, dev_link: out.dev_link });
     }
 
     res.status(201).json({
@@ -117,8 +166,11 @@ r.post(
     }
 
     await ensureProfile(data.user.id, email);
+    const age = await ageState(await appUserId(data.user.id));
+    if (age === 'pending') return res.status(403).json(PENDING);
 
     res.json({
+      age, // ask 면 만 14세 이상인지 먼저 물어봐요
       access_token: data.session.access_token,
       refresh_token: data.session.refresh_token,
       expires_in: data.session.expires_in,
@@ -143,31 +195,6 @@ r.post(
   })
 );
 
-/** POST /api/auth/sms/send  { phone, purpose: 'signup' | 'find-id' } → 인증번호 문자 */
-r.post(
-  '/sms/send',
-  wrap(async (req, res) => {
-    const phone = onlyDigits(req.body?.phone);
-    const purpose = req.body?.purpose;
-    if (!PHONE_RE.test(phone)) return res.status(400).json({ error: '휴대폰 번호를 확인해 주세요' });
-    if (!['signup', 'find-id', 'guardian'].includes(purpose)) return res.status(400).json({ error: '잘못된 요청이에요' });
-    const out = await sendCode(phone, purpose);
-    if (out.error) return res.status(out.status).json({ error: out.error });
-    res.json(out);
-  })
-);
-
-/** POST /api/auth/sms/verify  { phone, purpose, code } → { phone_token } */
-r.post(
-  '/sms/verify',
-  wrap(async (req, res) => {
-    const phone = onlyDigits(req.body?.phone);
-    const out = verifyCode(phone, req.body?.purpose, req.body?.code);
-    if (out.error) return res.status(out.status).json({ error: out.error });
-    res.json({ phone_token: out.token });
-  })
-);
-
 /** POST /api/auth/resend  { email } → 가입 인증 메일 다시 보내기 */
 r.post(
   '/resend',
@@ -182,28 +209,6 @@ r.post(
       })
       .catch(() => {});
     res.json({ ok: true });
-  })
-);
-
-/** POST /api/auth/find-id  { phone } → 그 번호로 가입한 이메일(가려서) */
-r.post(
-  '/find-id',
-  wrap(async (req, res) => {
-    const phone = onlyDigits(req.body?.phone);
-    if (!PHONE_RE.test(phone)) return res.status(400).json({ error: '휴대폰 번호를 확인해 주세요' });
-    if (!useToken(req.body?.phone_token, phone, 'find-id')) {
-      return res.status(400).json({ error: '휴대폰 인증을 다시 해 주세요', code: 'phone_unverified' });
-    }
-    const accounts = [];
-    for (let page = 1; page <= 50; page++) {
-      const { data, error } = await supabase().auth.admin.listUsers({ page, perPage: 1000 });
-      if (error) return res.status(503).json({ error: '지금은 아이디를 찾을 수 없어요. 잠시 뒤 다시 시도해 주세요' });
-      for (const u of data.users) {
-        if (u.email && onlyDigits(u.user_metadata?.phone) === phone) accounts.push({ email: maskEmail(u.email), joined: u.created_at });
-      }
-      if (data.users.length < 1000) break;
-    }
-    res.json({ accounts, emails: accounts.map((a) => a.email) });
   })
 );
 
@@ -232,7 +237,85 @@ r.post(
     if (error || !data?.user) return res.status(401).json({ error: '로그인이 만료됐어요. 다시 시도해 주세요' });
     const email = data.user.email ?? `${data.user.id}@oauth.local`;
     await ensureProfile(data.user.id, email);
-    res.json({ user: { id: data.user.id, email } });
+    const age = await ageState(await appUserId(data.user.id));
+    if (age === 'pending') return res.status(403).json(PENDING);
+    res.json({ user: { id: data.user.id, email }, age });
+  })
+);
+
+/** POST /api/auth/age  { over14: true } → 카카오 · 구글로 처음 온 사람이 만 14세 이상이라고 확인 */
+r.post(
+  '/age',
+  requireAuth,
+  wrap(async (req, res) => {
+    if (req.body?.over14 !== true) return res.status(400).json({ error: '잘못된 요청이에요' });
+    const age = await ageState(req.userId);
+    if (age === 'pending') return res.status(403).json(PENDING);
+    await q1('UPDATE public.profiles SET age_ok = true WHERE user_id = $1', [req.userId]);
+    res.json({ ok: true });
+  })
+);
+
+/** POST /api/auth/guardian  { name, email } → 만 14세 미만(카카오 · 구글 가입)이 보호자 동의 메일 요청 */
+r.post(
+  '/guardian',
+  requireAuth,
+  wrap(async (req, res) => {
+    if ((await ageState(req.userId)) === 'ok') return res.status(400).json({ error: '이미 쓸 수 있는 계정이에요' });
+    const gName = String(req.body?.name ?? '').trim().slice(0, 20);
+    const gEmail = String(req.body?.email ?? '').trim().slice(0, 120);
+    if (!gName) return res.status(400).json({ error: '보호자 이름을 적어 주세요' });
+    if (!MAIL_RE.test(gEmail) || gEmail.toLowerCase() === String(req.userEmail).toLowerCase()) {
+      return res.status(400).json({ error: '보호자 이메일을 확인해 주세요 (내 이메일과 달라야 해요)' });
+    }
+    const last = await q1('SELECT requested_at FROM public.guardian_consents WHERE user_id = $1 AND requested_at > now() - interval \'1 minute\'', [req.userId]);
+    if (last) return res.status(429).json({ error: '조금 뒤 다시 시도해 주세요' });
+    if (!canMail()) return res.status(503).json({ error: '지금은 보호자 메일을 보낼 수 없어요. 잠시 뒤 다시 시도해 주세요' });
+    const out = await requestGuardian(req, req.userId, req.userEmail, gName, gEmail);
+    if (out.error) return res.status(out.status).json({ error: out.error });
+    res.json({ ok: true, dev_link: out.dev_link });
+  })
+);
+
+/* 보호자 동의 링크(guardian.html?t=…)에서 쓰는 곳 — 로그인 없이 링크 토큰으로 확인해요 */
+async function consentByToken(t) {
+  if (!t || String(t).length < 20) return null;
+  return q1(
+    `SELECT g.user_id, g.guardian_name, g.consented_at, g.requested_at < now() - interval '${CONSENT_DAYS} days' AS expired, u.email, u.auth_uid
+       FROM public.guardian_consents g JOIN public.users u ON u.id = g.user_id WHERE g.token = $1`,
+    [String(t)]
+  );
+}
+
+/** GET /api/auth/guardian/info?t=… → { child, guardian, status: wait | done } */
+r.get(
+  '/guardian/info',
+  wrap(async (req, res) => {
+    const c = await consentByToken(req.query.t);
+    if (!c) return res.status(404).json({ error: '링크가 맞지 않거나 이미 거절한 요청이에요' });
+    if (!c.consented_at && c.expired) return res.status(410).json({ error: `동의 기한(${CONSENT_DAYS}일)이 지났어요. 자녀가 다시 가입해야 해요` });
+    res.json({ child: maskEmail(c.email), guardian: c.guardian_name, status: c.consented_at ? 'done' : 'wait' });
+  })
+);
+
+/** POST /api/auth/guardian/answer  { t, agree } → 동의하면 쓸 수 있게, 거절하면 가입 정보를 바로 지워요 */
+r.post(
+  '/guardian/answer',
+  wrap(async (req, res) => {
+    const c = await consentByToken(req.body?.t);
+    if (!c) return res.status(404).json({ error: '링크가 맞지 않거나 이미 거절한 요청이에요' });
+    if (c.consented_at) return res.json({ ok: true, status: 'done' });
+    if (c.expired) return res.status(410).json({ error: `동의 기한(${CONSENT_DAYS}일)이 지났어요. 자녀가 다시 가입해야 해요` });
+    if (req.body?.agree === true) {
+      await q1('UPDATE public.guardian_consents SET consented_at = now() WHERE user_id = $1', [c.user_id]);
+      await q1('UPDATE public.profiles SET age_ok = true WHERE user_id = $1', [c.user_id]);
+      return res.json({ ok: true, status: 'done' });
+    }
+    await q1('DELETE FROM public.support_tickets WHERE user_id = $1', [c.user_id]);
+    const { error } = await supabase().auth.admin.deleteUser(c.auth_uid);
+    if (error) throw error;
+    await q1('DELETE FROM public.users WHERE id = $1', [c.user_id]);
+    res.json({ ok: true, status: 'refused' });
   })
 );
 
@@ -243,6 +326,31 @@ r.post(
     const header = req.headers.authorization || '';
     const token = header.startsWith('Bearer ') ? header.slice(7) : null;
     if (token) await supabase().auth.admin.signOut(token).catch(() => {});
+    res.json({ ok: true });
+  })
+);
+
+/**
+ * POST /api/auth/withdraw  { confirm: '탈퇴' } → 회원 탈퇴
+ * 로그인 계정(auth.users)을 지우면 users → 프로필 · 기록 · 점수 · 알림 · 공유 · 보호자 동의까지 줄줄이 지워져요.
+ * 문의 내용은 자동으로 안 지워져서 먼저 지워요. 테스트 계정은 지울 수 없어요.
+ */
+r.post(
+  '/withdraw',
+  requireAuth,
+  wrap(async (req, res) => {
+    if (req.body?.confirm !== '탈퇴') return res.status(400).json({ error: "'탈퇴'라고 적어 주세요" });
+    const p = await q1('SELECT is_test FROM public.profiles WHERE user_id = $1', [req.userId]);
+    if (p?.is_test) return res.status(403).json({ error: '테스트 계정은 탈퇴할 수 없어요' });
+
+    await q1('DELETE FROM public.support_tickets WHERE user_id = $1', [req.userId]);
+    const header = req.headers.authorization || '';
+    const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+    if (token) await supabase().auth.admin.signOut(token, 'global').catch(() => {});
+    const { error } = await supabase().auth.admin.deleteUser(req.authUid);
+    if (error) throw error;
+    /* 혹시 auth 쪽만 지워지고 남은 게 있으면 마저 지워요 */
+    await q1('DELETE FROM public.users WHERE id = $1', [req.userId]);
     res.json({ ok: true });
   })
 );

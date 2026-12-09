@@ -8,7 +8,10 @@
   var KEY = 'stamp-theme';
   var css = document.createElement('style');
   css.textContent =
-    'html[data-theme="dark"]{filter:invert(.92) hue-rotate(180deg);background:#fff}' +
+    'html[data-theme="dark"]:not([data-dark-parts]){filter:invert(.92) hue-rotate(180deg);background:#fff}' +
+    /* data-dark-parts 페이지(로그인): 페이지 통째 말고 표시한 부분만 뒤집어요 → 카카오 · 구글 버튼은 원래 색 그대로 */
+    'html[data-theme="dark"][data-dark-parts],html[data-theme="dark"][data-dark-parts] body{background:#141414}' +
+    'html[data-theme="dark"][data-dark-parts] .dark-part{filter:invert(.92) hue-rotate(180deg)}' +
     'html[data-theme="dark"] img,html[data-theme="dark"] video{filter:invert(1) hue-rotate(180deg)}' +
     '';
   document.head.appendChild(css);

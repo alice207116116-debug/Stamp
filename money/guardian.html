@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#ffffff">
+  <title>보호자 동의 | 도장깨기</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Pretendard', sans-serif; background: #f6f5f3; color: #252525; }
+    a { color: inherit; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 48px 24px 80px; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; letter-spacing: -.3px; }
+    .brand img { width: 26px; height: 26px; }
+    h1 { margin-top: 24px; font-size: 28px; font-weight: 800; letter-spacing: -.8px; line-height: 1.35; word-break: keep-all; }
+    .lead { margin-top: 10px; font-size: 15.5px; line-height: 1.7; color: #4a463f; word-break: keep-all; }
+    .lead b { color: #141414; word-break: break-all; }
+    .card { margin-top: 24px; padding: 8px 28px; border-radius: 20px; background: #fff; border: 1px solid #ece8e1; }
+    section { padding: 20px 0; border-bottom: 1px solid #f0ece6; }
+    section:last-child { border-bottom: 0; }
+    h2 { font-size: 16px; font-weight: 800; letter-spacing: -.3px; }
+    p, li { margin-top: 8px; font-size: 14.5px; line-height: 1.7; color: #4a463f; word-break: keep-all; }
+    ul { padding-left: 20px; }
+    li { margin-top: 3px; }
+    .acts { display: flex; gap: 10px; margin-top: 24px; }
+    .acts button { height: 54px; border: 0; border-radius: 15px; font: 700 16px 'Pretendard', sans-serif; cursor: pointer; }
+    .no { flex: 0 0 140px; background: #ebe8e3; color: #444; }
+    .yes { flex: 1; background: #e5483b; color: #fff; }
+    .acts button:disabled { opacity: .6; cursor: default; }
+    .err { margin-top: 12px; min-height: 20px; font-size: 14px; color: #c9483b; }
+    .done { margin-top: 32px; padding: 32px 24px; border-radius: 20px; background: #fff; border: 1px solid #ece8e1; text-align: center; }
+    .done .ic { font-size: 40px; }
+    .done h2 { margin-top: 10px; font-size: 21px; }
+    .done p { margin-top: 8px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 520px) { .card { padding: 4px 20px; } h1 { font-size: 24px; } .no { flex-basis: 110px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <span class="brand"><img src="./favicon.svg" alt="">도장깨기</span>
+
+    <div id="loading"><p class="lead">불러오는 중…</p></div>
+
+    <div id="ask" hidden>
+      <h1>자녀의 가입에 동의해 주세요</h1>
+      <p class="lead"><b id="gName"></b>님, 만 14세 미만 자녀가 <b id="child"></b>(으)로 도장깨기에 가입하려고 해요. 법에 따라 보호자가 동의해야 가입할 수 있어요. 아래 내용을 확인해 주세요.</p>
+
+      <div class="card">
+        <section>
+          <h2>도장깨기는 어떤 서비스인가요?</h2>
+          <p>시험 날짜와 범위를 넣으면 하루 분량을 나눠 주고, 끝낼 때마다 도장을 찍는 시험 공부 계획 서비스예요. 광고나 결제는 없어요.</p>
+        </section>
+        <section>
+          <h2>어떤 정보를 모으나요?</h2>
+          <ul>
+            <li>자녀: 이메일, 비밀번호(암호화), 이름(별명), 나의 유형, 시험 이름 · 날짜 · 범위, 공부 기록과 공부 시간, 시험 점수, 알림 받을 주소(알림을 켠 경우)</li>
+            <li>보호자: 이름, 이메일, 동의한 날짜</li>
+            <li>자동으로 남는 것: 접속 기록, IP 주소</li>
+          </ul>
+        </section>
+        <section>
+          <h2>어디에 쓰나요?</h2>
+          <ul>
+            <li>공부 계획과 기록을 저장하고 보여 주기</li>
+            <li>공부 알림 보내기, 문의에 답하기</li>
+            <li>보호자 동의 확인</li>
+          </ul>
+        </section>
+        <section>
+          <h2>얼마나 보관하나요?</h2>
+          <p>탈퇴하면 바로 지워요. 접속 기록은 법에 따라 3개월 보관해요. 보호자는 언제든지 자녀 정보를 보거나 고치거나 지우라고 요청하고, 동의를 거둘 수 있어요(고객센터 1:1 문의).</p>
+        </section>
+        <section>
+          <h2>동의하지 않으면요?</h2>
+          <p>가입이 안 되고, 자녀가 적은 가입 정보는 바로 지워요. 동의하지 않아도 불이익은 없어요.</p>
+          <p>자세한 내용: <a href="./terms.html" target="_blank">이용약관</a> · <a href="./privacy.html" target="_blank">개인정보 처리방침</a></p>
+        </section>
+      </div>
+
+      <div class="acts">
+        <button type="button" class="no" id="no">동의 안 해요</button>
+        <button type="button" class="yes" id="yes">보호자로서 동의해요</button>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+    </div>
+
+    <div class="done" id="done" hidden>
+      <div class="ic" id="doneIc">✅</div>
+      <h2 id="doneTitle">동의를 마쳤어요</h2>
+      <p id="doneText">이제 자녀가 도장깨기에 로그인할 수 있어요. 감사합니다.</p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var t = new URLSearchParams(location.search).get('t') || '';
+      function show(id) { ['loading', 'ask', 'done'].forEach(function (k) { $(k).hidden = k !== id; }); }
+      function finish(ic, title, text) { $('doneIc').textContent = ic; $('doneTitle').textContent = title; $('doneText').textContent = text; show('done'); }
+      function call(method, path, body) {
+        return fetch('/api/auth/guardian/' + path, {
+          method: method, headers: { 'Content-Type': 'application/json' },
+          body: body ? JSON.stringify(body) : undefined
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok) throw new Error(d.error || '잠시 뒤 다시 시도해 주세요');
+            return d;
+          });
+        });
+      }
+
+      call('GET', 'info?t=' + encodeURIComponent(t))
+        .then(function (d) {
+          if (d.status === 'done') return finish('✅', '이미 동의했어요', '자녀가 도장깨기에 로그인할 수 있어요.');
+          $('gName').textContent = d.guardian; $('child').textContent = d.child;
+          show('ask');
+        })
+        .catch(function (e) { finish('⚠️', '링크를 열 수 없어요', e.message); });
+
+      function answer(agree) {
+        $('yes').disabled = $('no').disabled = true; $('err').textContent = '';
+        call('POST', 'answer', { t: t, agree: agree })
+          .then(function (d) {
+            if (d.status === 'refused') finish('🗑️', '가입을 거절했어요', '자녀가 적은 가입 정보는 모두 지웠어요.');
+            else finish('✅', '동의를 마쳤어요', '이제 자녀가 도장깨기에 로그인할 수 있어요. 감사합니다.');
+          })
+          .catch(function (e) { $('yes').disabled = $('no').disabled = false; $('err').textContent = e.message; });
+      }
+      $('yes').addEventListener('click', function () { answer(true); });
+      $('no').addEventListener('click', function () {
+        if (confirm('동의하지 않으면 자녀의 가입 정보를 바로 지워요. 계속할까요?')) answer(false);
+      });
+    })();
+  </script>
+</body>
+</html>
