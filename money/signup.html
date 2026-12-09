@@ -333,6 +333,10 @@
           <div class="u14">
             <label class="u14-toggle"><input type="checkbox" id="u14">만 14세 미만이에요 (보호자 동의로 가입)</label>
           </div>
+          <div class="guard" id="guardClosed" hidden>
+            <h3>지금은 만 14세 미만은 가입할 수 없어요</h3>
+            <p>보호자 동의를 받는 기능을 준비하고 있어요. 조금만 기다려 주세요.</p>
+          </div>
           <div class="guard" id="guard" hidden>
             <h3>보호자 동의가 필요해요</h3>
             <p>만 14세 미만은 법에 따라 부모님 등 보호자의 동의가 있어야 가입할 수 있어요. 보호자 이메일로 동의 요청 메일을 보내요. 보호자가 메일 속 링크에서 동의하면 바로 쓸 수 있어요.</p>
@@ -476,9 +480,13 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !termModal.hidden) closeTerm(); });
 
       var ageBox = document.querySelector('[data-term="age"]');
+      var u14Open = true;   /* 실제 서비스는 지금 만 14세 미만 가입을 닫아 뒀어요 */
+      WY.get('/auth/config').then(function (c) { u14Open = !(c && c.under14 === false); }).catch(function () {});
       $('u14').addEventListener('change', function () {
         var on = this.checked;
-        $('guard').hidden = !on;
+        $('guard').hidden = !on || !u14Open;
+        $('guardClosed').hidden = !on || u14Open;
+        $('submitBtn').disabled = on && !u14Open;
         ageBox.checked = false; ageBox.closest('.terms-row').classList.toggle('off', on);
         syncAll();
       });

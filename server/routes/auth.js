@@ -29,6 +29,10 @@ function maskEmail(m) {
 const TAKEN = { error: '이미 가입된 이메일이에요', code: 'email_taken' };
 const MAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONSENT_DAYS = 7; // 보호자가 이 안에 동의하지 않으면 가입 정보를 지워요
+/* 만 14세 미만 가입: 보호자 메일을 보낼 수 있을 때만 열어요.
+   실제 서비스(Render 무료)는 메일 통로가 막혀서 지금은 닫아 둬요. 열려면 Render 에 UNDER14_OPEN=1 */
+const under14Open = () => process.env.NODE_ENV !== 'production' || process.env.UNDER14_OPEN === '1';
+const U14_CLOSED = { error: '지금은 만 14세 미만은 가입할 수 없어요', code: 'u14_closed' };
 const PENDING = { error: '보호자 동의를 기다리고 있어요. 보호자 메일의 링크에서 동의하면 로그인할 수 있어요', code: 'guardian_pending' };
 
 /** 나이 확인 상태: ok(쓸 수 있음) · pending(보호자 동의 기다림) · ask(만 14세 이상인지 아직 안 물어봄) */
@@ -43,14 +47,6 @@ const appUserId = async (authUid) => (await q1('SELECT id FROM public.users WHER
 /** 보호자에게 동의 메일 보내기 → { ok, dev_link? } 또는 { error, status } */
 async function requestGuardian(req, userId, childEmail, gName, gEmail) {
   const token = crypto.randomBytes(24).toString('base64url');
-  await q1(
-    `INSERT INTO public.guardian_consents (user_id, guardian_name, guardian_email, token, requested_at, consented_at, guardian_phone)
-     VALUES ($1, $2, lower($3), $4, now(), NULL, NULL)
-     ON CONFLICT (user_id) DO UPDATE SET guardian_name = EXCLUDED.guardian_name, guardian_email = EXCLUDED.guardian_email,
-       token = EXCLUDED.token, requested_at = now(), consented_at = NULL, guardian_phone = NULL`,
-    [userId, gName, gEmail, token]
-  );
-  await q1('UPDATE public.profiles SET under14 = true, age_ok = false WHERE user_id = $1', [userId]);
   const link = `${appUrl(req)}/guardian.html?t=${token}`;
   const out = await sendMail({
     to: gEmail,
@@ -62,7 +58,15 @@ async function requestGuardian(req, userId, childEmail, gName, gEmail) {
 <p><a href="${link}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#141414;color:#fff;text-decoration:none;font-weight:700">내용 확인하고 동의하기</a></p>
 <p style="font-size:13px;color:#888">링크는 ${CONSENT_DAYS}일 동안 쓸 수 있고, 그 안에 동의하지 않으면 가입 정보는 지워져요.<br>자녀가 가입을 요청한 적이 없다면 이 메일은 무시해 주세요.</p></div>`,
   });
-  if (out.error) return out;
+  if (out.error) return out; // 메일이 안 나가면 저장도 안 해요 (다시 시도할 수 있게)
+  await q1(
+    `INSERT INTO public.guardian_consents (user_id, guardian_name, guardian_email, token, requested_at, consented_at, guardian_phone)
+     VALUES ($1, $2, lower($3), $4, now(), NULL, NULL)
+     ON CONFLICT (user_id) DO UPDATE SET guardian_name = EXCLUDED.guardian_name, guardian_email = EXCLUDED.guardian_email,
+       token = EXCLUDED.token, requested_at = now(), consented_at = NULL, guardian_phone = NULL`,
+    [userId, gName, gEmail, token]
+  );
+  await q1('UPDATE public.profiles SET under14 = true, age_ok = false WHERE user_id = $1', [userId]);
   return mailDevMode() ? { ok: true, dev_link: link } : { ok: true };
 }
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -113,6 +117,7 @@ r.post(
     const g = req.body?.guardian ?? {};
     const gName = String(g.name ?? '').trim().slice(0, 20);
     const gEmail = String(g.email ?? '').trim().slice(0, 120);
+    if (under14 && !under14Open()) return res.status(403).json(U14_CLOSED);
     if (under14) {
       if (!gName) return res.status(400).json({ error: '보호자 이름을 적어 주세요' });
       if (!MAIL_RE.test(gEmail) || gEmail.toLowerCase() === String(email).trim().toLowerCase()) {
@@ -137,7 +142,12 @@ r.post(
       await q1('UPDATE public.profiles SET age_ok = true WHERE user_id = $1', [uid]);
     } else {
       const out = await requestGuardian(req, uid, email, gName, gEmail);
-      if (out.error) return res.status(out.status).json({ error: out.error });
+      if (out.error) {
+        /* 보호자 메일이 안 나가면 방금 만든 계정을 지워서 다시 가입할 수 있게 해요 */
+        await supabase().auth.admin.deleteUser(data.user.id).catch(() => {});
+        await q1('DELETE FROM public.users WHERE id = $1', [uid]);
+        return res.status(out.status).json({ error: out.error });
+      }
       return res.status(201).json({ guardian_pending: true, dev_link: out.dev_link });
     }
 
@@ -243,6 +253,9 @@ r.post(
   })
 );
 
+/** GET /api/auth/config → 화면이 미리 알아야 하는 것 (만 14세 미만 가입을 받는지) */
+r.get('/config', (_req, res) => res.json({ under14: under14Open() }));
+
 /** POST /api/auth/age  { over14: true } → 카카오 · 구글로 처음 온 사람이 만 14세 이상이라고 확인 */
 r.post(
   '/age',
@@ -262,6 +275,7 @@ r.post(
   requireAuth,
   wrap(async (req, res) => {
     if ((await ageState(req.userId)) === 'ok') return res.status(400).json({ error: '이미 쓸 수 있는 계정이에요' });
+    if (!under14Open()) return res.status(403).json(U14_CLOSED);
     const gName = String(req.body?.name ?? '').trim().slice(0, 20);
     const gEmail = String(req.body?.email ?? '').trim().slice(0, 120);
     if (!gName) return res.status(400).json({ error: '보호자 이름을 적어 주세요' });

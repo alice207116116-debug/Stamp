@@ -330,8 +330,8 @@
         </div>
       </form>
       <div id="ageSent" hidden>
-        <h3>보호자 동의를 기다려요</h3>
-        <p class="age-done">보호자 <b id="agSentTo"></b>로 동의 요청 메일을 보냈어요. 보호자가 동의하면 다시 로그인해 주세요.</p>
+        <h3 id="ageSentTitle">보호자 동의를 기다려요</h3>
+        <p class="age-done" id="ageSentText">보호자 <b id="agSentTo"></b>로 동의 요청 메일을 보냈어요. 보호자가 동의하면 다시 로그인해 주세요.</p>
         <button type="button" class="submit" id="agClose">확인</button>
       </div>
     </div>
@@ -533,7 +533,18 @@
           .then(function () { ageModal.hidden = true; if (ageNext) ageNext(); })
           .catch(function (err) { b.disabled = false; showToast(err.message); });
       });
-      $('ageNo').addEventListener('click', function () { ageView('g'); setTimeout(function () { $('agName').focus(); }, 40); });
+      var u14Open = true;   /* 실제 서비스는 지금 만 14세 미만 가입을 닫아 뒀어요 */
+      WY.get('/auth/config').then(function (c) { u14Open = !(c && c.under14 === false); }).catch(function () {});
+      $('ageNo').addEventListener('click', function () {
+        if (!u14Open) {
+          $('ageSentTitle').textContent = '지금은 만 14세 미만은 쓸 수 없어요';
+          $('ageSentText').textContent = '보호자 동의를 받는 기능을 준비하고 있어요. 조금만 기다려 주세요.';
+          ageView('sent');
+          WY.signOut ? WY.signOut() : WY.clearToken();
+          return;
+        }
+        ageView('g'); setTimeout(function () { $('agName').focus(); }, 40);
+      });
       $('agBack').addEventListener('click', function () { ageView('ask'); });
       ['agName', 'agMail'].forEach(function (id) { $(id).addEventListener('input', function () { this.closest('.f').classList.remove('err'); }); });
       $('ageG').addEventListener('submit', function (e) {
