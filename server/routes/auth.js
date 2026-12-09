@@ -7,13 +7,13 @@ import { PHONE_RE, onlyDigits, sendCode, verifyCode, useToken } from '../sms.js'
 const r = Router();
 
 /* 로그인·메일 링크가 돌아올 주소: 지금 접속한 주소(임시 링크·집 안 주소)로 돌려보내요.
-   아무 주소나 믿지 않고, 이 컴퓨터·집 안·임시 링크 주소만 써요 */
-const OK_HOST = /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|[a-z0-9-]+\.trycloudflare\.com)(:\d+)?$/i;
+   아무 주소나 믿지 않고, 이 컴퓨터·집 안·임시 링크·Render 주소만 써요 */
+const OK_HOST = /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|[a-z0-9-]+\.trycloudflare\.com|dojangkkaegi\.onrender\.com)(:\d+)?$/i;
 function appUrl(req) {
   const fallback = process.env.APP_URL ?? 'http://localhost:4000';
   const host = String(req.headers['x-forwarded-host'] || req.headers.host || '');
   if (!OK_HOST.test(host)) return fallback;
-  const proto = /trycloudflare\.com$/i.test(host.split(':')[0]) ? 'https' : (req.headers['x-forwarded-proto'] || req.protocol || 'http');
+  const proto = /(trycloudflare|onrender)\.com$/i.test(host.split(':')[0]) ? 'https' : (req.headers['x-forwarded-proto'] || req.protocol || 'http');
   return `${proto}://${host}`;
 }
 

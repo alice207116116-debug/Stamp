@@ -9,7 +9,7 @@ services:
     buildCommand: npm install
     startCommand: node app.js
     plan: free
-    healthCheckPath: /home.html
+    healthCheckPath: /api/health   # 10분마다 깨우기(cron-job.org)도 이 주소로
     envVars:
       - key: NODE_ENV
         value: production
@@ -31,7 +31,7 @@ services:
         sync: false
       - key: VAPID_PRIVATE_KEY
         sync: false
-      - key: SOLAPI_API_KEY     # 문자 인증 (쓰고 있으면)
+      - key: SOLAPI_API_KEY     # 문자 인증 (안 쓰면 비워 둬요)
         sync: false
       - key: SOLAPI_API_SECRET
         sync: false

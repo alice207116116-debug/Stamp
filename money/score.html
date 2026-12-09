@@ -892,12 +892,12 @@
       .sc-page .page-head > div:first-child { min-width: 0; }
       .sc-page .sc-head-btns { align-self: auto; flex-shrink: 0; }
     }
-    /* 부모님 줄은 공부 기록처럼 제목 줄 오른쪽 끝에 (폰처럼 아주 좁으면 제목 아래로) */
-    .sc-page .page-head { position: relative; }
-    .sc-page .sc-parent { position: absolute; top: 2px; right: 0; margin-top: 0; }
-    /* 넓은 화면은 오른쪽 버튼이 부모님 줄 아래로 내려가요 */
-    @media (min-width: 481px) { .sc-page .page-head:has(.sc-parent:not([hidden])) .sc-head-btns { margin-top: 46px; } }
-    @media (max-width: 480px) { .sc-page .sc-parent { position: static; margin-top: 10px; } }
+    /* 부모님 줄은 홈처럼 제목 바로 옆에 (좁으면 제목 아래로) */
+    .sc-titlerow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+    .sc-titlerow .sc-parent { margin-top: 0; white-space: nowrap; }
+    /* 폰에서는 부제목을 짧게 (점수 적기 옆에서 두 줄로 꺾이지 않게) */
+    .sc-sub-s { display: none; }
+    @media (max-width: 480px) { .sc-sub-l { display: none; } .sc-sub-s { display: inline; } }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
   <script src="./js/small-text.js?v=20261207" defer></script>
@@ -1000,9 +1000,8 @@
   <main class="wrap sc-page">
     <div class="page-head rise">
       <div>
-        <h1>점수판</h1>
-        <a class="sc-parent" id="scParent" href="./settings.html#share" hidden><i></i><span id="scParentTx"></span><em>›</em></a>
-        <p>시험 점수를 적으면 얼마나 올랐는지 한눈에 보여요</p>
+        <div class="sc-titlerow"><h1>점수판</h1><a class="sc-parent" id="scParent" href="./settings.html#share" hidden><i></i><span id="scParentTx"></span><em>›</em></a></div>
+        <p><span class="sc-sub-l">시험 점수를 적으면 얼마나 올랐는지 한눈에 보여요</span><span class="sc-sub-s">점수 오르내림을 한눈에 봐요</span></p>
       </div>
       <div class="sc-head-btns"><button type="button" class="sc-add-btn" id="scAddBtn">+ 점수 적기</button></div>
     </div>
@@ -1897,15 +1896,8 @@
           box.classList.toggle('on', !!d.watching);
           tx.textContent = d.watching ? '지금 부모님이 이 점수를 보고 있어요' : d.seenAt ? '부모님이 ' + when(d.seenAt) + '에 이 점수를 봤어요' : '부모님과 공유 중';
           box.hidden = false;
-          fit();
         }).catch(function () { box.hidden = true; });
       }
-      /* 오른쪽 끝, 제목 높이에 맞춰요 */
-      function fit() {
-        box.style.top = '';
-        if (box.hidden) return;
-      }
-      window.addEventListener('resize', fit);
       check();
       setInterval(check, 30000);
       document.addEventListener('visibilitychange', check);

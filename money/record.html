@@ -777,15 +777,23 @@
     }
     /* 좁은 화면(768px 이하)에서 제목이 오른쪽으로 쏠리지 않게 */
     @media (max-width: 768px) {
-      .rc-page .page-head { align-items: flex-start; }
-      /* 한 달 · 전체는 원래 자리(달력 위)에서 오른쪽으로 */
-      .rc-page .page-head > .rc-tabs { align-self: flex-end; }
-      .rc-page .page-head { margin-bottom: 12px; gap: 12px; }   /* 학원 줄 ↔ 탭 ↔ 달력 사이를 똑같이 12px */
+      /* 좁아도 넓을 때처럼: 왼쪽 내용 옆 같은 줄 오른쪽 아래에 한 달 · 전체 */
+      .rc-page .page-head { flex-direction: row; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; gap: 12px; }
+      .rc-page .page-head > div:first-child { min-width: 0; }
+      .rc-page .page-head > .rc-tabs { align-self: auto; flex-shrink: 0; }
+    }
+    /* 폰: 왼쪽 내용은 폭을 다 쓰고, 한 달 · 전체는 마지막 줄(시간 바꾸기) 오른쪽 빈자리에 */
+    @media (max-width: 480px) {
+      .rc-page .page-head > div:first-child { flex: 1 1 auto; width: 100%; }
+      .rc-page .page-head > .rc-tabs { position: absolute; right: 0; bottom: 0; }
+      .rc-titlerow .rc-parent { white-space: nowrap; }
+      .rc-hero > :last-child { padding-right: 136px; flex-wrap: wrap; }   /* 탭 자리만큼 비워 둬요 */
     }
     /* 부모님 줄은 제목 줄 오른쪽에 (폰처럼 아주 좁으면 제목 아래로) */
     .rc-page .page-head { position: relative; }
-    .rc-page .rc-parent { position: absolute; top: 2px; right: 0; margin-top: 0; }
-    @media (max-width: 480px) { .rc-page .rc-parent { position: static; margin-top: 10px; } }
+    /* 부모님 줄은 홈처럼 제목 바로 옆에 (좁으면 제목 아래로) */
+    .rc-titlerow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+    .rc-titlerow .rc-parent { margin-top: 0; }
   </style>
   <link rel="stylesheet" href="./css/accent.css?v=20261202d">
   <script src="./js/small-text.js?v=20261207" defer></script>
@@ -888,8 +896,7 @@
   <main class="wrap rc-page">
     <div class="page-head rise">
       <div>
-        <h1>공부 기록</h1>
-        <a class="rc-parent" id="rcParent" href="./settings.html#share" hidden><i></i><span id="rcParentTx"></span><em>›</em></a>
+        <div class="rc-titlerow"><h1>공부 기록</h1><a class="rc-parent" id="rcParent" href="./settings.html#share" hidden><i></i><span id="rcParentTx"></span><em>›</em></a></div>
         <div class="rc-hero" id="rcHero"></div>
       </div>
       <div class="rc-tabs" id="rcTabs" role="tablist" aria-label="기간">
