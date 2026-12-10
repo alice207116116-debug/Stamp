@@ -430,6 +430,7 @@
           .catch(function (err) {
             WY.clearToken && WY.clearToken();
             btn.disabled = false; btn.textContent = '로그인';
+            if (err.code === 'invite_required') return showToast('처음 오셨다면 회원가입에서 초대 코드를 넣고 이메일로 가입해 주세요', 5000);
             showToast(err.message, err.code === 'guardian_pending' ? 5000 : 0);
           });
       })();

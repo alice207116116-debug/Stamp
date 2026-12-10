@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { q1 } from '../db.js';
 import { supabase } from '../supabase.js';
+import { inviteOn } from '../invite.js';
 
 const JWT_SECRET = process.env.SUPABASE_JWT_SECRET;
 
@@ -36,6 +37,8 @@ async function resolveAppUser(authUid) {
     [authUid]
   );
   if (existing) return existing;
+  /* 초대 코드를 받는 중이면 가입 화면을 거치지 않은 새 계정은 만들지 않아요 */
+  if (inviteOn()) return null;
 
   const { data, error } = await supabase().auth.admin.getUserById(authUid);
   if (error) throw error;
@@ -73,6 +76,7 @@ export async function requireAuth(req, res, next) {
 
     req.authUid = sub;
     const user = await resolveAppUser(req.authUid);
+    if (!user) return res.status(403).json({ error: '초대받은 사람만 가입할 수 있어요', code: 'invite_required' });
     req.userId = user.id;
     req.userEmail = user.email;
     /* 만 14세 확인(또는 보호자 동의) 전에는 로그인 · 나이 확인 말고는 못 써요 */

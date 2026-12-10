@@ -4,6 +4,7 @@ import { q1 } from '../db.js';
 import { requireAuth, wrap } from '../middleware/auth.js';
 import crypto from 'node:crypto';
 import { sendMail, mailDevMode, canMail } from '../mail.js';
+import { inviteOn, inviteOk, INVITE_NEEDED } from '../invite.js';
 
 const r = Router();
 
@@ -104,7 +105,7 @@ async function ensureProfile(authUid, email) {
   );
 }
 
-/** POST /api/auth/register  { email, password, under14, guardian: { name, email } } */
+/** POST /api/auth/register  { email, password, invite_code, under14, guardian: { name, email } } */
 r.post(
   '/register',
   wrap(async (req, res) => {
@@ -112,6 +113,7 @@ r.post(
     if (!email || !password) return res.status(400).json({ error: '이메일과 비밀번호를 입력해 주세요' });
     if (!MAIL_RE.test(String(email))) return res.status(400).json({ error: '이메일 형식을 확인해 주세요' });
     if (String(password).length < 6) return res.status(400).json({ error: '비밀번호는 6자 이상이에요' });
+    if (!inviteOk(req.body?.invite_code)) return res.status(403).json(INVITE_NEEDED);
     /* 만 14세 미만: 보호자 이름 + 보호자 이메일 → 보호자가 메일에서 동의해야 쓸 수 있어요 */
     const under14 = req.body?.under14 === true;
     const g = req.body?.guardian ?? {};
@@ -237,7 +239,7 @@ r.get(
   })
 );
 
-/** POST /api/auth/oauth/finish  { access_token } → 소셜 로그인 마무리 */
+/** POST /api/auth/oauth/finish  { access_token, invite_code } → 소셜 로그인 마무리 */
 r.post(
   '/oauth/finish',
   wrap(async (req, res) => {
@@ -246,6 +248,11 @@ r.post(
     const { data, error } = await supabase().auth.getUser(token);
     if (error || !data?.user) return res.status(401).json({ error: '로그인이 만료됐어요. 다시 시도해 주세요' });
     const email = data.user.email ?? `${data.user.id}@oauth.local`;
+    /* 카카오 · 구글로 처음 온 사람: 초대 코드가 없으면 방금 생긴 로그인 계정을 지우고 돌려보내요 */
+    if (!(await appUserId(data.user.id)) && !inviteOk(req.body?.invite_code)) {
+      await supabase().auth.admin.deleteUser(data.user.id).catch(() => {});
+      return res.status(403).json(INVITE_NEEDED);
+    }
     await ensureProfile(data.user.id, email);
     const age = await ageState(await appUserId(data.user.id));
     if (age === 'pending') return res.status(403).json(PENDING);
@@ -253,8 +260,8 @@ r.post(
   })
 );
 
-/** GET /api/auth/config → 화면이 미리 알아야 하는 것 (만 14세 미만 가입을 받는지) */
-r.get('/config', (_req, res) => res.json({ under14: under14Open() }));
+/** GET /api/auth/config → 화면이 미리 알아야 하는 것 (만 14세 미만 가입을 받는지 · 초대 코드가 필요한지) */
+r.get('/config', (_req, res) => res.json({ under14: under14Open(), invite: inviteOn() }));
 
 /** POST /api/auth/age  { over14: true } → 카카오 · 구글로 처음 온 사람이 만 14세 이상이라고 확인 */
 r.post(

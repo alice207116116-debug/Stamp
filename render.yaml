@@ -13,6 +13,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: INVITE_CODES     # 초대 코드 (쉼표로 여러 개). 이 코드를 아는 사람만 새로 가입해요
+        sync: false
       - key: APP_URL          # Render가 준 주소 (예: https://dojangkkaegi.onrender.com)
         sync: false
       - key: SUPABASE_URL

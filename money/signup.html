@@ -318,6 +318,11 @@
             <input class="in" id="pw2" type="password" placeholder="한 번 더 입력" autocomplete="new-password" maxlength="40">
             <p class="msg">비밀번호가 서로 달라요.</p>
           </div>
+          <div class="f" id="f-invite" hidden>
+            <label for="invite">초대 코드</label>
+            <input class="in" id="invite" type="text" placeholder="초대받은 코드를 적어 주세요" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40">
+            <p class="msg" id="inviteMsg">초대 코드를 적어 주세요.</p>
+          </div>
 
           <!-- 약관 동의 -->
           <div class="terms" id="agreeBox">
@@ -481,7 +486,13 @@
 
       var ageBox = document.querySelector('[data-term="age"]');
       var u14Open = true;   /* 실제 서비스는 지금 만 14세 미만 가입을 닫아 뒀어요 */
-      WY.get('/auth/config').then(function (c) { u14Open = !(c && c.under14 === false); }).catch(function () {});
+      var inviteNeed = false; /* 초대 코드를 아는 사람만 가입할 수 있게 해 뒀으면 칸이 보여요 */
+      WY.get('/auth/config').then(function (c) {
+        u14Open = !(c && c.under14 === false);
+        inviteNeed = !!(c && c.invite);
+        $('f-invite').hidden = !inviteNeed;
+      }).catch(function () {});
+      $('invite').addEventListener('input', function () { $('inviteMsg').textContent = '초대 코드를 적어 주세요.'; $('f-invite').classList.remove('err'); });
       $('u14').addEventListener('change', function () {
         var on = this.checked;
         $('guard').hidden = !on || !u14Open;
@@ -506,15 +517,18 @@
       $('joinForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var mail = $('mail').value.trim(), pw = $('pw').value, pw2 = $('pw2').value;
-        var okM = MAIL_RE.test(mail), okP = pw.length >= 6, okP2 = okP && pw === pw2, okA = requiredOk();
+        var invite = $('invite').value.trim();
+        var okM = MAIL_RE.test(mail), okP = pw.length >= 6, okP2 = okP && pw === pw2, okI = !inviteNeed || !!invite, okA = requiredOk();
         $('f-mail').classList.toggle('err', !okM);
         $('f-pw').classList.toggle('err', !okP);
         $('f-pw2').classList.toggle('err', okP && !okP2);
+        $('f-invite').classList.toggle('err', !okI);
         $('agreeBox').classList.toggle('err', !okA);
         $('agreeMsg').classList.toggle('show', !okA);
         if (!okM) return $('mail').focus();
         if (!okP) return $('pw').focus();
         if (!okP2) return $('pw2').focus();
+        if (!okI) return $('invite').focus();
         if (!okA) return $('agreeAll').focus();
         var u14 = $('u14').checked, guardian = null;
         if (u14) {
@@ -531,7 +545,7 @@
         var btn = $('submitBtn');
         btn.disabled = true; btn.textContent = '만드는 중…';
 
-        WY.post('/auth/register', { email: mail, password: pw, under14: u14, guardian: guardian })
+        WY.post('/auth/register', { email: mail, password: pw, invite_code: invite, under14: u14, guardian: guardian })
           .then(function (data) {
             try { localStorage.setItem('wolyeoyu-mail', mail); } catch (err) {}
 
@@ -566,6 +580,13 @@
               $('mailMsg').innerHTML = '이미 가입된 이메일이에요. <a href="./login.html">로그인하기 ›</a>';
               $('f-mail').classList.add('err');
               $('mail').focus();
+              return;
+            }
+            if (err.code === 'invite_required') {
+              inviteNeed = true; $('f-invite').hidden = false;
+              $('inviteMsg').textContent = '초대 코드가 맞지 않아요. 초대해 준 사람에게 다시 확인해 주세요.';
+              $('f-invite').classList.add('err');
+              $('invite').focus();
               return;
             }
             showToast(err.message);
