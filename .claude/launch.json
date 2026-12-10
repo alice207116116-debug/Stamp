@@ -12,18 +12,6 @@
         "money"
       ],
       "port": 5511
-    },
-    {
-      "name": "diet-preview",
-      "runtimeExecutable": "python",
-      "runtimeArgs": [
-        "-m",
-        "http.server",
-        "5522",
-        "--directory",
-        "C:/Users/tj1/Documents/GitHub/diet"
-      ],
-      "port": 5522
     }
   ]
 }
